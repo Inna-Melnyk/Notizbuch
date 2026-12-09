@@ -745,7 +745,7 @@ function editAt(id,cx,cy){editId=id;syncEditable();const t=elOf(id)?.querySelect
  if(!r||!t.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false)}
  const s=getSelection();s.removeAllRanges();s.addRange(r);placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
 function endEdit(){const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();editId=null;syncEditable()}
-objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;focusT=Date.now();editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
+objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;focusT=Date.now();if(lastPT==='touch')kbHint();editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
 objs.addEventListener('beforeinput',e=>{if(!typed&&editVia!=='pen'&&/^(insert|delete)/.test(e.inputType||'')){typed=true;setTimeout(()=>{placeTbar();ensureCaret()},0)}});
 objs.addEventListener('input',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;const t=e.target;
  if(t.firstChild&&t.firstChild.nodeType===3){t.innerHTML=clean(t.innerHTML);const r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}
@@ -773,6 +773,8 @@ function restyle(o){const x=tEl(o);if(!x)return;styleText(x.t,o);styleBox(x.el,o
 function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isCollapsed)return false;const x=tEl(o);return !!x&&x.t.contains(g.getRangeAt(0).commonAncestorContainer)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
+/* iPadOS keeps the keyboard folded into its small bar for a while after the Pencil was used; a page cannot unfold it, so point at the button that does */
+let kbHintT=0;function kbHint(){if(!TOP||!HASTOUCH)return;setTimeout(()=>{const o=tObj();if(!isEditing(o)||editVia!=='touch'||kbOpen()||kbH()<20||!penT||Date.now()-penT>90000||Date.now()-kbHintT<15000)return;kbHintT=Date.now();toast('Клавіатура згорнута після Pencil — торкніться значка клавіатури в сірій панелі внизу',5000)},1100)}
 function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}
 /* inside the Claude app the page is not told about the on-screen keyboard, so on a touch screen its height is estimated from the screen size */
 function kbEff(){const m=kbH();if(TOP)return m>KBMIN?m:0;if(m>60)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
@@ -906,7 +908,7 @@ vp.addEventListener('pointerdown',e=>{
    /* a finger goes into text whose keyboard is hidden (iPadOS folds it away after the Pencil and keeps it away for a running input):
       end this input completely and let the system start a new one from the finger tap, which is what brings the keyboard back */
    if(e.pointerType==='touch'&&TOP&&HASTOUCH&&!kbOpen()&&Date.now()-focusT>500&&Date.now()-relaunchT>1500){relaunchT=Date.now();refocusing=true;try{ed.blur()}catch(_){}refocusing=false;editVia='touch';syncEditable();ed.contentEditable='true';setTimeout(placeTbar,0);return armedDown(e,oid,ed,true)}
-   if(e.pointerType!=='mouse'){const pv=editVia;editVia=e.pointerType;if(typed||pv!==editVia){typed=false;closePop();setTimeout(placeTbar,0)}}return}
+   if(e.pointerType!=='mouse'){const pv=editVia;editVia=e.pointerType;if(editVia==='touch')kbHint();if(typed||pv!==editVia){typed=false;closePop();setTimeout(placeTbar,0)}}return}
   return armedDown(e,oid,ed)}}
  e.preventDefault();
  try{vp.setPointerCapture(e.pointerId)}catch(_){}
