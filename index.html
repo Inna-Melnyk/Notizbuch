@@ -101,16 +101,21 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .obj{position:absolute;transform-origin:50% 50%;pointer-events:none}
 .tool-sel .obj,.tool-text .o-txt{pointer-events:auto}
 .obj svg{display:block;width:100%;height:100%;overflow:visible}
-.o-img img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(40,10,25,.28));-webkit-user-drag:none;pointer-events:none}
+.o-img img{display:block;width:100%;height:100%;object-fit:fill;filter:drop-shadow(0 3px 4px rgba(40,10,25,.28));-webkit-user-drag:none;pointer-events:none}
 .o-txt .t{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.3;min-height:1.3em;outline:none;padding:2px 4px;-webkit-user-select:text;user-select:text;cursor:text}
 .o-txt .t[contenteditable=true]{background:rgba(242,178,58,.12);border-radius:4px;box-shadow:0 0 0 1px rgba(242,178,58,.6)}
 .o-txt .t:empty::before{content:"Пишіть тут…";color:#a99}
 #sel{position:absolute;z-index:3;border:calc(2px*var(--k,1)) dashed #8a2350;pointer-events:none;transform-origin:50% 50%}
 #sel[hidden]{display:none}
 #sel .h{position:absolute;width:calc(30px*var(--k,1));height:calc(30px*var(--k,1));border-radius:50%;background:#fff;border:calc(3px*var(--k,1)) solid #8a2350;pointer-events:auto;touch-action:none}
-#sel .h-rot{left:50%;top:calc(-46px*var(--k,1));transform:translateX(-50%)}
-#sel .h-rot::after{content:"";position:absolute;left:50%;top:100%;width:calc(2px*var(--k,1));height:calc(14px*var(--k,1));background:#8a2350}
-#sel .h-res{right:calc(-15px*var(--k,1));bottom:calc(-15px*var(--k,1));border-radius:6px;background:#f2b23a}
+#sel .h-rot{left:50%;top:calc(-58px*var(--k,1));transform:translateX(-50%)}
+#sel .h-rot::after{content:"";position:absolute;left:50%;top:100%;width:calc(2px*var(--k,1));height:calc(26px*var(--k,1));background:#8a2350}
+#sel .h-res{border-radius:7px;background:#f2b23a;width:calc(26px*var(--k,1));height:calc(26px*var(--k,1));margin:calc(-13px*var(--k,1)) 0 0 calc(-13px*var(--k,1))}
+#sel .h-res.ed{border-radius:calc(8px*var(--k,1));background:#fff}
+#sel .h-res[data-hd=n],#sel .h-res[data-hd=s]{width:calc(34px*var(--k,1));height:calc(16px*var(--k,1));margin:calc(-8px*var(--k,1)) 0 0 calc(-17px*var(--k,1))}
+#sel .h-res[data-hd=e],#sel .h-res[data-hd=w]{width:calc(16px*var(--k,1));height:calc(34px*var(--k,1));margin:calc(-17px*var(--k,1)) 0 0 calc(-8px*var(--k,1))}
+#sel .h-res[data-hd=nw]{left:0;top:0}#sel .h-res[data-hd=n]{left:50%;top:0}#sel .h-res[data-hd=ne]{left:100%;top:0}#sel .h-res[data-hd=e]{left:100%;top:50%}
+#sel .h-res[data-hd=se]{left:100%;top:100%}#sel .h-res[data-hd=s]{left:50%;top:100%}#sel .h-res[data-hd=sw]{left:0;top:100%}#sel .h-res[data-hd=w]{left:0;top:50%}
 #selbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;box-shadow:0 10px 30px -10px rgba(40,10,25,.5);max-width:calc(100% - 20px);overflow-x:auto}
 #selbar[hidden]{display:none}
 #selbar .ib{flex-direction:column;gap:0;height:52px;font-size:11px;font-weight:700;color:var(--ink)}
@@ -208,7 +213,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
     <div id="pg" class="paper">
       <div class="lay objs" id="objs"></div>
       <svg class="lay ink" id="ink"></svg>
-      <div id="sel" hidden><div class="h h-rot" aria-label="Повернути"></div><div class="h h-res" aria-label="Розмір"></div></div>
+      <div id="sel" hidden><div class="h h-rot" aria-label="Повернути"></div><div class="h h-res" data-hd="nw" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="n" aria-label="Розтягнути"></div><div class="h h-res" data-hd="ne" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="e" aria-label="Розтягнути"></div><div class="h h-res" data-hd="se" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="s" aria-label="Розтягнути"></div><div class="h h-res" data-hd="sw" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="w" aria-label="Розтягнути"></div></div>
       <svg class="lay live" id="live"></svg>
     </div>
     <div id="selbar" hidden></div>
@@ -371,19 +376,20 @@ function shapeSVG(o,ww,hh){
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f1(w)} ${f1(h)}">${b}</svg>`}
 function parseRows(t){return String(t).split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const m=l.match(/^(.*?)[\s:=–—-]*(-?\d+(?:[.,]\d+)?)\s*%?$/);return m?[m[1].trim()||('#'+(i+1)),parseFloat(m[2].replace(',','.'))]:null}).filter(Boolean).slice(0,12)}
 function chartSVG(o){
- const rows=o.rows||[],fn='font-family="Nunito,sans-serif"';let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" ${fn}><rect width="400" height="300" rx="16" fill="#fff" fill-opacity=".94" stroke="#ecdbe2"/>`;
- if(o.title)s+=`<text x="200" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#2a1a22">${esc(o.title)}</text>`;
+ const VW=Math.round(Math.max(240,Math.min(1000,o.w&&o.h?300*o.w/o.h:400)));
+ const rows=o.rows||[],fn='font-family="Nunito,sans-serif"';let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} 300" ${fn}><rect width="${VW}" height="300" rx="16" fill="#fff" fill-opacity=".94" stroke="#ecdbe2"/>`;
+ if(o.title)s+=`<text x="${VW/2}" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#2a1a22">${esc(o.title)}</text>`;
  const short=t=>{t=String(t);return t.length>9?t.slice(0,8)+'…':t};
- if(!rows.length)return s+`<text x="200" y="160" text-anchor="middle" font-size="15" fill="#7d6670">Немає даних</text></svg>`;
+ if(!rows.length)return s+`<text x="${VW/2}" y="160" text-anchor="middle" font-size="15" fill="#7d6670">Немає даних</text></svg>`;
  if(o.k==='pie'||o.k==='donut'){
-  const tot=rows.reduce((a,r)=>a+Math.max(0,r[1]),0)||1,cx=128,cy=166,R=100;let a=-Math.PI/2;
+  const Lx=VW-150,tot=rows.reduce((a,r)=>a+Math.max(0,r[1]),0)||1,cx=Math.min(128,(Lx-6)/2),cy=166,R=Math.min(100,cx-12);let a=-Math.PI/2;
   rows.forEach((r,i)=>{const v=Math.max(0,r[1]),a2=a+v/tot*Math.PI*2,col=PAL[i%PAL.length];
    if(v/tot>.9999)s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/>`;
    else if(v>0)s+=`<path d="M${cx} ${cy}L${f1(cx+R*Math.cos(a))} ${f1(cy+R*Math.sin(a))}A${R} ${R} 0 ${a2-a>Math.PI?1:0} 1 ${f1(cx+R*Math.cos(a2))} ${f1(cy+R*Math.sin(a2))}Z" fill="${col}" stroke="#fff" stroke-width="2"/>`;a=a2});
   if(o.k==='donut')s+=`<circle cx="${cx}" cy="${cy}" r="${R*.56}" fill="#fff"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#2a1a22">${esc(+tot.toFixed(2))}</text>`;
-  rows.slice(0,9).forEach((r,i)=>{const y=62+i*24;s+=`<rect x="250" y="${y-11}" width="14" height="14" rx="3" fill="${PAL[i%PAL.length]}"/><text x="270" y="${y+1}" font-size="13" fill="#2a1a22">${esc(short(r[0]))} · ${Math.round(Math.max(0,r[1])/tot*100)}%</text>`});
+  rows.slice(0,9).forEach((r,i)=>{const y=62+i*24;s+=`<rect x="${Lx}" y="${y-11}" width="14" height="14" rx="3" fill="${PAL[i%PAL.length]}"/><text x="${Lx+20}" y="${y+1}" font-size="13" fill="#2a1a22">${esc(short(r[0]))} · ${Math.round(Math.max(0,r[1])/tot*100)}%</text>`});
   return s+'</svg>'}
- const max=Math.max(1e-9,...rows.map(r=>r[1])),x0=40,x1=386,y0=48,y1=250,bw=(x1-x0)/rows.length;
+ const max=Math.max(1e-9,...rows.map(r=>r[1])),x0=40,x1=VW-14,y0=48,y1=250,bw=(x1-x0)/rows.length;
  for(let g=0;g<=4;g++){const y=y1-(y1-y0)*g/4;s+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#ecdbe2"/><text x="${x0-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#7d6670">${esc(+(max*g/4).toFixed(1))}</text>`}
  const pts=[];
  rows.forEach((r,i)=>{const h=Math.max(0,r[1])/max*(y1-y0),cx=x0+bw*(i+.5);pts.push([cx,y1-h]);
@@ -542,7 +548,7 @@ function buildOpts(){
  if(t==='shape')h=SHAPES.map(b=>`<button class="chip ${P.shape===b[0]?'on':''}" data-shape="${b[0]}">${pvSh(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+FILLS.map(f=>`<button class="chip ${P.fill===f[0]?'on':''}" data-fill="${f[0]}">${f[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<input type="range" min="1" max="16" step="0.5" value="${Math.min(P.size,16)}" id="sz" aria-label="Товщина">`;
  if(t==='text')h=`<select id="fontSel" aria-label="Шрифт">${FONTS.map(f=>`<option value="${f[0]}" ${P.font===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select><select id="fsSel" aria-label="Розмір">${[16,20,24,30,36,44,56,72,96].map(s=>`<option ${P.fs==s?'selected':''}>${s}</option>`).join('')}</select><button class="chip" id="boldB"><b>Ж</b></button><span class="sep"></span>`+colorRow()+'<span class="hint">Торкніться сторінки, щоб писати. На iPad можна писати Pencil прямо в рамці.</span>';
  if(t==='erase')h=`<span class="hint">Стирає цілі штрихи.</span><input type="range" min="8" max="80" value="${P.er}" id="erSz" aria-label="Розмір гумки">`;
- if(t==='sel')h='<span class="hint">Торкніться об\'єкта чи штриха — виділиться він. Обведіть ласо кілька — тягніть, крутіть білою ручкою, змінюйте розмір жовтою.</span>';
+ if(t==='sel')h='<span class="hint">Торкніться об\'єкта чи штриха — виділиться він. Обведіть ласо кілька. Кругла ручка крутить, жовті в кутах змінюють розмір пропорційно, білі по боках розтягують.</span>';
  if(t==='rec')h=`<span class="hint">Обведіть рамкою рукопис →</span><select id="recFont" aria-label="Шрифт результату"><option value="print" ${P.recFont==='print'?'selected':''}>Друкованими</option><option value="auto" ${P.recFont==='auto'?'selected':''}>Підібрати під мій почерк</option>${FONTS.slice(1).map(f=>`<option value="${f[0]}" ${P.recFont===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select>`;
  $('#opts').innerHTML=h}
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -653,6 +659,17 @@ function gTransform(orig,C,d,th,k){const cs=Math.cos(th),sn=Math.sin(th);const t
   else{const c=tf(o0.x+o0.w/2,o0.y+o0.h/2);o.w=o0.w*k;o.h=o0.h*k;o.x=c[0]-o.w/2;o.y=c[1]-o.h/2;o.r=f1((((o0.r||0)+th*180/Math.PI)%360+360)%360);
    if(o.t==='txt')o.fs=Math.round(o0.fs*k*10)/10;if(o.t==='sh')o.z=Math.round(o0.z*k*100)/100}}
  renderInk();for(const o0 of orig){const o=byId(o0.id);if(o&&o.t!=='s'){if(k!==1)reObj(o);else placeO(o)}}}
+function hdir(h){const d=h.dataset.hd||'se';return[d.includes('e')?1:d.includes('w')?-1:0,d.includes('s')?1:d.includes('n')?-1:0]}
+function gScale(orig,A,sx,sy){const g=Math.sqrt(sx*sy);
+ for(const o0 of orig){const o=byId(o0.id);if(!o)continue;
+  if(o.t==='s'){o.p=o0.p.map(q=>{const n=q.slice();n[0]=f1(A.x+(q[0]-A.x)*sx);n[1]=f1(A.y+(q[1]-A.y)*sy);return n});o.z=Math.round(o0.z*g*100)/100;continue}
+  const cx=A.x+(o0.x+o0.w/2-A.x)*sx,cy=A.y+(o0.y+o0.h/2-A.y)*sy,r=(((o0.r||0)%180)+180)%180;
+  let fx=sx,fy=sy;if(r>45&&r<135){fx=sy;fy=sx}if(Math.abs(r-45)<20||Math.abs(r-135)<20){fx=fy=g}
+  if(o.t==='txt'){o.w=o0.w*(fx!==1?fx:fy);o.fs=Math.max(6,Math.round(o0.fs*fy*10)/10)}else{o.w=o0.w*fx;o.h=o0.h*fy}
+  if(o.t==='sh')o.z=Math.round(o0.z*g*100)/100;
+  if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);el.style.width=o.w+'px';o.h=el.offsetHeight}}
+  o.x=cx-o.w/2;o.y=cy-o.h/2}
+ renderInk();for(const o0 of orig){const o=byId(o0.id);if(o&&o.t!=='s')reObj(o)}}
 function groupMove(id,p,b,oe){const orig=JSON.parse(JSON.stringify(gItems()));const C={x:b.x+b.w/2,y:b.y+b.h/2};let moved=false;
  op={id,move(e){const q=pt(e);if(!moved&&Math.hypot(q.x-p.x,q.y-p.y)<3)return;if(!moved)snapshot();moved=true;gTransform(orig,C,{x:q.x-p.x,y:q.y-p.y},0,1);drawSel()},
   up(){if(moved)return dirty();const o=oe&&byId(oe.dataset.id);if(o&&grp.length>1)return select(o.id);const s=topStroke(p);if(s&&grp.length>1)setGrp([s.id])}}}
@@ -665,18 +682,23 @@ function startTool(e){
    if(h){const orig=JSON.parse(JSON.stringify(gItems()));snapshot();gFrame=b;
     if(h.classList.contains('h-rot')){const a0=Math.atan2(p.y-C.y,p.x-C.x);
      op={id,move(e){const q=pt(e);let d=(Math.atan2(q.y-C.y,q.x-C.x)-a0)*180/Math.PI;d=((d%360)+360)%360;for(const s of [0,90,180,270,360])if(Math.abs(d-s)<4)d=s%360;gTransform(orig,C,{x:0,y:0},d*Math.PI/180,1);gXf=`rotate(${d}deg)`;drawSel()},up(){gFrame=null;gXf='';drawSel();dirty()}}}
-    else{const d0=Math.hypot(p.x-C.x,p.y-C.y)||1;
-     op={id,move(e){const q=pt(e);const k=Math.max(.1,Math.min(10,Math.hypot(q.x-C.x,q.y-C.y)/d0));gTransform(orig,C,{x:0,y:0},0,k);gXf=`scale(${k})`;drawSel()},up(){gFrame=null;gXf='';drawSel();dirty()}}}
+    else{gFrame=null;const [hx,hy]=hdir(h),A={x:C.x-hx*b.w/2,y:C.y-hy*b.h/2};
+     op={id,move(e){const q=pt(e);let sx=hx?Math.max(.05,hx*(q.x-A.x)/b.w):1,sy=hy?Math.max(.05,hy*(q.y-A.y)/b.h):1;if(hx&&hy){const k=Math.max(sx,sy);sx=sy=k}gScale(orig,A,sx,sy);drawSel()},up(){drawSel();dirty()}}}
     return}
    if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return groupMove(id,p,b,oe);
   }
   if(h&&o0){const o=o0;snapshot();const c={x:o.x+o.w/2,y:o.y+o.h/2},w0=o.w,h0=o.h;
    if(h.classList.contains('h-rot'))op={id,move(e){const q=pt(e);let a=Math.atan2(q.y-c.y,q.x-c.x)*180/Math.PI+90;a=((a%360)+360)%360;for(const s of [0,90,180,270,360])if(Math.abs(a-s)<4)a=s%360;o.r=f1(a);placeO(o)},up(){dirty()}};
-   else op={id,move(e){const q=pt(e),r=-(o.r||0)*Math.PI/180,dx=q.x-c.x,dy=q.y-c.y,lx=dx*Math.cos(r)-dy*Math.sin(r),ly=dx*Math.sin(r)+dy*Math.cos(r);
-     if(o.t==='img'||o.t==='ch'){const k=Math.max(.08,Math.max(lx/(w0/2),ly/(h0/2)));o.w=w0*k;o.h=h0*k}
-     else if(o.t==='txt')o.w=Math.max(60,2*lx);
-     else{o.w=Math.max(16,2*lx);if(o.k!=='line'&&o.k!=='arrow')o.h=Math.max(16,2*ly)}
-     o.x=c.x-o.w/2;o.y=c.y-o.h/2;if(o.t==='sh')reObj(o);else{placeO(o);if(o.t==='txt'){o.h=elOf(o.id).offsetHeight;o.y=c.y-o.h/2;placeO(o)}}},up(){dirty()}};
+   else{const [hx,hy]=hdir(h),ra=(o.r||0)*Math.PI/180,ux=[Math.cos(ra),Math.sin(ra)],uy=[-Math.sin(ra),Math.cos(ra)],ax=-hx*w0/2,ay=-hy*h0/2,fs0=o.fs;
+    const txtProp=o.t==='txt'&&hy!==0;
+    op={id,move(e){const q=pt(e),dx=q.x-c.x,dy=q.y-c.y,lx=dx*ux[0]+dy*ux[1],ly=dx*uy[0]+dy*uy[1];
+     let w=w0,hh=h0;
+     if((hx&&hy)||txtProp){const k=Math.max(.06,hx?hx*(lx-ax)/w0:0,hy?hy*(ly-ay)/h0:0);w=w0*k;hh=h0*k;if(o.t==='txt')o.fs=Math.max(6,Math.round(fs0*k*10)/10)}
+     else if(hx)w=Math.max(o.t==='txt'?60:12,hx*(lx-ax));
+     else hh=Math.max(12,hy*(ly-ay));
+     o.w=w;if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);el.style.width=w+'px';hh=el.offsetHeight}}o.h=hh;
+     const cl=hx?ax+hx*w/2:0,cm=hy?ay+hy*hh/2:0,cx=c.x+ux[0]*cl+uy[0]*cm,cy=c.y+ux[1]*cl+uy[1]*cm;o.x=cx-w/2;o.y=cy-hh/2;
+     if(o.t==='sh'||o.t==='ch')reObj(o);else placeO(o)},up(){dirty()}}}
    return}
   if(oe){const o=byId(oe.dataset.id);if(!o)return;if(editId&&editId!==o.id){document.activeElement?.blur?.()}select(o.id);const x0=o.x,y0=o.y;let moved=false,snap=false;
    op={id,move(e){const q=pt(e);if(!moved&&Math.hypot(q.x-p.x,q.y-p.y)<3)return;if(!snap){snapshot();snap=true}moved=true;o.x=x0+q.x-p.x;o.y=y0+q.y-p.y;placeO(o)},up(){if(moved)dirty()}};return}
