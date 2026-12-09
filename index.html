@@ -573,7 +573,12 @@ function select(id){selId=id;grp=[];if(id){const o=byId(id);if(o?.t==='txt'){P.f
 function setGrp(ids){if(ids.length===1&&byId(ids[0])?.t!=='s')return select(ids[0]);selId=null;grp=ids;drawSel()}
 const gItems=()=>grp.map(byId).filter(Boolean);
 function itemBox(o){if(o.t==='s')return sbb(o);const cx=o.x+o.w/2,cy=o.y+o.h/2,a=(o.r||0)*Math.PI/180,cs=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a)),w=o.w*cs+o.h*sn,h=o.w*sn+o.h*cs;return{x:cx-w/2,y:cy-h/2,w,h}}
-function gBox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const o of gItems()){const b=itemBox(o);x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)}return{x:x0-6,y:y0-6,w:x1-x0+12,h:y1-y0+12}}
+function gBox(pad=6){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const o of gItems()){const b=itemBox(o);x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)}return{x:x0-pad,y:y0-pad,w:x1-x0+2*pad,h:y1-y0+2*pad}}
+/* how far a box reaches past the edges of the sheet */
+function ovf(b){return Math.max(0,-b.x)+Math.max(0,-b.y)+Math.max(0,b.x+b.w-W)+Math.max(0,b.y+b.h-data.h)}
+/* typed text keeps inside the sheet's width: the box narrows and the lines wrap instead */
+function fitText(o,hy){const M=8;let ch=false;if(o.x+o.w>W-M){o.w=Math.max(60,W-M-o.x);ch=true}if(o.x<M){o.w=Math.max(60,o.w-(M-o.x));o.x=M;ch=true}
+ if(!ch)return;const el=elOf(o.id);if(!el)return;el.style.width=o.w+'px';const nh=el.offsetHeight;if(hy<0)o.y+=o.h-nh;else if(!hy)o.y+=(o.h-nh)/2;o.h=nh}
 function drawSel(){const o=byId(selId);const sb=$('#selbar');
  if(grp.length){const items=gItems();if(!items.length){grp=[];selEl.hidden=true;sb.hidden=true;return}
   const b=gFrame||gBox();selEl.hidden=false;selEl.style.left=b.x+'px';selEl.style.top=b.y+'px';selEl.style.width=b.w+'px';selEl.style.height=b.h+'px';selEl.style.transform=gXf;
@@ -682,14 +687,16 @@ function startTool(e){
     if(h.classList.contains('h-rot')){const a0=Math.atan2(p.y-C.y,p.x-C.x);
      op={id,move(e){const q=pt(e);let d=(Math.atan2(q.y-C.y,q.x-C.x)-a0)*180/Math.PI;d=((d%360)+360)%360;for(const s of [0,90,180,270,360])if(Math.abs(d-s)<4)d=s%360;gTransform(orig,C,{x:0,y:0},d*Math.PI/180,1);gXf=`rotate(${d}deg)`;drawSel()},up(){gFrame=null;gXf='';drawSel();dirty()}}}
     else{gFrame=null;const [hx,hy]=hdir(h),A={x:C.x-hx*b.w/2,y:C.y-hy*b.h/2};
-     op={id,move(e){const q=pt(e);let sx=hx?Math.max(.05,hx*(q.x-A.x)/b.w):1,sy=hy?Math.max(.05,hy*(q.y-A.y)/b.h):1;if(hx&&hy){const k=Math.max(sx,sy);sx=sy=k}gScale(orig,A,sx,sy);drawSel()},up(){drawSel();dirty()}}}
+     const ov0=ovf(gBox(0))+.5;let ls=[1,1];
+     op={id,move(e){const q=pt(e);let sx=hx?Math.max(.05,hx*(q.x-A.x)/b.w):1,sy=hy?Math.max(.05,hy*(q.y-A.y)/b.h):1;if(hx&&hy){const k=Math.max(sx,sy);sx=sy=k}
+      gScale(orig,A,sx,sy);if(ovf(gBox(0))>ov0)gScale(orig,A,ls[0],ls[1]);else ls=[sx,sy];drawSel()},up(){drawSel();dirty()}}}
     return}
    if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return groupMove(id,p,b,oe);
   }
   if(h&&o0){const o=o0;snapshot();const c={x:o.x+o.w/2,y:o.y+o.h/2},w0=o.w,h0=o.h;
    if(h.classList.contains('h-rot'))op={id,move(e){const q=pt(e);let a=Math.atan2(q.y-c.y,q.x-c.x)*180/Math.PI+90;a=((a%360)+360)%360;for(const s of [0,90,180,270,360])if(Math.abs(a-s)<4)a=s%360;o.r=f1(a);placeO(o)},up(){dirty()}};
    else{const [hx,hy]=hdir(h),ra=(o.r||0)*Math.PI/180,ux=[Math.cos(ra),Math.sin(ra)],uy=[-Math.sin(ra),Math.cos(ra)],ax=-hx*w0/2,ay=-hy*h0/2,fs0=o.fs;
-    const txtProp=o.t==='txt'&&hy!==0;
+    const txtProp=o.t==='txt'&&hy!==0,ov0=ovf(itemBox(o))+.5;let last={x:o.x,y:o.y,w:o.w,h:o.h,fs:o.fs};
     op={id,move(e){const q=pt(e),dx=q.x-c.x,dy=q.y-c.y,lx=dx*ux[0]+dy*ux[1],ly=dx*uy[0]+dy*uy[1];
      let w=w0,hh=h0;
      if((hx&&hy)||txtProp){const k=Math.max(.06,hx?hx*(lx-ax)/w0:0,hy?hy*(ly-ay)/h0:0);w=w0*k;hh=h0*k;if(o.t==='txt')o.fs=Math.max(6,Math.round(fs0*k*10)/10)}
@@ -697,6 +704,9 @@ function startTool(e){
      else hh=Math.max(12,hy*(ly-ay));
      o.w=w;if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);el.style.width=w+'px';hh=el.offsetHeight}}o.h=hh;
      const cl=hx?ax+hx*w/2:0,cm=hy?ay+hy*hh/2:0,cx=c.x+ux[0]*cl+uy[0]*cm,cy=c.y+ux[1]*cl+uy[1]*cm;o.x=cx-w/2;o.y=cy-hh/2;
+     if(o.t==='txt'&&!(o.r%360))fitText(o,hy);
+     if(ovf(itemBox(o))>ov0){Object.assign(o,last);if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);el.style.width=o.w+'px'}}}
+     else last={x:o.x,y:o.y,w:o.w,h:o.h,fs:o.fs};
      if(o.t==='sh'||o.t==='ch')reObj(o);else placeO(o)},up(){dirty()}}}
    return}
   if(oe){const o=byId(oe.dataset.id);if(!o)return;if(editId&&editId!==o.id){document.activeElement?.blur?.()}select(o.id);const x0=o.x,y0=o.y;let moved=false,snap=false;
@@ -730,7 +740,7 @@ function startTool(e){
   op={id,move(ev){q=pt(ev);const b=box();live.innerHTML=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="rgba(242,178,58,.12)" stroke="#f2b23a" stroke-width="${2/vs}" stroke-dasharray="${8/vs} ${6/vs}"/>`},
    up(){live.innerHTML='';const b=box();if(b.w<20||b.h<14)return toast('Обведіть рукописний текст рамкою');recognize(b)}};return}
 }
-function newText(p){snapshot();const o={t:'txt',id:uid(),x:p.x-4,y:p.y-P.fs*.75,w:Math.max(120,Math.min(520,W-p.x-20)),h:P.fs*1.4,r:0,text:'',font:P.font,fs:P.fs,c:P.color,bold:false};
+function newText(p){snapshot();const tw=Math.max(120,Math.min(520,W-p.x-20));const o={t:'txt',id:uid(),x:Math.max(8,Math.min(p.x-4,W-8-tw)),y:p.y-P.fs*.75,w:tw,h:P.fs*1.4,r:0,text:'',font:P.font,fs:P.fs,c:P.color,bold:false};
  data.items.push(o);renderObjs();editText(o.id)}
 
 /* ---------- handwriting recognition ---------- */
