@@ -105,17 +105,17 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .o-txt .t{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.3;min-height:1.3em;outline:none;padding:2px 4px;-webkit-user-select:text;user-select:text;cursor:text}
 .o-txt .t[contenteditable=true]{background:rgba(242,178,58,.12);border-radius:4px;box-shadow:0 0 0 1px rgba(242,178,58,.6)}
 .o-txt .t:empty::before{content:"Пишіть тут…";color:#a99}
-#sel{position:absolute;z-index:3;border:calc(2px*var(--k,1)) dashed #8a2350;pointer-events:none;transform-origin:50% 50%}
+#sel{position:absolute;z-index:3;border:calc(1.5px*var(--k,1)) dashed #8a2350;pointer-events:none;transform-origin:50% 50%}
 #sel[hidden]{display:none}
-#sel .h{position:absolute;width:calc(30px*var(--k,1));height:calc(30px*var(--k,1));border-radius:50%;background:#fff;border:calc(3px*var(--k,1)) solid #8a2350;pointer-events:auto;touch-action:none}
-#sel .h-rot{left:50%;top:calc(-58px*var(--k,1));transform:translateX(-50%)}
-#sel .h-rot::after{content:"";position:absolute;left:50%;top:100%;width:calc(2px*var(--k,1));height:calc(26px*var(--k,1));background:#8a2350}
-#sel .h-res{border-radius:7px;background:#f2b23a;width:calc(26px*var(--k,1));height:calc(26px*var(--k,1));margin:calc(-13px*var(--k,1)) 0 0 calc(-13px*var(--k,1))}
-#sel .h-res.ed{border-radius:calc(8px*var(--k,1));background:#fff}
-#sel .h-res[data-hd=n],#sel .h-res[data-hd=s]{width:calc(34px*var(--k,1));height:calc(16px*var(--k,1));margin:calc(-8px*var(--k,1)) 0 0 calc(-17px*var(--k,1))}
-#sel .h-res[data-hd=e],#sel .h-res[data-hd=w]{width:calc(16px*var(--k,1));height:calc(34px*var(--k,1));margin:calc(-17px*var(--k,1)) 0 0 calc(-8px*var(--k,1))}
-#sel .h-res[data-hd=nw]{left:0;top:0}#sel .h-res[data-hd=n]{left:50%;top:0}#sel .h-res[data-hd=ne]{left:100%;top:0}#sel .h-res[data-hd=e]{left:100%;top:50%}
-#sel .h-res[data-hd=se]{left:100%;top:100%}#sel .h-res[data-hd=s]{left:50%;top:100%}#sel .h-res[data-hd=sw]{left:0;top:100%}#sel .h-res[data-hd=w]{left:0;top:50%}
+#sel .h{position:absolute;width:calc(20px*var(--k,1));height:calc(20px*var(--k,1));border-radius:50%;background:#fff;border:calc(2px*var(--k,1)) solid #8a2350;pointer-events:auto;touch-action:none;box-shadow:0 1px 3px rgba(40,10,25,.3)}
+#sel .h::before{content:"";position:absolute;inset:calc(-12px*var(--k,1))}
+#sel .h-rot{left:50%;top:calc(-44px*var(--k,1));transform:translateX(-50%)}
+#sel .h-rot::after{content:"";position:absolute;left:50%;top:100%;width:calc(1.5px*var(--k,1));height:calc(22px*var(--k,1));background:#8a2350;transform:translateX(-50%)}
+#sel .h-res{border-radius:calc(4px*var(--k,1));background:#f2b23a;width:calc(16px*var(--k,1));height:calc(16px*var(--k,1));margin:calc(-8px*var(--k,1)) 0 0 calc(-8px*var(--k,1))}
+#sel .h-res.ed{border-radius:calc(5px*var(--k,1));background:#fff}
+#sel .h-res[data-hd=n],#sel .h-res[data-hd=s]{width:calc(22px*var(--k,1));height:calc(9px*var(--k,1));margin:calc(-4.5px*var(--k,1)) 0 0 calc(-11px*var(--k,1))}
+#sel .h-res[data-hd=e],#sel .h-res[data-hd=w]{width:calc(9px*var(--k,1));height:calc(22px*var(--k,1));margin:calc(-11px*var(--k,1)) 0 0 calc(-4.5px*var(--k,1))}
+#sel .h-res[data-hd=n]{left:50%;top:0}#sel .h-res[data-hd=e]{left:100%;top:50%}#sel .h-res[data-hd=se]{left:100%;top:100%}#sel .h-res[data-hd=s]{left:50%;top:100%}#sel .h-res[data-hd=w]{left:0;top:50%}
 #selbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;box-shadow:0 10px 30px -10px rgba(40,10,25,.5);max-width:calc(100% - 20px);overflow-x:auto}
 #selbar[hidden]{display:none}
 #selbar .ib{flex-direction:column;gap:0;height:52px;font-size:11px;font-weight:700;color:var(--ink)}
@@ -213,7 +213,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
     <div id="pg" class="paper">
       <div class="lay objs" id="objs"></div>
       <svg class="lay ink" id="ink"></svg>
-      <div id="sel" hidden><div class="h h-rot" aria-label="Повернути"></div><div class="h h-res" data-hd="nw" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="n" aria-label="Розтягнути"></div><div class="h h-res" data-hd="ne" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="e" aria-label="Розтягнути"></div><div class="h h-res" data-hd="se" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="s" aria-label="Розтягнути"></div><div class="h h-res" data-hd="sw" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="w" aria-label="Розтягнути"></div></div>
+      <div id="sel" hidden><div class="h h-rot" aria-label="Повернути"></div><div class="h h-res ed" data-hd="n" aria-label="Розтягнути"></div><div class="h h-res ed" data-hd="e" aria-label="Розтягнути"></div><div class="h h-res" data-hd="se" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="s" aria-label="Розтягнути"></div><div class="h h-res ed" data-hd="w" aria-label="Розтягнути"></div></div>
       <svg class="lay live" id="live"></svg>
     </div>
     <div id="selbar" hidden></div>
@@ -548,7 +548,7 @@ function buildOpts(){
  if(t==='shape')h=SHAPES.map(b=>`<button class="chip ${P.shape===b[0]?'on':''}" data-shape="${b[0]}">${pvSh(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+FILLS.map(f=>`<button class="chip ${P.fill===f[0]?'on':''}" data-fill="${f[0]}">${f[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<input type="range" min="1" max="16" step="0.5" value="${Math.min(P.size,16)}" id="sz" aria-label="Товщина">`;
  if(t==='text')h=`<select id="fontSel" aria-label="Шрифт">${FONTS.map(f=>`<option value="${f[0]}" ${P.font===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select><select id="fsSel" aria-label="Розмір">${[16,20,24,30,36,44,56,72,96].map(s=>`<option ${P.fs==s?'selected':''}>${s}</option>`).join('')}</select><button class="chip" id="boldB"><b>Ж</b></button><span class="sep"></span>`+colorRow()+'<span class="hint">Торкніться сторінки, щоб писати. На iPad можна писати Pencil прямо в рамці.</span>';
  if(t==='erase')h=`<span class="hint">Стирає цілі штрихи.</span><input type="range" min="8" max="80" value="${P.er}" id="erSz" aria-label="Розмір гумки">`;
- if(t==='sel')h='<span class="hint">Торкніться об\'єкта чи штриха — виділиться він. Обведіть ласо кілька. Кругла ручка крутить, жовті в кутах змінюють розмір пропорційно, білі по боках розтягують.</span>';
+ if(t==='sel')h='<span class="hint">Торкніться об\'єкта чи штриха — виділиться він. Обведіть ласо кілька. Кругла ручка крутить, жовтий квадратик у куті змінює розмір пропорційно, білі по боках розтягують.</span>';
  if(t==='rec')h=`<span class="hint">Обведіть рамкою рукопис →</span><select id="recFont" aria-label="Шрифт результату"><option value="print" ${P.recFont==='print'?'selected':''}>Друкованими</option><option value="auto" ${P.recFont==='auto'?'selected':''}>Підібрати під мій почерк</option>${FONTS.slice(1).map(f=>`<option value="${f[0]}" ${P.recFont===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select>`;
  $('#opts').innerHTML=h}
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
