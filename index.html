@@ -127,6 +127,9 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .tbrow{display:flex;align-items:center;gap:0;background:#2a1f25;color:#fff;border-radius:14px;padding:3px 4px;min-width:0;max-width:100%;box-shadow:0 12px 30px -10px rgba(0,0,0,.55);overflow-x:auto;scrollbar-width:none}
 .tbrow::-webkit-scrollbar{display:none}
 #tbar.dock{right:0;max-width:none;align-items:center}
+.xw{display:none!important}#tbar.wide .xw{display:inline-flex!important}#tbar.wide .sep.xw{display:block!important}#tbar.wide .nw,#tbar.wide .fsar{display:none!important}
+#tbar.wide .tbrow{width:100%;justify-content:safe center;border-radius:0;padding:4px 8px;box-sizing:border-box}#tbar.wide .fsbox{padding:0 6px}
+#tbar.wide .tbi{min-width:33px;padding:0 3px}
 #tbar.dock .tbrow{border-radius:0 0 14px 14px;padding:3px 8px}
 #tbar.dock.up .tbrow{border-radius:14px 14px 0 0}
 #tbar.dock #tbPop{max-height:min(34vh,300px)}
@@ -160,7 +163,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 #tbPop.tiny .pf{padding:4px 14px;min-height:40px}
 #tbPop.tiny .pstep{gap:4px}
 #tbPop .small{display:none}
-.pgrid{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;padding:4px 3px}.pgrid::-webkit-scrollbar{display:none}
+.pgrid{position:relative;z-index:0;display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;padding:4px 3px}.pgrid::-webkit-scrollbar{display:none}
 .pgrid .sw{flex:none;width:26px;height:26px;border-color:rgba(255,255,255,.35)}
 .sw.none{background:linear-gradient(135deg,transparent 45%,#e8475f 45% 55%,transparent 55%),#fff}
 .plist{display:grid;gap:4px}
@@ -169,7 +172,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .prow{display:flex;gap:6px}
 .plab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:8px 0 4px;color:#e9dbe2}
 #tbPop input[type=range]{width:100%;accent-color:#f2b23a;height:30px}
-.ptabs{display:flex;background:rgba(255,255,255,.1);border-radius:11px;padding:3px;margin-bottom:8px}
+.ptabs{position:sticky;top:-10px;z-index:10;box-shadow:0 -10px 0 10px #2a1f25;display:flex;background:#3d3238;border-radius:11px;padding:3px;margin-bottom:8px}
 .ptabs button{flex:1;height:30px;font-size:14px;border:0;border-radius:10px;background:transparent;color:#fff;font-weight:700}
 .ptabs button.on{background:rgba(255,255,255,.22)}
 .pres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -319,13 +322,14 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 <div id="tbar" hidden>
   <div class="tbrow" role="toolbar" aria-label="Текст">
     <button class="tbi" data-x="color" aria-label="Колір тексту"><span class="tbcol" id="tbCol"></span></button>
-    <span class="fsbox"><span class="fsv" id="tbFs">30</span><span class="fsar"><button data-x="fs+" aria-label="Більший шрифт"><svg viewBox="0 0 10 6"><path d="M1 5l4-4 4 4"/></svg></button><button data-x="fs-" aria-label="Менший шрифт"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button></span></span>
+    <button class="tbi xw" data-x="fs-" aria-label="Менший шрифт">−</button><span class="fsbox"><span class="fsv" id="tbFs">30</span><span class="fsar"><button data-x="fs+" aria-label="Більший шрифт"><svg viewBox="0 0 10 6"><path d="M1 5l4-4 4 4"/></svg></button><button data-x="fs-" aria-label="Менший шрифт"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button></span></span>
+    <button class="tbi xw" data-x="fs+" aria-label="Більший шрифт">+</button>
     <button class="tbi tbfont" data-x="font" aria-label="Шрифт"><span id="tbFont">Aa</span></button>
-    <button class="tbi" data-x="head" aria-label="Заголовки" style="font-weight:800;font-size:15px">H1</button>
+    <button class="tbi nw" data-x="head" aria-label="Заголовки" style="font-weight:800;font-size:15px">H1</button><button class="tbi xw" data-x="h" data-v="60" style="font-weight:800;font-size:16px">H1</button><button class="tbi xw" data-x="h" data-v="46" style="font-weight:800;font-size:15px">H2</button><button class="tbi xw" data-x="h" data-v="36" style="font-weight:800;font-size:14px">H3</button><button class="tbi xw" data-x="h" data-v="28" style="font-weight:800;font-size:13px">H4</button>
     <span class="sep"></span>
     <button class="tbi" data-x="b" aria-label="Жирний"><b>B</b></button><button class="tbi" data-x="i" aria-label="Курсив"><i style="font-family:Georgia,serif">I</i></button><button class="tbi" data-x="u" aria-label="Підкреслений"><u>U</u></button>
     <span class="sep"></span>
-    <button class="tbi" data-x="list" aria-label="Список"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi" data-x="para" aria-label="Абзац"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button><button class="tbi" data-x="style" aria-label="Фон і рамка"><span class="tbsty" id="tbSty"></span></button><span class="sep"></span><button class="tbi" data-x="dup" aria-label="Копія"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button><button class="tbi" data-x="del" aria-label="Видалити" style="color:#ff8a99"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    <button class="tbi nw" data-x="list" aria-label="Список"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi xw" data-list="bullet" aria-label="Крапки"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi xw" data-list="num" aria-label="Номери"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h1.5v4M4 9h3M10 7h10M10 12h10M10 17h10M4 14.5c.5-.7 2.6-.8 2.5.6-.1 1-2.5 1.7-2.5 2.9h2.6"/></svg></button><button class="tbi xw" data-list="check" aria-label="Чекбокси"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="5" rx="1"/><rect x="3" y="14" width="5" height="5" rx="1"/><path d="M4 16.5l1 1 2-2.2M11 6.5h9M11 16.5h9"/></svg></button><span class="sep xw"></span><button class="tbi xw" data-al="left" aria-label="Ліворуч"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg></button><button class="tbi xw" data-al="center" aria-label="По центру"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M5 18h14"/></svg></button><button class="tbi xw" data-al="right" aria-label="Праворуч"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M6 18h14"/></svg></button><button class="tbi" data-x="para" aria-label="Інтервал і висота"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button><button class="tbi" data-x="style" aria-label="Фон і рамка"><span class="tbsty" id="tbSty"></span></button><span class="sep"></span><button class="tbi" data-x="dup" aria-label="Копія"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button><button class="tbi" data-x="del" aria-label="Видалити" style="color:#ff8a99"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
     <button class="tbi done" data-x="done" aria-label="Готово"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
   <div id="tbPop" hidden></div>
@@ -754,14 +758,20 @@ function syncHTML(o){const x=tEl(o);if(!x)return;o.html=clean(x.t.innerHTML);o.t
 function restyle(o){const x=tEl(o);if(!x)return;styleText(x.t,o);styleBox(x.el,o);o.h=x.el.offsetHeight;drawSel();dirty()}
 function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isCollapsed)return false;const x=tEl(o);return !!x&&x.t.contains(g.getRangeAt(0).commonAncestorContainer)}
 function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}
+/* inside the Claude app the page is not told about the on-screen keyboard, so on a touch screen its height is estimated from the screen size */
+function kbEff(){const m=kbH();if(m>60)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+ const est=Math.round(sh*(land?.47:.29))-Math.max(0,sh-innerHeight-(screenTop||0)>0?0:0);return Math.min(innerHeight*.6,est)}
 function syncTbar(o){$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed rgba(255,255,255,.6)');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
  for(const [k,q] of [['b','bold'],['i','ital'],['u','und'],['s','strk']])tbar.querySelector(`[data-x="${k}"]`)?.classList.toggle('on',!!o[q]);
- tbar.querySelector('[data-x="fs-"]').style.visibility=o.fs<=8?'hidden':'';tbar.querySelector('[data-x="fs+"]').style.visibility=o.fs>=200?'hidden':'';
+ tbar.querySelectorAll('[data-x="fs-"]').forEach(b=>b.style.visibility=o.fs<=8?'hidden':'');tbar.querySelectorAll('[data-x="fs+"]').forEach(b=>b.style.visibility=o.fs>=200?'hidden':'');
+ tbar.querySelectorAll('.tbrow [data-v]').forEach(b=>b.classList.toggle('on',Math.round(o.fs)===+b.dataset.v));tbar.querySelectorAll('.tbrow [data-al]').forEach(b=>b.classList.toggle('on',(o.al||'left')===b.dataset.al));tbar.querySelectorAll('.tbrow [data-list]').forEach(b=>b.classList.toggle('on',(o.list||'')===b.dataset.list));
  for(const k of ['para','list','style','font','color','head'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
 function placeTbar(){const o=tObj();if(!o||$('#ed').hidden||grp.length){tbar.hidden=true;closePop();return}
  tbar.hidden=false;syncTbar(o);const dock=isEditing(o);tbar.classList.toggle('dock',dock);
- if(dock){const kb=kbH(),v=vp.getBoundingClientRect();tbar.style.left='0';
-  if(kb>60){tbar.style.top='';tbar.style.bottom=kb+'px';tbar.classList.add('up')}else{tbar.style.bottom='';tbar.style.top=v.top+'px';tbar.classList.remove('up')}return}
+ tbar.classList.toggle('wide',dock&&innerWidth>=600);tbPop.style.maxHeight='';
+ if(dock){const kb=kbEff(),v=vp.getBoundingClientRect();tbar.style.left='0';
+  if(kb>60){tbar.style.top='';tbar.style.bottom=kb+'px';tbar.classList.add('up');const room=innerHeight-kb-50-v.top-10;tbPop.style.maxHeight=Math.max(160,Math.min(380,room))+'px'}
+  else{tbar.style.bottom='';tbar.style.top=v.top+'px';tbar.classList.remove('up')}return}
  const x=tEl(o);if(!x)return;const r=x.el.getBoundingClientRect(),v=vp.getBoundingClientRect(),bw=Math.min(tbar.querySelector('.tbrow').scrollWidth+12,innerWidth-12),gap=24;
  tbar.style.left=Math.max(6,Math.max(v.left+6,Math.min(v.right-bw-6,r.left+r.width/2-bw/2)))+'px';
  if(r.bottom+gap+62<v.bottom){tbar.style.top=Math.max(v.top+6,r.bottom+gap)+'px';tbar.style.bottom='';tbar.classList.remove('up')}
@@ -772,7 +782,7 @@ function closePop(){tbPop.hidden=true;tbKind=''}
 const TOUCH=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 function ensureCaret(){const o=tObj();if(!isEditing(o))return;const g=getSelection();if(!g.rangeCount)return;let cr=g.getRangeAt(0).getBoundingClientRect();
  if(!cr.height){const n=g.anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);if(el)cr=el.getBoundingClientRect()}if(!cr.height)return;
- const bar=tbar.querySelector('.tbrow').getBoundingClientRect(),kb=kbH();let lo,hi;
+ const bar=tbar.querySelector('.tbrow').getBoundingClientRect(),kb=kbEff();let lo,hi;
  if(kb>60){lo=vp.getBoundingClientRect().top+10;hi=bar.top-14}else{lo=bar.bottom+14;hi=TOUCH?innerHeight*(innerWidth>innerHeight?.44:.56):vp.getBoundingClientRect().bottom-20}
  let d=0;if(cr.bottom>hi)d=cr.bottom-Math.max(lo+cr.height,hi);else if(cr.top<lo)d=cr.top-lo;if(Math.abs(d)>2){vy-=d;applyView()}}
 function boxCSS(q){let c='';if(q.bg)c+=`background:${q.bg};`;if(q.bd&&q.bw)c+=q.bsd?(q.bsd==='b'?`border-bottom:${q.bw}px solid ${q.bd};`:`border-left:${q.bw}px solid ${q.bd};`):`border:${q.bw}px ${q.bs||'solid'} ${q.bd};`;if(q.rad)c+=`border-radius:${q.rad}px;`;if(q.sh)c+='box-shadow:0 4px 10px -4px rgba(40,10,25,.45);';c+=`padding:${Math.min(q.pad||2,8)}px ${Math.min(q.pad||4,10)}px;`;return c}
@@ -810,8 +820,8 @@ tbar.addEventListener('click',e=>{const o=tObj();const b=e.target.closest('butto
  if(d.col){snapshot();if(hasSel(o)){try{document.execCommand('styleWithCSS',false,false)}catch(_){}document.execCommand('foreColor',false,d.col);syncHTML(o);dirty()}
   else{o.c=d.col;P.color=d.col;const x=tEl(o);if(x){x.t.querySelectorAll('span,font').forEach(n=>{n.style.color='';n.removeAttribute('color')});syncHTML(o)}restyle(o)}return openPop('color',o,1)}
  if(d.font){snapshot();o.font=d.font;P.font=o.font;restyle(o);return openPop('font',o,1)}
- if(d.al){snapshot();o.al=d.al==='left'?'':d.al;restyle(o);return openPop('para',o,1)}
- if(d.list!==undefined){snapshot();o.list=d.list;restyle(o);return openPop('list',o,1)}
+ if(d.al){snapshot();o.al=d.al==='left'?'':d.al;restyle(o);return tbKind==='para'&&openPop('para',o,1)}
+ if(d.list!==undefined){snapshot();o.list=(b.closest('.tbrow')&&o.list===d.list)?'':d.list;restyle(o);return tbKind==='list'&&openPop('list',o,1)}
  if(d.tab){tbTab=d.tab;return openPop('style',o,1)}
  if(d.pre){snapshot();Object.assign(o,PRESETS[+d.pre][1]);restyle(o);return}
  if(d.bg!==undefined){snapshot();o.bg=d.bg;if(d.bg&&!o.pad)o.pad=12;restyle(o);return openPop('style',o,1)}
