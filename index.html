@@ -114,7 +114,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .o-txt{display:flex;flex-direction:column}
 .o-txt .t{flex:1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.3;outline:none;padding:2px 4px .9em;-webkit-user-select:text;user-select:text;cursor:text}
 .o-txt .t>div{position:relative;min-height:1em}
-.o-txt .t[contenteditable=true]{box-shadow:0 0 0 1px rgba(242,178,58,.7);border-radius:4px}
+.o-txt .t[contenteditable=true]:focus{box-shadow:0 0 0 1px rgba(242,178,58,.7);border-radius:4px}
 .t.ph>div:first-child::after{content:"Пишіть тут…";color:#a99;pointer-events:none}
 .t.l-bullet>div,.t.l-dash>div,.t.l-num>div,.t.l-check>div{padding-left:1.3em}
 .t.l-bullet>div::before{content:"•";position:absolute;left:.3em}
@@ -694,10 +694,11 @@ $('#opts').addEventListener('change',e=>{const t=e.target;
 function textTarget(){const o=byId(selId)||byId(editId);return o&&o.t==='txt'?o:null}
 function styleTarget(ch){const o=byId(selId)||byId(editId);if(!o)return;if(o.t!=='txt'&&!('c' in ch))return;snapshot();Object.assign(o,ch);
  if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);o.h=el.offsetHeight}drawSel()}else reObj(o);dirty()}
-function syncEditable(){for(const el of objs.querySelectorAll('.o-txt .t'))el.contentEditable=el.parentNode.dataset.id===editId?'true':'false'}
+function syncEditable(){const arm=armOK();for(const el of objs.querySelectorAll('.o-txt .t')){const id=el.parentNode.dataset.id;el.contentEditable=id===editId||(arm&&id===selId)||document.activeElement===el?'true':'false'}}
+function armOK(){return HASTOUCH&&lastPT==='touch'&&!grp.length&&(P.tool==='sel'||P.tool==='text')}
 
 /* selection */
-function select(id){selId=id;grp=[];if(id){const o=byId(id);if(o?.t==='txt'){P.font=o.font;P.fs=o.fs}}drawSel()}
+function select(id){selId=id;grp=[];syncEditable();if(id){const o=byId(id);if(o?.t==='txt'){P.font=o.font;P.fs=o.fs}}drawSel()}
 function setGrp(ids){if(ids.length===1&&byId(ids[0])?.t!=='s')return select(ids[0]);selId=null;grp=ids;drawSel()}
 const gItems=()=>grp.map(byId).filter(Boolean);
 function itemBox(o){if(o.t==='s')return sbb(o);const cx=o.x+o.w/2,cy=o.y+o.h/2,a=(o.r||0)*Math.PI/180,cs=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a)),w=o.w*cs+o.h*sn,h=o.w*sn+o.h*cs;return{x:cx-w/2,y:cy-h/2,w,h}}
@@ -744,12 +745,12 @@ function editAt(id,cx,cy){editId=id;syncEditable();const t=elOf(id)?.querySelect
  if(!r||!t.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false)}
  const s=getSelection();s.removeAllRanges();s.addRange(r);placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
 function endEdit(){const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();editId=null;syncEditable()}
-objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
+objs.addEventListener('focusin',e=>{if(refocusing)return;const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;kbTried=false;focusT=Date.now();editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
 objs.addEventListener('beforeinput',e=>{if(!typed&&editVia!=='pen'&&/^(insert|delete)/.test(e.inputType||'')){typed=true;setTimeout(()=>{placeTbar();ensureCaret()},0)}});
 objs.addEventListener('input',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;const t=e.target;
  if(t.firstChild&&t.firstChild.nodeType===3){t.innerHTML=clean(t.innerHTML);const r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}
  syncHTML(o);o.h=ob.offsetHeight;drawSel();dirty();ensureCaret()});
-objs.addEventListener('focusout',e=>{if(ccOpen)return;closePop();const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;syncHTML(o);e.target.contentEditable='false';if(editId===o.id)editId=null;
+objs.addEventListener('focusout',e=>{if(ccOpen||refocusing)return;closePop();const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;syncHTML(o);if(editId===o.id)editId=null;setTimeout(syncEditable,0);
  if(!o.text.trim()){data.items.splice(data.items.indexOf(o),1);if(selId===o.id)selId=null;grp=[];setTimeout(renderObjs)}else e.target.innerHTML=clean(o.html);
  dirty();setTimeout(placeTbar,40)});
 document.addEventListener('keydown',e=>{if(!page||$('#ed').hidden)return;const inField=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable;
@@ -757,7 +758,7 @@ document.addEventListener('keydown',e=>{if(!page||$('#ed').hidden)return;const i
  if((e.key==='Delete'||e.key==='Backspace')&&(selId||grp.length)&&!inField){e.preventDefault();$('#selbar [data-a=del]')?.click()}});
 
 /* ---------- text panel ---------- */
-const tbar=$('#tbar'),tbPop=$('#tbPop');let ccKind='',ccSel=null,ccId=null,ccSnap=false,ccOpen=false,lastPT='touch',editVia='touch',typed=false;
+const tbar=$('#tbar'),tbPop=$('#tbPop');let ccKind='',ccSel=null,ccId=null,ccSnap=false,ccOpen=false,lastPT='touch',editVia='touch',typed=false,refocusing=false,kbTried=false,focusT=0,pendEdit=null,penDown=0,penT=0;
 const HASTOUCH=navigator.maxTouchPoints>0,TOP=(()=>{try{return window.top===window}catch(_){return false}})();let tbKind='',tbTab='pre';
 const TCOL=['#1d1a1c','#5b5560','#8a2350','#d63a3a','#e8475f','#f08a24','#f2b23a','#3c9a5a','#2f6f8f','#3b5bdb','#7b4fc9','#ffffff'];
 const BGS=['','#ffffff','#fff4b8','#ffe0c7','#ffd6e2','#d6ecff','#dff5e3','#ecdcff'];const BDS=['#1d1a1c','#8a2350','#e8475f','#f2b23a','#3c9a5a','#3b5bdb','#7b4fc9'];
@@ -770,9 +771,11 @@ function isEditing(o){const a=document.activeElement;return !!(o&&editId===o.id&
 function syncHTML(o){const x=tEl(o);if(!x)return;o.html=clean(x.t.innerHTML);o.text=x.t.innerText.replace(/\n+$/,'');x.t.classList.toggle('ph',!o.text.trim())}
 function restyle(o){const x=tEl(o);if(!x)return;styleText(x.t,o);styleBox(x.el,o);o.h=x.el.offsetHeight;drawSel();dirty()}
 function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isCollapsed)return false;const x=tEl(o);return !!x&&x.t.contains(g.getRangeAt(0).commonAncestorContainer)}
+const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
+function kbOpen(){return kbH()>KBMIN}
 function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}
 /* inside the Claude app the page is not told about the on-screen keyboard, so on a touch screen its height is estimated from the screen size */
-function kbEff(){const m=kbH();if(m>60||TOP)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+function kbEff(){const m=kbH();if(TOP)return m>KBMIN?m:0;if(m>60)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
  const est=Math.round(sh*(land?.47:.29))-Math.max(0,sh-innerHeight-(screenTop||0)>0?0:0);return Math.min(innerHeight*.6,est)}
 function syncTbar(o){$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed rgba(255,255,255,.6)');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
  for(const [k,q] of [['b','bold'],['i','ital'],['u','und'],['s','strk']])tbar.querySelector(`[data-x="${k}"]`)?.classList.toggle('on',!!o[q]);
@@ -780,12 +783,12 @@ function syncTbar(o){$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.st
  tbar.querySelectorAll('.tbrow [data-v]').forEach(b=>b.classList.toggle('on',Math.round(o.fs)===+b.dataset.v));tbar.querySelectorAll('.tbrow [data-al]').forEach(b=>b.classList.toggle('on',(o.al||'left')===b.dataset.al));tbar.querySelectorAll('.tbrow [data-list]').forEach(b=>b.classList.toggle('on',(o.list||'')===b.dataset.list));
  for(const k of ['para','list','style','font','color','head'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
 function placeTbar(){const o=tObj();if(!o||$('#ed').hidden||grp.length){tbar.hidden=true;closePop();return}
- tbar.hidden=false;syncTbar(o);const dock=(isEditing(o)&&(!HASTOUCH||(TOP?kbH()>60:(editVia!=='pen'&&typed))))||(ccOpen&&ccId===o.id&&tbar.classList.contains('dock'));tbar.classList.toggle('dock',dock);
+ tbar.hidden=false;syncTbar(o);const dock=(isEditing(o)&&(!HASTOUCH||(editVia!=='pen'&&(TOP?kbOpen():typed))))||(ccOpen&&ccId===o.id&&tbar.classList.contains('dock'));tbar.classList.toggle('dock',dock);
  tbar.classList.toggle('wide',dock&&innerWidth>=600);tbPop.style.maxHeight='';
  if(dock){const kb=kbEff(),v=vp.getBoundingClientRect();tbar.style.left='0';
   if(kb>60){tbar.style.top='';tbar.style.bottom=kb+'px';tbar.classList.add('up');fitPop()}
   else{tbar.style.bottom='';tbar.style.top=v.top+'px';tbar.classList.remove('up')}return}
- const x=tEl(o);if(!x)return;const r=x.el.getBoundingClientRect(),v=vp.getBoundingClientRect(),bw=Math.min(tbar.querySelector('.tbrow').scrollWidth+12,innerWidth-12),gap=24;
+ const x=tEl(o);if(!x)return;const r=x.el.getBoundingClientRect(),v0=vp.getBoundingClientRect(),v={left:v0.left,right:v0.right,top:v0.top,bottom:Math.min(v0.bottom,innerHeight-(TOP?kbH():0))},bw=Math.min(tbar.querySelector('.tbrow').scrollWidth+12,innerWidth-12),gap=24;
  tbar.style.left=Math.max(6,Math.max(v.left+6,Math.min(v.right-bw-6,r.left+r.width/2-bw/2)))+'px';
  if(r.bottom+gap+62<v.bottom){tbar.style.top=Math.max(v.top+6,r.bottom+gap)+'px';tbar.style.bottom='';tbar.classList.remove('up')}
  else{tbar.style.top='';tbar.style.bottom=Math.max(6,innerHeight-Math.max(v.top+62,r.top-gap-30))+'px';tbar.classList.add('up')}fitPop()}
@@ -859,7 +862,14 @@ function tbClick(e){const o=tObj();const b=e.target.closest('button');if(!o||!b)
 }
 /* custom colour: the system colour panel may take the focus away, so the selected words are remembered as text offsets */
 
-addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#vp'))lastPT=e.pointerType},true);
+addEventListener('pointerdown',e=>{if(e.pointerType==='pen'){penDown++;penT=Date.now();for(const el of objs.querySelectorAll('.o-txt .t[contenteditable=true]'))if(el!==document.activeElement&&el.parentNode.dataset.id!==editId)el.contentEditable='false'}if(e.target.closest&&e.target.closest('#vp'))lastPT=e.pointerType},true);
+for(const ty of ['pointerup','pointercancel'])addEventListener(ty,e=>{if(e.pointerType==='pen'){penDown=Math.max(0,penDown-1);penT=Date.now()}else if(e.pointerType==='touch'&&touches.has(e.pointerId)&&!(e.target.closest&&e.target.closest('#vp'))){touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}},true);
+addEventListener('pointermove',e=>{if(e.pointerType==='pen')penT=Date.now()},true);
+addEventListener('blur',()=>{touches.clear();pinch=null;penDown=0});document.addEventListener('visibilitychange',()=>{touches.clear();pinch=null;penDown=0});
+/* a finger tap into text that is being edited while the keyboard stays hidden (it was put away by the Pencil): start a fresh input session so it comes back */
+objs.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.t');if(!t||!TOP||!HASTOUCH||lastPT!=='touch'||kbTried||document.activeElement!==t||kbOpen()||Date.now()-focusT<700)return;const g=getSelection();if(g.rangeCount&&!g.isCollapsed)return;
+ kbTried=true;const r=g.rangeCount?g.getRangeAt(0).cloneRange():null;refocusing=true;try{t.blur();t.focus({preventScroll:true});if(r){g.removeAllRanges();g.addRange(r)}}catch(_){}refocusing=false;editVia='touch';setTimeout(placeTbar,60)});
+if(TOP)addEventListener('scroll',()=>{if((scrollX||scrollY)&&!kbOpen())scrollTo(0,0)},{passive:true});
 /* the bar itself must not drag the page around; only the open menu scrolls */
 tbar.addEventListener('touchmove',e=>{const sc=e.target.closest('#tbPop,.pgrid');if(!sc)e.preventDefault()},{passive:false});
 tbPop.addEventListener('touchstart',e=>{tbPop._y=e.touches[0].clientY},{passive:true});
@@ -889,12 +899,14 @@ function startPinch(){const [a,b]=[...touches.values()];const m=vpXY((a.x+b.x)/2
 vp.addEventListener('pointerdown',e=>{
  if(e.target.closest('#selbar,.pgnav'))return;
  if(e.pointerType==='pen'&&!penSeen){penSeen=true;if(P.finger){P.finger=false;savePref();syncFinger();toast('Apple Pencil знайдено: Pencil пише, пальці гортають і масштабують')}}
- if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(e.pointerType==='touch'){if((penDown>0&&Date.now()-penT<1500)||Date.now()-penT<350)return;if(e.isPrimary){touches.clear();pinch=null}touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(touches.size>=2){cancelOp();startPinch();e.preventDefault();return}}
  if(op){if(e.pointerType==='touch')return;const o=op;op=null;o.up(o.last||e)}
  {const ck=e.target.closest('.t.l-check>div');if(ck&&(P.tool==='sel'||P.tool==='text')){const r=ck.getBoundingClientRect(),em=parseFloat(getComputedStyle(ck).fontSize)*vs;
   if(e.clientX-r.left<1.3*em){e.preventDefault();const o=byId(ck.closest('.obj').dataset.id);snapshot();if(ck.hasAttribute('data-done'))ck.removeAttribute('data-done');else ck.setAttribute('data-done','');syncHTML(o);dirty();return}}}
- if(e.target.closest('.t[contenteditable=true]')){if(e.pointerType!=='mouse'&&typed){typed=false;closePop();setTimeout(placeTbar,0)}return}
+ {const ed=e.target.closest('.t[contenteditable=true]');if(ed){const oid=ed.parentNode.dataset.id;
+  if(document.activeElement===ed){if(e.pointerType!=='mouse'){const pv=editVia;editVia=e.pointerType;if(typed||pv!==editVia){typed=false;closePop();setTimeout(placeTbar,0)}}return}
+  return armedDown(e,oid,ed)}}
  e.preventDefault();
  try{vp.setPointerCapture(e.pointerId)}catch(_){}
  if(e.pointerType==='touch'&&!P.finger&&!['sel','text'].includes(P.tool))return startPan(e);
@@ -906,7 +918,7 @@ vp.addEventListener('pointermove',e=>{
  if(op&&op.id===e.pointerId){op.last=e;op.move(e)}});
 function endPtr(e){touches.delete(e.pointerId);if(pinch){if(touches.size<2)pinch=null;return}if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}
 /* iPad Safari: stop the system from holding the next Pencil touch back while it waits for a double-tap, Scribble or text-selection gesture */
-const noTouch=e=>{if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
+const noTouch=e=>{if(e.type==='touchend'&&pendEdit){const q=pendEdit;pendEdit=null;if(e.cancelable)e.preventDefault();if(byId(q.id))editAt(q.id,q.x,q.y);return}if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
 vp.addEventListener('touchstart',noTouch,{passive:false});vp.addEventListener('touchmove',noTouch,{passive:false});vp.addEventListener('touchend',noTouch,{passive:false});
 vp.addEventListener('dblclick',e=>e.preventDefault());
 for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault());
@@ -938,6 +950,11 @@ function gScale(orig,A,sx,sy){const g=Math.sqrt(sx*sy);
 function groupMove(id,p,b,oe){const orig=JSON.parse(JSON.stringify(gItems()));const C={x:b.x+b.w/2,y:b.y+b.h/2};let moved=false;
  op={id,move(e){const q=pt(e);if(!moved&&Math.hypot(q.x-p.x,q.y-p.y)<3)return;if(!moved)snapshot();moved=true;gTransform(orig,C,{x:q.x-p.x,y:q.y-p.y},0,1);drawSel()},
   up(){if(moved)return dirty();const o=oe&&byId(oe.dataset.id);if(o&&grp.length>1)select(o.id)}}}
+/* a finger on a selected (not yet focused) text box: a tap is left to the system so the keyboard opens, a drag moves the box */
+function armedDown(e,oid,ed){const o=byId(oid);if(!o)return;if(editId&&editId!==oid)endEdit();if(selId!==oid)select(oid);const p=pt(e),x0=o.x,y0=o.y,sx=e.clientX,sy=e.clientY;let moved=false;
+ op={id:e.pointerId,move(ev){if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<7)return;if(!moved){moved=true;snapshot();ed.contentEditable='false'}const q=pt(ev);o.x=x0+q.x-p.x;o.y=y0+q.y-p.y;placeO(o)},
+  up(ev){if(moved){if(ev&&ev.type==='pointercancel'){o.x=x0;o.y=y0;placeO(o)}else dirty();setTimeout(syncEditable,350);return}
+   if(ev&&ev.type==='pointercancel')return;setTimeout(()=>{if(selId===oid&&!isEditing(o)&&byId(oid))editAt(oid,sx,sy)},380)}}}
 function startTool(e){
  const p=pt(e),id=e.pointerId,t=P.tool;
  if(t==='sel'||t==='text'){
@@ -973,10 +990,10 @@ function startTool(e){
    return}
   if(oe){const o=byId(oe.dataset.id);if(!o)return;const was=selId===o.id;select(o.id);const x0=o.x,y0=o.y;let moved=false,snap=false;
    op={id,move(e){const q=pt(e);if(!moved&&Math.hypot(q.x-p.x,q.y-p.y)<3/vs)return;if(!snap){snapshot();snap=true}moved=true;o.x=x0+q.x-p.x;o.y=y0+q.y-p.y;placeO(o)},
-    up(ev){if(moved)return dirty();if(was&&o.t==='txt')editAt(o.id,ev.clientX,ev.clientY)}};return}
+    up(ev){if(moved)return dirty();if(ev&&ev.type==='pointercancel')return;if(was&&o.t==='txt')editSoon(ev,o.id,ev.clientX,ev.clientY)}};return}
   select(null);
   if(t==='text'){const sx=e.clientX,sy=e.clientY,x0=vx,y0=vy;let moved=false;
-   op={id,move(e){const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;if(moved){vx=x0+dx;vy=y0+dy;applyView()}},up(){if(!moved&&!had)newText(p)}};return}
+   op={id,move(e){const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;if(moved){vx=x0+dx;vy=y0+dy;applyView()}},up(ev){if(ev&&ev.type==='pointercancel')return;if(!moved&&!had)newText(p,ev)}};return}
   if(e.pointerType==='touch'&&!P.finger){const sx=e.clientX,sy=e.clientY,x0=vx,y0=vy;op={id,move(e){vx=x0+e.clientX-sx;vy=y0+e.clientY-sy;applyView()},up(){}};return}
   const L=[[p.x,p.y]];
   op={id,move(ev){for(const c of (ev.getCoalescedEvents?.()||[ev])){const q=pt(c),l=L[L.length-1];if(Math.hypot(q.x-l[0],q.y-l[1])>3/vs)L.push([f1(q.x),f1(q.y)])}
@@ -1003,8 +1020,9 @@ function startTool(e){
   op={id,move(ev){q=pt(ev);const b=box();live.innerHTML=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="rgba(242,178,58,.12)" stroke="#f2b23a" stroke-width="${2/vs}" stroke-dasharray="${8/vs} ${6/vs}"/>`},
    up(){live.innerHTML='';const b=box();if(b.w<20||b.h<14)return toast('Обведіть рукописний текст рамкою');recognize(b)}};return}
 }
-function newText(p){snapshot();const tw=Math.max(120,Math.min(520,W-p.x-20));const o={t:'txt',id:uid(),x:Math.max(8,Math.min(p.x-4,W-8-tw)),y:p.y-P.fs*.75,w:tw,h:P.fs*1.4,r:0,text:'',html:'<div><br></div>',font:P.font,fs:P.fs,c:P.color};
- data.items.push(o);renderObjs();select(o.id);editAt(o.id)}
+function newText(p,ev){snapshot();const tw=Math.max(120,Math.min(520,W-p.x-20));const o={t:'txt',id:uid(),x:Math.max(8,Math.min(p.x-4,W-8-tw)),y:p.y-P.fs*.75,w:tw,h:P.fs*1.4,r:0,text:'',html:'<div><br></div>',font:P.font,fs:P.fs,c:P.color};
+ data.items.push(o);renderObjs();select(o.id);editSoon(ev,o.id)}
+function editSoon(ev,id,x,y){if(!ev||ev.pointerType!=='touch')return editAt(id,x,y);const pe=pendEdit={id,x,y};setTimeout(()=>{if(pendEdit===pe){pendEdit=null;editAt(id,x,y)}},90)}
 
 /* ---------- handwriting recognition ---------- */
 let sampleP=null;try{sampleP=window.claude?.use?.('sample')??null}catch(_){sampleP=null}
