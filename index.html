@@ -812,11 +812,8 @@ async function photoDlg(){
 }
 /* file pickers open straight from the tap (iPad allows them only there) */
 const pickPhoto=()=>{$('#photoFile').value='';$('#photoFile').click()},pickSticker=()=>{$('#file').value='';$('#file').click()};
-$('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;if(b.dataset.v==='gal'||b.dataset.v==='other')pickPhoto();if(b.dataset.v==='photo')pickSticker()});
-/* after the gallery: look at the photo first, then add it, pick another or cancel */
-$('#photoFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;let src;try{src=await readPhoto(f)}catch(_){return toast('Не вдалося відкрити це фото (спробуйте JPEG або PNG)')}
- const v=await dlg(`<h2>Додати це фото?</h2><img alt="Вибране фото" src="${src}" style="display:block;max-width:100%;max-height:48vh;margin:0 auto;border-radius:10px;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)"><div class="sheet" style="margin-top:14px"><button class="btn" data-v="other">${ic(I.photo)}Вибрати інше фото</button></div>`,[{t:'Скасувати',v:null},{t:'Додати',v:'ok',cls:'pri'}]);
- if(v==='ok'){placeImage(src,{photo:true});toast('Фото додано. Його можна тягнути, крутити й змінювати розмір')}});
+$('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;if(b.dataset.v==='gal')pickPhoto();if(b.dataset.v==='photo')pickSticker()});
+$('#photoFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)addPhoto(f)});
 document.addEventListener('paste',e=>{
  if(!page||$('#ed').hidden)return;const img=imgOf(e.clipboardData);const box=e.target.closest?.('#pasteBox');
  if(img){e.preventDefault();if(box)$('#dlg').hidden=true;return addPhoto(img)}
