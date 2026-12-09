@@ -124,20 +124,22 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 #tbar{position:fixed;z-index:40;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 12px)}
 #tbar.up{flex-direction:column-reverse}
 #tbar[hidden]{display:none}
-.tbrow{display:flex;align-items:center;gap:2px;background:#2a1f25;color:#fff;border-radius:16px;padding:5px 6px;box-shadow:0 12px 30px -10px rgba(0,0,0,.55);overflow-x:auto;scrollbar-width:none}
+.tbrow{display:flex;align-items:center;gap:1px;background:#2a1f25;color:#fff;border-radius:14px;padding:3px 4px;min-width:0;max-width:100%;box-shadow:0 12px 30px -10px rgba(0,0,0,.55);overflow-x:auto;scrollbar-width:none}
 .tbrow::-webkit-scrollbar{display:none}
-#tbar.dock{right:0;max-width:none}
-#tbar.dock .tbrow{border-radius:0;padding:6px 10px;box-shadow:0 -4px 14px -8px rgba(0,0,0,.4)}
-.tbi{flex:none;min-width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;font-size:17px;padding:0 8px}
+#tbar.dock{right:0;max-width:none;align-items:center}
+#tbar.dock .tbrow{border-radius:0 0 14px 14px;padding:3px 8px}
+#tbar.dock.up .tbrow{border-radius:14px 14px 0 0}
+#tbar.dock #tbPop{max-height:min(34vh,300px)}
+.tbi{flex:none;min-width:34px;height:36px;border:0;border-radius:9px;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;font-size:16px;padding:0 6px}
 .tbi.on{background:rgba(255,255,255,.2)}
-.tbi svg.i{width:20px;height:20px}
+.tbi svg.i{width:19px;height:19px}
 .tbi:focus-visible,.pf:focus-visible,.pres button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.tbrow .sep{width:1px;height:26px;background:rgba(255,255,255,.18);margin:0 4px;flex:none}
-.tbcol{width:24px;height:24px;border-radius:50%;border:2px solid #fff;display:block}
-.fsv{min-width:38px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;background:#000;border-radius:10px;padding:7px 6px;flex:none}
-.tbfont{max-width:140px}.tbfont span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}
-.tbi.done{background:var(--acc);color:#2a1a10;font-weight:800;font-size:15px;margin-left:4px}
-#tbPop{align-self:center;background:#2a1f25;color:#fff;border-radius:18px;padding:14px;width:min(360px,calc(100vw - 16px));max-height:min(52vh,430px);overflow:auto;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+.tbrow .sep{width:1px;height:22px;background:rgba(255,255,255,.18);margin:0 2px;flex:none}
+.tbcol{width:21px;height:21px;border-radius:50%;border:2px solid #fff;display:block}
+.fsv{min-width:38px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.55)}
+.tbfont{max-width:92px}.tbfont span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.tbi.done{background:var(--acc);color:#2a1a10;margin-left:3px}.tbi.done svg.i{stroke-width:2.6}
+#tbPop{align-self:center;background:#2a1f25;color:#fff;border-radius:16px;padding:12px;width:min(340px,calc(100vw - 16px));max-height:min(40vh,380px);overflow:auto;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
 #tbPop[hidden]{display:none}
 #tbPop .small{color:#c9b6bf;margin:10px 0 0}
 .pgrid{display:flex;flex-wrap:wrap;gap:10px}
@@ -299,17 +301,13 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 <div id="tbar" hidden>
   <div class="tbrow" role="toolbar" aria-label="Текст">
     <button class="tbi" data-x="color" aria-label="Колір тексту"><span class="tbcol" id="tbCol"></span></button>
-    <span class="sep"></span>
-    <button class="tbi" data-x="fs-" aria-label="Менший шрифт">−</button><span class="fsv" id="tbFs">30</span><button class="tbi" data-x="fs+" aria-label="Більший шрифт">+</button>
+    <button class="tbi fsv" data-x="size" aria-label="Розмір і заголовки"><span id="tbFs">30</span></button>
     <button class="tbi tbfont" data-x="font" aria-label="Шрифт"><span id="tbFont">Aa</span></button>
     <span class="sep"></span>
-    <button class="tbi" data-x="b" aria-label="Жирний"><b>B</b></button><button class="tbi" data-x="i" aria-label="Курсив"><i style="font-family:Georgia,serif">I</i></button><button class="tbi" data-x="u" aria-label="Підкреслений"><u>U</u></button><button class="tbi" data-x="s" aria-label="Закреслений"><s>S</s></button>
+    <button class="tbi" data-x="b" aria-label="Жирний"><b>B</b></button><button class="tbi" data-x="i" aria-label="Курсив"><i style="font-family:Georgia,serif">I</i></button><button class="tbi" data-x="u" aria-label="Підкреслений"><u>U</u></button>
     <span class="sep"></span>
-    <button class="tbi" data-x="h" data-v="60" style="font-size:20px;font-weight:800">H1</button><button class="tbi" data-x="h" data-v="46" style="font-size:17px;font-weight:800">H2</button><button class="tbi" data-x="h" data-v="36" style="font-size:15px;font-weight:800">H3</button><button class="tbi" data-x="h" data-v="28" style="font-size:13px;font-weight:800">H4</button>
-    <span class="sep"></span>
-    <button class="tbi" data-x="para" aria-label="Абзац"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button><button class="tbi" data-x="list" aria-label="Список"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi" data-x="style" aria-label="Фон і рамка"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></button>
-    <span class="sep"></span>
-    <button class="tbi" data-x="dup" aria-label="Копія"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button><button class="tbi" data-x="del" aria-label="Видалити" style="color:#ff8a99"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button class="tbi done" data-x="done">Готово</button>
+    <button class="tbi" data-x="list" aria-label="Список"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi" data-x="para" aria-label="Абзац"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button><button class="tbi" data-x="style" aria-label="Фон і рамка"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></button><button class="tbi" data-x="more" aria-label="Ще"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg></button>
+    <button class="tbi done" data-x="done" aria-label="Готово"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
   <div id="tbPop" hidden></div>
 </div>
@@ -710,12 +708,12 @@ $('#selbar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');i
 function editAt(id,cx,cy){editId=id;syncEditable();const t=elOf(id)?.querySelector('.t');if(!t)return;t.focus({preventScroll:true});let r=null;
  if(cx!=null){try{if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(cx,cy);else if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(cx,cy);if(c){r=document.createRange();r.setStart(c.offsetNode,c.offset)}}}catch(_){r=null}}
  if(!r||!t.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false)}
- const s=getSelection();s.removeAllRanges();s.addRange(r);placeTbar()}
+ const s=getSelection();s.removeAllRanges();s.addRange(r);placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
 function endEdit(){const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();editId=null;syncEditable()}
 objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
 objs.addEventListener('input',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;const t=e.target;
  if(t.firstChild&&t.firstChild.nodeType===3){t.innerHTML=clean(t.innerHTML);const r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}
- syncHTML(o);o.h=ob.offsetHeight;drawSel();dirty()});
+ syncHTML(o);o.h=ob.offsetHeight;drawSel();dirty();ensureCaret()});
 objs.addEventListener('focusout',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;syncHTML(o);e.target.contentEditable='false';if(editId===o.id)editId=null;
  if(!o.text.trim()){data.items.splice(data.items.indexOf(o),1);if(selId===o.id)selId=null;grp=[];setTimeout(renderObjs)}else e.target.innerHTML=clean(o.html);
  dirty();setTimeout(placeTbar,40)});
@@ -737,19 +735,29 @@ function restyle(o){const x=tEl(o);if(!x)return;styleText(x.t,o);styleBox(x.el,o
 function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isCollapsed)return false;const x=tEl(o);return !!x&&x.t.contains(g.getRangeAt(0).commonAncestorContainer)}
 function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}
 function syncTbar(o){$('#tbCol').style.background=o.c;$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
- for(const [k,q] of [['b','bold'],['i','ital'],['u','und'],['s','strk']])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',!!o[q]);
- for(const k of ['para','list','style','font','color'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
+ for(const [k,q] of [['b','bold'],['i','ital'],['u','und'],['s','strk']])tbar.querySelector(`[data-x="${k}"]`)?.classList.toggle('on',!!o[q]);
+ for(const k of ['para','list','style','font','color','size','more'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
 function placeTbar(){const o=tObj();if(!o||$('#ed').hidden||grp.length){tbar.hidden=true;closePop();return}
  tbar.hidden=false;syncTbar(o);const dock=isEditing(o);tbar.classList.toggle('dock',dock);
- if(dock){tbar.style.left='0';tbar.style.top='';tbar.style.bottom=kbH()+'px';tbar.classList.add('up');const g=getSelection();if(g.rangeCount){let cr=g.getRangeAt(0).getBoundingClientRect();if(!cr.height){const n=g.anchorNode;cr=(n&&n.nodeType===1?n:n?.parentElement)?.getBoundingClientRect()||cr}const lim=tbar.querySelector('.tbrow').getBoundingClientRect().top-14;if(cr.height&&cr.bottom>lim){vy-=cr.bottom-lim;applyView()}}return}
+ if(dock){const kb=kbH(),v=vp.getBoundingClientRect();tbar.style.left='0';
+  if(kb>60){tbar.style.top='';tbar.style.bottom=kb+'px';tbar.classList.add('up')}else{tbar.style.bottom='';tbar.style.top=v.top+'px';tbar.classList.remove('up')}return}
  const x=tEl(o);if(!x)return;const r=x.el.getBoundingClientRect(),v=vp.getBoundingClientRect(),bw=Math.min(tbar.querySelector('.tbrow').scrollWidth+12,innerWidth-12),gap=24;
  tbar.style.left=Math.max(6,Math.max(v.left+6,Math.min(v.right-bw-6,r.left+r.width/2-bw/2)))+'px';
  if(r.bottom+gap+62<v.bottom){tbar.style.top=Math.max(v.top+6,r.bottom+gap)+'px';tbar.style.bottom='';tbar.classList.remove('up')}
  else{tbar.style.top='';tbar.style.bottom=Math.max(6,innerHeight-Math.max(v.top+62,r.top-gap-30))+'px';tbar.classList.add('up')}}
-window.visualViewport?.addEventListener('resize',()=>placeTbar());window.visualViewport?.addEventListener('scroll',()=>placeTbar());window.addEventListener('resize',()=>placeTbar());
+window.visualViewport?.addEventListener('resize',()=>{placeTbar();ensureCaret()});window.visualViewport?.addEventListener('scroll',()=>placeTbar());window.addEventListener('resize',()=>placeTbar());
 function closePop(){tbPop.hidden=true;tbKind=''}
+/* keep the line being typed between the panel and the on-screen keyboard */
+const TOUCH=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
+function ensureCaret(){const o=tObj();if(!isEditing(o))return;const g=getSelection();if(!g.rangeCount)return;let cr=g.getRangeAt(0).getBoundingClientRect();
+ if(!cr.height){const n=g.anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);if(el)cr=el.getBoundingClientRect()}if(!cr.height)return;
+ const bar=tbar.querySelector('.tbrow').getBoundingClientRect(),kb=kbH();let lo,hi;
+ if(kb>60){lo=vp.getBoundingClientRect().top+10;hi=bar.top-14}else{lo=bar.bottom+14;hi=TOUCH?innerHeight*(innerWidth>innerHeight?.44:.56):vp.getBoundingClientRect().bottom-20}
+ let d=0;if(cr.bottom>hi)d=cr.bottom-Math.max(lo+cr.height,hi);else if(cr.top<lo)d=cr.top-lo;if(Math.abs(d)>2){vy-=d;applyView()}}
 function boxCSS(q){let c='';if(q.bg)c+=`background:${q.bg};`;if(q.bd&&q.bw)c+=`border:${q.bw}px ${q.bs||'solid'} ${q.bd};`;if(q.rad)c+=`border-radius:${q.rad}px;`;if(q.sh)c+='box-shadow:0 4px 10px -4px rgba(40,10,25,.45);';c+=`padding:${Math.min(q.pad||2,8)}px ${Math.min(q.pad||4,10)}px;`;return c}
 function openPop(kind,o,keep){if(tbKind===kind&&!keep)return closePop(),syncTbar(o);tbKind=kind;let h='';
+ if(kind==='size')h=`<div class="pstep" style="border:0"><span>Розмір</span><button class="tbi" data-x="fs-" aria-label="Менший">−</button><b>${Math.round(o.fs)}</b><button class="tbi" data-x="fs+" aria-label="Більший">+</button></div><div class="prow">${[[60,'H1'],[46,'H2'],[36,'H3'],[28,'H4'],[20,'Звич.']].map(q=>`<button class="tbi ${Math.round(o.fs)===q[0]?'on':''}" data-x="h" data-v="${q[0]}" style="flex:1;font-weight:800">${q[1]}</button>`).join('')}</div>`;
+ if(kind==='more')h=`<div class="plist"><button class="pf ${o.strk?'on':''}" data-x="s" style="font-size:17px"><s>S</s>&nbsp; Закреслений</button><button class="pf" data-x="dup" style="font-size:17px">Копія тексту</button><button class="pf" data-x="del" style="font-size:17px;color:#ff8a99">Видалити текст</button></div>`;
  if(kind==='color')h=`<div class="pgrid">${TCOL.map(c=>`<button class="sw ${o.c===c?'on':''}" style="--c:${c}" data-col="${c}" aria-label="Колір ${c}"></button>`).join('')}</div><p class="small">Виділіть слова, щоб пофарбувати лише їх. Без виділення фарбується весь текст.</p>`;
  if(kind==='font')h=`<div class="plist">${FONTS.map(f=>`<button class="pf ${o.font===f[0]?'on':''}" data-font="${f[0]}" style="font-family:'${f[0]}',Nunito,sans-serif">${f[1]}</button>`).join('')}</div>`;
  if(kind==='para')h=`<div class="prow">${[['left','Ліворуч','M4 6h16M4 12h10M4 18h14'],['center','По центру','M4 6h16M7 12h10M5 18h14'],['right','Праворуч','M4 6h16M10 12h10M6 18h14']].map(a=>`<button class="tbi ${(o.al||'left')===a[0]?'on':''}" data-al="${a[0]}" aria-label="${a[1]}">${ic('<path d="'+a[2]+'"/>')}</button>`).join('')}</div><label class="plab" for="lhR">Міжрядковий інтервал <b id="lhV">${(o.lh||1.3).toFixed(1)}</b></label><input type="range" id="lhR" min="0.9" max="2.6" step="0.1" value="${o.lh||1.3}">`;
@@ -768,12 +776,12 @@ function fmt(o,k){const cmd={b:'bold',i:'italic',u:'underline',s:'strikeThrough'
 ['pointerdown','mousedown'].forEach(ev=>tbar.addEventListener(ev,e=>{if(e.target.id==='lhR'){if(ev==='pointerdown')snapshot();return}e.preventDefault()}));
 tbar.addEventListener('click',e=>{const o=tObj();const b=e.target.closest('button');if(!o||!b)return;const d=b.dataset;
  if(d.x){const x=d.x;
-  if(['color','font','para','list','style'].includes(x))return openPop(x,o);
-  if(x==='fs-'||x==='fs+'){snapshot();o.fs=Math.max(8,Math.min(200,Math.round(o.fs)+(x==='fs+'?2:-2)));P.fs=o.fs;restyle(o);return}
-  if(x==='h'){snapshot();o.fs=+d.v;P.fs=o.fs;restyle(o);return}
-  if('bius'.includes(x))return fmt(o,x);
-  if(x==='dup'){snapshot();if(isEditing(o))syncHTML(o);const c=JSON.parse(JSON.stringify(o));c.id=uid();c.x=Math.min(W-c.w-8,c.x+30);c.y+=30;endEdit();data.items.push(c);renderObjs();select(c.id);dirty();return}
-  if(x==='del'){snapshot();const i=data.items.indexOf(o);if(i>=0)data.items.splice(i,1);selId=null;editId=null;const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();renderObjs();dirty();return}
+  if(['color','font','para','list','style','size','more'].includes(x))return openPop(x,o);
+  if(x==='fs-'||x==='fs+'){snapshot();o.fs=Math.max(8,Math.min(200,Math.round(o.fs)+(x==='fs+'?2:-2)));P.fs=o.fs;restyle(o);return openPop('size',o,1)}
+  if(x==='h'){snapshot();o.fs=+d.v;P.fs=o.fs;restyle(o);return openPop('size',o,1)}
+  if('bius'.includes(x)){fmt(o,x);if(x==='s')openPop('more',o,1);return}
+  if(x==='dup'){snapshot();if(isEditing(o))syncHTML(o);const c=JSON.parse(JSON.stringify(o));c.id=uid();c.x=Math.min(W-c.w-8,c.x+30);c.y+=30;closePop();endEdit();data.items.push(c);renderObjs();select(c.id);dirty();return}
+  if(x==='del'){snapshot();closePop();const i=data.items.indexOf(o);if(i>=0)data.items.splice(i,1);selId=null;editId=null;const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();renderObjs();dirty();return}
   if(x==='done'){closePop();if(isEditing(o))endEdit();else select(null);placeTbar();return}}
  if(d.col){snapshot();if(hasSel(o)){try{document.execCommand('styleWithCSS',false,false)}catch(_){}document.execCommand('foreColor',false,d.col);syncHTML(o);dirty()}
   else{o.c=d.col;P.color=d.col;const x=tEl(o);if(x){x.t.querySelectorAll('span,font').forEach(n=>{n.style.color='';n.removeAttribute('color')});syncHTML(o)}restyle(o)}return openPop('color',o,1)}
