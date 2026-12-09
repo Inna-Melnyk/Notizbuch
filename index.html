@@ -101,6 +101,9 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .obj{position:absolute;transform-origin:50% 50%;pointer-events:none}
 .tool-sel .obj,.tool-text .o-txt{pointer-events:auto}
 .obj svg{display:block;width:100%;height:100%;overflow:visible}
+.o-img.ph img{border-radius:6px;filter:drop-shadow(0 4px 8px rgba(40,10,25,.3))}
+.pastebox{min-height:110px;border:2px dashed var(--line);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-weight:700;outline:none;-webkit-user-select:text;user-select:text}
+.pastebox:focus{border-color:#8a2350;color:var(--ink)}
 .o-img img{display:block;width:100%;height:100%;object-fit:fill;filter:drop-shadow(0 3px 4px rgba(40,10,25,.28));-webkit-user-drag:none;pointer-events:none}
 .o-txt .t{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.3;min-height:1.3em;outline:none;padding:2px 4px;-webkit-user-select:text;user-select:text;cursor:text}
 .o-txt .t[contenteditable=true]{background:rgba(242,178,58,.12);border-radius:4px;box-shadow:0 0 0 1px rgba(242,178,58,.6)}
@@ -150,6 +153,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 #cut{position:fixed;inset:0;z-index:60;background:#1b1317;display:flex;flex-direction:column;color:#fff}
 #cut[hidden]{display:none}
 #cut .top{background:#2c1a23}
+#cut .btn{background:#45303b;border-color:#5a4250;color:#fff}#cut .btn.pri{background:var(--acc);border-color:var(--acc);color:#2a1a10}
 #cut .top b{margin-right:auto;font-size:16px}
 #cut label.ck{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
 .cutstage{flex:1;position:relative;touch-action:none;background:repeating-conic-gradient(#2a2a2a 0 25%,#333 0 50%) 0 0/24px 24px}
@@ -226,6 +230,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 <div id="cut" hidden>
   <div class="top">
     <button class="btn" id="cutBack">Скасувати</button>
+    <button class="btn" id="cutOther">Інше фото</button>
     <b>Обведіть пальцем або Pencil те, що залишити</b>
     <label class="ck"><input type="checkbox" id="cutBorder" checked> Біла обводка</label>
     <button class="btn" id="cutAll">Все фото</button>
@@ -235,6 +240,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
   <div class="cutstage" id="cutStage"><canvas id="cutCv"></canvas></div>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="photoFile" accept="image/*" hidden>
 <div id="toast" hidden></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defsSrc">
@@ -401,7 +407,7 @@ function chartSVG(o){
 /* ---------- page painting ---------- */
 function paperCls(el,m){el.className=(el.id==='pg'?'':'mini ')+'paper'+(m.paper&&m.paper!=='blank'?' pp-'+m.paper:'');el.dataset.pc=m.pc||'white'}
 function objEl(o){
- const el=document.createElement('div');el.className='obj o-'+o.t;el.dataset.id=o.id;place(el,o);
+ const el=document.createElement('div');el.className='obj o-'+o.t+(o.ph?' ph':'');el.dataset.id=o.id;place(el,o);
  if(o.t==='img'){const im=document.createElement('img');if(/^data:image\//.test(o.src))im.src=o.src;im.alt='';im.draggable=false;if(o.fx)im.style.transform='scaleX(-1)';el.appendChild(im)}
  else if(o.t==='txt'){const t=document.createElement('div');t.className='t';t.textContent=o.text||'';styleText(t,o);el.appendChild(t)}
  else if(o.t==='sh')el.innerHTML=shapeSVG(o);
@@ -530,12 +536,12 @@ $('#paperBtn').onclick=async()=>{
 $('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-pp],[data-pc]');if(!b||!page)return;if(b.dataset.pp)page.paper=b.dataset.pp;if(b.dataset.pc)page.pc=b.dataset.pc;paperCls(pg,page);b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));dirty()});
 
 /* tools */
-const TOOLS=[['sel','Виділити',I.sel],['brush','Пензлі',I.pen],['ul','Підкреслити',I.ul],['shape','Фігури',I.shape],['text','Текст',I.text],['erase','Гумка',I.erase],['rec','Розпізнати',I.rec],['sticker','Стікери',I.sticker],['chart','Діаграма',I.chart]];
+const TOOLS=[['sel','Виділити',I.sel],['brush','Пензлі',I.pen],['ul','Підкреслити',I.ul],['shape','Фігури',I.shape],['text','Текст',I.text],['erase','Гумка',I.erase],['rec','Розпізнати',I.rec],['photo','Фото',I.photo],['sticker','Стікери',I.sticker],['chart','Діаграма',I.chart]];
 function buildTools(){
  $('#tools').innerHTML=TOOLS.map(t=>`<button class="tb ${P.tool===t[0]?'on':''}" data-tool="${t[0]}">${ic(t[2])}${t[1]}</button>`).join('');
  vp.className='tool-'+P.tool;syncFinger();buildOpts()}
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;
- if(t==='sticker')return stickerDlg();if(t==='chart')return chartDlg();
+ if(t==='sticker')return stickerDlg();if(t==='photo')return photoDlg();if(t==='chart')return chartDlg();
  P.tool=t;savePref();if(t!=='sel'&&t!=='text'){selId=null;grp=[];drawSel()}document.activeElement?.blur?.();buildTools();syncEditable()});
 const pvStroke=(b)=>{const pts=[];for(let i=0;i<=24;i++)pts.push([4+i*2,12+Math.sin(i/24*Math.PI*2)*6,.3+.5*Math.sin(i/24*Math.PI)]);return`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b,c:P.color,z:b==='hl'?2.5:3,p:pts})}</svg>`};
 const pvUl=st=>`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b:'u',st,c:P.color,z:2.2,p:[[4,12],[52,12]]})}</svg>`;
@@ -790,8 +796,29 @@ async function stickerDlg(){
  if(v==='photo'){$('#file').value='';$('#file').click();return}
  if(v.startsWith('x:')){const r=await dlg('<h2>Видалити цей стікер з набору?</h2><p class="small">На сторінках він залишиться.</p>',[{t:'Ні',v:null},{t:'Видалити',v:'ok',cls:'bad'}]);if(r==='ok'){S.stickers=S.stickers.filter(s=>s.id!==v.slice(2));Store.set('stickers',S.stickers)}return stickerDlg()}
  const src=v.startsWith('b:')?BUILTIN[+v.slice(2)]:S.stickers.find(s=>s.id===v.slice(2))?.src;if(src)placeImage(src)}
-function placeImage(src){const im=new Image();im.onload=()=>{const ar=(im.naturalWidth||1)/(im.naturalHeight||1);const w=ar>=1?260:260*ar,h=w/ar;const r=vp.getBoundingClientRect();const cx=(r.width/2-vx)/vs,cy=(r.height/2-vy)/vs;
- snapshot();const o={t:'img',id:uid(),src,x:cx-w/2,y:Math.max(10,cy-h/2),w,h,r:-6+Math.random()*12};data.items.push(o);P.tool='sel';buildTools();renderObjs();select(o.id);dirty()};im.src=src}
+function placeImage(src,opt={}){const im=new Image();im.onload=()=>{const ar=(im.naturalWidth||1)/(im.naturalHeight||1);const side=opt.photo?420:260;let w=ar>=1?side:side*ar,h=w/ar;if(w>W-16){w=W-16;h=w/ar}
+ const r=vp.getBoundingClientRect();let cx=(r.width/2-vx)/vs,cy=(r.height/2-vy)/vs;if(opt.at){cx=opt.at.x;cy=opt.at.y}cx=Math.max(8+w/2,Math.min(W-8-w/2,cx));
+ snapshot();const o={t:'img',id:uid(),src,x:cx-w/2,y:Math.max(10,Math.min(data.h-h-10,cy-h/2)),w,h,r:opt.photo?0:-6+Math.random()*12};if(opt.photo)o.ph=1;data.items.push(o);P.tool='sel';buildTools();renderObjs();select(o.id);dirty()};im.src=src}
+
+/* photos: from the gallery, pasted from the clipboard, or dropped onto the page */
+function readPhoto(blob,max=1600){return new Promise((res,rej)=>{const own=typeof blob!=='string',url=own?URL.createObjectURL(blob):blob;const im=new Image();
+ im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(own)URL.revokeObjectURL(url);let d;try{d=c.toDataURL('image/webp',.85)}catch(e){return rej()}d=c.toDataURL('image/webp',.85);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',.86);res(d)};
+ im.onerror=()=>{if(own)URL.revokeObjectURL(url);rej()};im.src=url})}
+async function addPhoto(blob,at){try{placeImage(await readPhoto(blob),{photo:true,at});toast('Фото додано. Його можна тягнути, крутити й змінювати розмір')}catch(e){toast('Не вдалося відкрити це фото (спробуйте JPEG або PNG)')}}
+const imgOf=dt=>{for(const it of (dt?.items||[]))if(it.kind==='file'&&it.type.startsWith('image/'))return it.getAsFile();for(const f of (dt?.files||[]))if(f.type.startsWith('image/'))return f;return null};
+async function photoDlg(){
+ const v=await dlg(`<h2>Додати фото</h2><div class="sheet"><button class="btn pri" data-v="gal">${ic(I.photo)}Вибрати з галереї</button></div><label>Або вставте скопійоване фото</label><div class="pastebox" id="pasteBox" contenteditable="true" inputmode="none">Торкніться й утримуйте тут, потім «Вставити». На клавіатурі — ⌘V.</div><p class="small">Скопіювати фото в Safari: утримуйте палець на фото → «Скопіювати». Фото можна й просто перетягнути на сторінку з іншої програми.</p>`,[{t:'Закрити',v:null}]);
+ if(v==='gal'){$('#photoFile').value='';$('#photoFile').click()}}
+$('#photoFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)addPhoto(f)});
+document.addEventListener('paste',e=>{
+ if(!page||$('#ed').hidden)return;const img=imgOf(e.clipboardData);const box=e.target.closest?.('#pasteBox');
+ if(img){e.preventDefault();if(box)$('#dlg').hidden=true;return addPhoto(img)}
+ if(box){e.preventDefault();return toast('У буфері обміну немає фото. Скопіюйте фото й спробуйте ще раз')}
+ const t=e.target.closest?.('.o-txt .t');if(t){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}});
+$('#dlgBody').addEventListener('input',e=>{if(e.target.id==='pasteBox'){const im=e.target.querySelector('img');e.target.textContent='Торкніться й утримуйте тут, потім «Вставити».';if(im&&/^(data:image\/|blob:)/.test(im.src)){$('#dlg').hidden=true;addPhoto(im.src)}else if(im)toast('Це фото не вдалося вставити. Збережіть його в галерею й додайте звідти')}});
+vp.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
+vp.addEventListener('drop',e=>{const f=imgOf(e.dataTransfer);if(!f)return;e.preventDefault();addPhoto(f,pt(e))});
 
 /* cutout editor */
 let cut={img:null,poly:[],drawing:false,k:1,ox:0,oy:0};
@@ -811,6 +838,7 @@ cs.addEventListener('pointerup',()=>{if(!cut.drawing)return;cut.drawing=false;if
 function addCut(e){const r=cs.getBoundingClientRect();const x=(e.clientX-r.left-cut.ox)/cut.k,y=(e.clientY-r.top-cut.oy)/cut.k;const l=cut.poly[cut.poly.length-1];if(!l||Math.hypot(x-l[0],y-l[1])>2/cut.k)cut.poly.push([Math.max(0,Math.min(cut.img.width,x)),Math.max(0,Math.min(cut.img.height,y))])}
 window.addEventListener('resize',()=>{if(!$('#cut').hidden)drawCut()});
 $('#cutBack').onclick=()=>{$('#cut').hidden=true};
+$('#cutOther').onclick=()=>{$('#file').value='';$('#file').click()};
 $('#cutReset').onclick=()=>{cut.poly=[];drawCut()};
 $('#cutAll').onclick=()=>{const w=cut.img.width,h=cut.img.height;cut.poly=[[0,0],[w,0],[w,h],[0,h]];drawCut()};
 $('#cutDone').onclick=()=>{
