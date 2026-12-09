@@ -85,6 +85,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .opts input[type=range]{flex:none;width:120px;accent-color:#8a2350}
 .opts select{flex:none;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .opts .hint{flex:none;color:var(--mute);font-size:14px;white-space:nowrap}
+#vp,#vp *{-webkit-user-select:none}#vp .o-txt .t{-webkit-user-select:text}
 #vp{position:relative;flex:1;overflow:hidden;background:var(--desk);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pg,.mini{position:absolute;left:0;top:0;transform-origin:0 0;background-color:var(--pc);box-shadow:0 18px 40px -18px rgba(40,10,25,.55),0 2px 6px rgba(40,10,25,.18)}
 .paper{--pc:#fff;--pl:#cdd9ec;--mg:#f2a9b6;--pd:#aeb9cb}
@@ -599,7 +600,7 @@ vp.addEventListener('pointerdown',e=>{
  if(e.pointerType==='pen'&&!penSeen){penSeen=true;if(P.finger){P.finger=false;savePref();syncFinger();toast('Apple Pencil знайдено: Pencil пише, пальці гортають і масштабують')}}
  if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(touches.size>=2){cancelOp();startPinch();e.preventDefault();return}}
- if(op)return;
+ if(op){if(e.pointerType==='touch')return;const o=op;op=null;o.up(o.last||e)}
  if(P.tool==='text'&&e.target.closest('.o-txt .t[contenteditable=true]'))return;
  e.preventDefault();
  try{vp.setPointerCapture(e.pointerId)}catch(_){}
@@ -609,8 +610,14 @@ vp.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'&&touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&touches.size>=2){const [a,b]=[...touches.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m=vpXY((a.x+b.x)/2,(a.y+b.y)/2);
   const ns=Math.max(.2,Math.min(6,pinch.vs*d/pinch.d));const px=(pinch.m.x-pinch.vx)/pinch.vs,py=(pinch.m.y-pinch.vy)/pinch.vs;vs=ns;vx=m.x-px*vs;vy=m.y-py*vs;applyView();return}
- if(op&&op.id===e.pointerId)op.move(e)});
+ if(op&&op.id===e.pointerId){op.last=e;op.move(e)}});
 function endPtr(e){touches.delete(e.pointerId);if(pinch){if(touches.size<2)pinch=null;return}if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}
+/* iPad Safari: stop the system from holding the next Pencil touch back while it waits for a double-tap, Scribble or text-selection gesture */
+const noTouch=e=>{if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
+vp.addEventListener('touchstart',noTouch,{passive:false});vp.addEventListener('touchmove',noTouch,{passive:false});vp.addEventListener('touchend',noTouch,{passive:false});
+vp.addEventListener('dblclick',e=>e.preventDefault());
+for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault());
+document.addEventListener('selectstart',e=>{if(e.target.closest&&e.target.closest('#vp')&&!e.target.closest('.o-txt .t[contenteditable=true]'))e.preventDefault()});
 vp.addEventListener('pointerup',endPtr);vp.addEventListener('pointercancel',e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}});
 
 function startTool(e){
