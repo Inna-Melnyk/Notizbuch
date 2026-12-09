@@ -144,7 +144,10 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .tbsty{width:20px;height:20px;border-radius:5px;display:block;box-sizing:border-box}
 .sw.cc{background:conic-gradient(#e8475f,#f2b23a,#f5e04a,#3c9a5a,#2f9fd8,#3b5bdb,#7b4fc9,#e8475f)}
 .sw.cc::after{content:"+";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.sw.cc{position:relative}
+.sw.cc{position:relative;overflow:hidden;cursor:pointer}
+.sw.cc input{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);opacity:0;border:0;padding:0;margin:0;cursor:pointer}
+.tbi.lim{visibility:hidden}
+.pstep:has(.tog){padding:6px 0}
 .chips{display:flex;gap:5px}
 .chips button{flex:1;height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .chips button.on{background:rgba(255,255,255,.3)}
@@ -326,7 +329,6 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
     <button class="tbi done" data-x="done" aria-label="Готово"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
   <div id="tbPop" hidden></div>
-  <input type="color" id="tbCC" tabindex="-1" aria-hidden="true" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none">
 </div>
 <div id="toast" hidden></div>
 
@@ -741,8 +743,9 @@ document.addEventListener('keydown',e=>{if(!page||$('#ed').hidden)return;const i
 /* ---------- text panel ---------- */
 const tbar=$('#tbar'),tbPop=$('#tbPop');let tbKind='',tbTab='pre';
 const TCOL=['#1d1a1c','#5b5560','#8a2350','#d63a3a','#e8475f','#f08a24','#f2b23a','#3c9a5a','#2f6f8f','#3b5bdb','#7b4fc9','#ffffff'];
-const BGS=['','#ffffff','#fff4b8','#ffd6e2','#d6ecff','#dff5e3','#ecdcff'];const BDS=['#1d1a1c','#8a2350','#e8475f','#f2b23a','#3c9a5a','#3b5bdb','#7b4fc9'];
+const BGS=['','#ffffff','#fff4b8','#ffe0c7','#ffd6e2','#d6ecff','#dff5e3','#ecdcff'];const BDS=['#1d1a1c','#8a2350','#e8475f','#f2b23a','#3c9a5a','#3b5bdb','#7b4fc9'];
 const PRESETS=[['Без фону',{bg:'',bd:'',bw:0,rad:0,sh:0,pad:0,bs:'solid',bsd:''}],['Картка',{bg:'#ffffff',bd:'',bw:0,rad:14,sh:1,pad:16,bs:'solid',bsd:''}],['Нотатка',{bg:'#fff4b8',bd:'',bw:0,rad:4,sh:1,pad:16,bs:'solid',bsd:''}],['Рамка',{bg:'',bd:'#8a2350',bw:3,rad:18,sh:0,pad:14,bs:'solid',bsd:''}],['Маркер',{bg:'#f2b23a59',bd:'',bw:0,rad:6,sh:0,pad:6,bs:'solid',bsd:''}],['Підкреслення',{bg:'',bd:'#e8475f',bw:3,rad:0,sh:0,pad:4,bs:'solid',bsd:'b'}],['Цитата',{bg:'#f6eef2',bd:'#8a2350',bw:4,rad:4,sh:0,pad:12,bs:'solid',bsd:'l'}],['Пунктир',{bg:'#ffffff',bd:'#2f6f8f',bw:2,rad:12,sh:0,pad:14,bs:'dashed',bsd:''}]];
+const STLIM={bw:[0,12,1],rad:[0,40,2],pad:[0,40,2]};const hex6=c=>/^#[0-9a-f]{6}/i.test(c||'')?c.slice(0,7):'#8a2350';
 const LISTS=[['','Без списку'],['bullet','•  Крапки'],['dash','–  Риски'],['num','1.  Номери'],['check','☐  Чекбокси']];
 function tObj(){if(!data)return null;const o=byId(editId)||byId(selId);return o&&o.t==='txt'?o:null}
 function tEl(o){const el=elOf(o.id);return el?{el,t:el.querySelector('.t')}:null}
@@ -753,6 +756,7 @@ function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isC
 function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}
 function syncTbar(o){$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed rgba(255,255,255,.6)');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
  for(const [k,q] of [['b','bold'],['i','ital'],['u','und'],['s','strk']])tbar.querySelector(`[data-x="${k}"]`)?.classList.toggle('on',!!o[q]);
+ tbar.querySelector('[data-x="fs-"]').style.visibility=o.fs<=8?'hidden':'';tbar.querySelector('[data-x="fs+"]').style.visibility=o.fs>=200?'hidden':'';
  for(const k of ['para','list','style','font','color','head'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
 function placeTbar(){const o=tObj();if(!o||$('#ed').hidden||grp.length){tbar.hidden=true;closePop();return}
  tbar.hidden=false;syncTbar(o);const dock=isEditing(o);tbar.classList.toggle('dock',dock);
@@ -774,16 +778,16 @@ function ensureCaret(){const o=tObj();if(!isEditing(o))return;const g=getSelecti
 function boxCSS(q){let c='';if(q.bg)c+=`background:${q.bg};`;if(q.bd&&q.bw)c+=q.bsd?(q.bsd==='b'?`border-bottom:${q.bw}px solid ${q.bd};`:`border-left:${q.bw}px solid ${q.bd};`):`border:${q.bw}px ${q.bs||'solid'} ${q.bd};`;if(q.rad)c+=`border-radius:${q.rad}px;`;if(q.sh)c+='box-shadow:0 4px 10px -4px rgba(40,10,25,.45);';c+=`padding:${Math.min(q.pad||2,8)}px ${Math.min(q.pad||4,10)}px;`;return c}
 function openPop(kind,o,keep){if(tbKind===kind&&!keep)return closePop(),syncTbar(o);tbKind=kind;let h='';
  if(kind==='head')h=`<div class="plist">${[[60,'H1',26],[46,'H2',22],[36,'H3',19],[28,'H4',17],[20,'Текст',16]].map(q=>`<button class="pf ${Math.round(o.fs)===q[0]?'on':''}" data-x="h" data-v="${q[0]}" style="font-weight:800;font-size:${q[2]}px">${q[1]}</button>`).join('')}</div>`;
- if(kind==='color')h=`<div class="pgrid">${TCOL.map(c=>`<button class="sw ${o.c===c?'on':''}" style="--c:${c}" data-col="${c}" aria-label="Колір ${c}"></button>`).join('')}<button class="sw cc" data-cc="col" aria-label="Свій колір"></button></div><p class="small">Виділіть слова, щоб пофарбувати лише їх. Без виділення фарбується весь текст.</p>`;
+ if(kind==='color')h=`<div class="pgrid">${TCOL.map(c=>`<button class="sw ${o.c===c?'on':''}" style="--c:${c}" data-col="${c}" aria-label="Колір ${c}"></button>`).join('')}<label class="sw cc" aria-label="Свій колір"><input type="color" data-cc="col" value="${hex6(o.c)}"></label></div><p class="small">Виділіть слова, щоб пофарбувати лише їх. Без виділення фарбується весь текст.</p>`;
  if(kind==='font')h=`<div class="plist">${FONTS.map(f=>`<button class="pf ${o.font===f[0]?'on':''}" data-font="${f[0]}" style="font-family:'${f[0]}',Nunito,sans-serif">${f[1]}</button>`).join('')}</div>`;
- if(kind==='para')h=`<div class="prow">${[['left','Ліворуч','M4 6h16M4 12h10M4 18h14'],['center','По центру','M4 6h16M7 12h10M5 18h14'],['right','Праворуч','M4 6h16M10 12h10M6 18h14']].map(a=>`<button class="tbi ${(o.al||'left')===a[0]?'on':''}" data-al="${a[0]}" aria-label="${a[1]}">${ic('<path d="'+a[2]+'"/>')}</button>`).join('')}</div><div class="pstep" style="border:0"><span>Інтервал</span><button class="tbi" data-lh="-1" aria-label="Менше">−</button><b id="lhV">${(o.lh||1.3).toFixed(1)}</b><button class="tbi" data-lh="1" aria-label="Більше">+</button></div><input type="range" id="lhR" min="0.9" max="2.6" step="0.1" value="${o.lh||1.3}" aria-label="Міжрядковий інтервал">
+ if(kind==='para')h=`<div class="prow">${[['left','Ліворуч','M4 6h16M4 12h10M4 18h14'],['center','По центру','M4 6h16M7 12h10M5 18h14'],['right','Праворуч','M4 6h16M10 12h10M6 18h14']].map(a=>`<button class="tbi ${(o.al||'left')===a[0]?'on':''}" data-al="${a[0]}" aria-label="${a[1]}">${ic('<path d="'+a[2]+'"/>')}</button>`).join('')}</div><div class="pstep" style="border:0"><span>Інтервал</span><button class="tbi ${(o.lh||1.3)<=.9?'lim':''}" data-lh="-1" aria-label="Менше">−</button><b id="lhV">${(o.lh||1.3).toFixed(1)}</b><button class="tbi ${(o.lh||1.3)>=2.6?'lim':''}" data-lh="1" aria-label="Більше">+</button></div><input type="range" id="lhR" min="0.9" max="2.6" step="0.1" value="${o.lh||1.3}" aria-label="Міжрядковий інтервал">
   <div class="pstep"><span>Адаптивна висота</span><button class="tog ${o.mh?'':'on'}" data-tog="ad" aria-label="Адаптивна висота"></button></div>`;
  if(kind==='list')h=`<div class="plist">${LISTS.map(l=>`<button class="pf ${(o.list||'')===l[0]?'on':''}" data-list="${l[0]}" style="font-size:17px">${l[1]}</button>`).join('')}</div><p class="small">Enter продовжує список. Галочку в чекбоксі ставить дотик до квадратика.</p>`;
  if(kind==='style'){const tabs=`<div class="ptabs"><button class="${tbTab==='pre'?'on':''}" data-tab="pre">Готові</button><button class="${tbTab==='adv'?'on':''}" data-tab="adv">Детально</button></div>`;
-  const step=(lab,k,v)=>`<div class="pstep"><span>${lab}</span><button class="tbi" data-st="${k}" data-d="-1" aria-label="Менше">−</button><b>${v}</b><button class="tbi" data-st="${k}" data-d="1" aria-label="Більше">+</button></div>`;
+  const step=(lab,k,v)=>{const n=o[k]||0,[lo,hi]=STLIM[k];return `<div class="pstep"><span>${lab}</span><button class="tbi ${n<=lo?'lim':''}" data-st="${k}" data-d="-1" aria-label="Менше">−</button><b>${v}</b><button class="tbi ${n>=hi?'lim':''}" data-st="${k}" data-d="1" aria-label="Більше">+</button></div>`};
   h=tabs+(tbTab==='pre'?`<div class="pres">${PRESETS.map((q,i)=>`<button data-pre="${i}" aria-label="${q[0]}"><span class="tile"><span style="${boxCSS(q[1])}">Aa</span></span></button>`).join('')}</div>`
-   :`<label class="plab">Фон</label><div class="pgrid">${BGS.map(c=>`<button class="sw ${c?'':'none'} ${(o.bg||'')===c?'on':''}" style="--c:${c||'#fff'}" data-bg="${c}" aria-label="${c?'Фон '+c:'Без фону'}"></button>`).join('')}<button class="sw cc" data-cc="bg" aria-label="Свій колір фону"></button></div>
-    <label class="plab">Рамка</label><div class="pgrid"><button class="sw none ${o.bd?'':'on'}" data-bd="" aria-label="Без рамки"></button>${BDS.map(c=>`<button class="sw ${o.bd===c?'on':''}" style="--c:${c}" data-bd="${c}" aria-label="Рамка ${c}"></button>`).join('')}<button class="sw cc" data-cc="bd" aria-label="Свій колір рамки"></button></div>
+   :`<label class="plab">Фон</label><div class="pgrid">${BGS.map(c=>`<button class="sw ${c?'':'none'} ${(o.bg||'')===c?'on':''}" style="--c:${c||'#fff'}" data-bg="${c}" aria-label="${c?'Фон '+c:'Без фону'}"></button>`).join('')}<label class="sw cc" aria-label="Свій колір фону"><input type="color" data-cc="bg" value="${hex6(o.bg)}"></label></div>
+    <label class="plab">Рамка</label><div class="pgrid"><button class="sw none ${o.bd?'':'on'}" data-bd="" aria-label="Без рамки"></button>${BDS.map(c=>`<button class="sw ${o.bd===c?'on':''}" style="--c:${c}" data-bd="${c}" aria-label="Рамка ${c}"></button>`).join('')}<label class="sw cc" aria-label="Свій колір рамки"><input type="color" data-cc="bd" value="${hex6(o.bd)}"></label></div>
     ${step('Товщина рамки','bw',(o.bw||0)+' px')}${step('Заокруглення','rad',(o.rad||0)+' px')}${step('Відступ','pad',(o.pad||0)+' px')}
     <div class="pstep"><span>Тінь</span><button class="tog ${o.sh?'on':''}" data-tog="sh" aria-label="Тінь"></button></div><label class="plab">Лінія рамки</label><div class="chips">${[['solid','Суцільна'],['dashed','Пунктир'],['dotted','Крапки'],['double','Подвійна']].map(q=>`<button class="${(o.bs||'solid')===q[0]?'on':''}" data-bs="${q[0]}" aria-label="${q[1]}"><i style="width:30px;height:0;border-top:3px ${q[0]} #fff;${q[0]==='double'?'border-top-width:6px':''}"></i></button>`).join('')}</div>
     <label class="plab">Де рамка</label><div class="chips">${[['','Навколо','border:2px solid #fff'],['b','Знизу','border-bottom:2px solid #fff'],['l','Ліворуч','border-left:3px solid #fff'],['tb','Зверху й знизу','border-top:2px solid #fff;border-bottom:2px solid #fff']].map(q=>`<button class="${(o.bsd||'')===q[0]?'on':''}" data-bsd="${q[0]}" aria-label="${q[1]}"><i style="width:24px;height:16px;${q[2]};background:rgba(255,255,255,.12)"></i></button>`).join('')}</div>`)}
@@ -793,7 +797,7 @@ function openPop(kind,o,keep){if(tbKind===kind&&!keep)return closePop(),syncTbar
 function fmt(o,k){const cmd={b:'bold',i:'italic',u:'underline',s:'strikeThrough'}[k];snapshot();
  if(hasSel(o)){try{document.execCommand('styleWithCSS',false,false)}catch(_){}document.execCommand(cmd);syncHTML(o);dirty();return}
  const q={b:'bold',i:'ital',u:'und',s:'strk'}[k];o[q]=!o[q];restyle(o)}
-['pointerdown','mousedown'].forEach(ev=>tbar.addEventListener(ev,e=>{if(e.target.id==='lhR'){if(ev==='pointerdown')snapshot();return}e.preventDefault()}));
+['pointerdown','mousedown'].forEach(ev=>tbar.addEventListener(ev,e=>{if(e.target.dataset&&e.target.dataset.cc){if(ev==='pointerdown'){const o=tObj();ccKind=e.target.dataset.cc;ccSel=o&&hasSel(o)?selOffsets(o):null;ccId=o&&o.id;ccSnap=false}return}if(e.target.id==='lhR'){if(ev==='pointerdown')snapshot();return}e.preventDefault()}));
 tbar.addEventListener('click',e=>{const o=tObj();const b=e.target.closest('button');if(!o||!b)return;const d=b.dataset;
  if(d.x){const x=d.x;
   if(['color','font','para','list','style','head'].includes(x))return openPop(x,o);
@@ -812,23 +816,24 @@ tbar.addEventListener('click',e=>{const o=tObj();const b=e.target.closest('butto
  if(d.pre){snapshot();Object.assign(o,PRESETS[+d.pre][1]);restyle(o);return}
  if(d.bg!==undefined){snapshot();o.bg=d.bg;if(d.bg&&!o.pad)o.pad=12;restyle(o);return openPop('style',o,1)}
  if(d.bd!==undefined){snapshot();o.bd=d.bd;if(d.bd&&!o.bw)o.bw=2;if(d.bd&&!o.pad)o.pad=10;restyle(o);return openPop('style',o,1)}
- if(d.st){snapshot();const lim={bw:[0,12,1],rad:[0,40,2],pad:[0,40,2]}[d.st];o[d.st]=Math.max(lim[0],Math.min(lim[1],(o[d.st]||0)+lim[2]*(+d.d)));if(d.st==='bw'&&o.bw&&!o.bd)o.bd='#1d1a1c';restyle(o);return openPop('style',o,1)}
+ if(d.st){snapshot();const lim=STLIM[d.st];o[d.st]=Math.max(lim[0],Math.min(lim[1],(o[d.st]||0)+lim[2]*(+d.d)));if(d.st==='bw'&&o.bw&&!o.bd)o.bd='#1d1a1c';restyle(o);return openPop('style',o,1)}
  if(d.tog==='ad'){snapshot();if(o.mh)delete o.mh;else o.mh=Math.round(o.h);restyle(o);return openPop('para',o,1)}
  if(d.tog){snapshot();o.sh=o.sh?0:1;restyle(o);return openPop('style',o,1)}
  if(d.bs){snapshot();o.bs=d.bs;if(!o.bw)o.bw=d.bs==='double'?4:2;if(!o.bd)o.bd='#1d1a1c';restyle(o);return openPop('style',o,1)}
  if(d.bsd!==undefined){snapshot();o.bsd=d.bsd;if(!o.bw)o.bw=2;if(!o.bd)o.bd='#1d1a1c';restyle(o);return openPop('style',o,1)}
  if(d.lh){snapshot();o.lh=Math.round(Math.max(.9,Math.min(2.6,(o.lh||1.3)+.1*(+d.lh)))*10)/10;restyle(o);return openPop('para',o,1)}
- if(d.cc){const inp=$('#tbCC');ccKind=d.cc;ccSel=hasSel(o)?selOffsets(o):null;ccId=o.id;ccSnap=false;inp.value=/^#[0-9a-f]{6}$/i.test(o[{col:'c',bg:'bg',bd:'bd'}[d.cc]]||'')?o[{col:'c',bg:'bg',bd:'bd'}[d.cc]]:'#8a2350';inp.click();return}});
+});
 /* custom colour: the system colour panel may take the focus away, so the selected words are remembered as text offsets */
 let ccKind='',ccSel=null,ccId=null,ccSnap=false;
 function selOffsets(o){const t=tEl(o).t,r=getSelection().getRangeAt(0),a=document.createRange();a.selectNodeContents(t);a.setEnd(r.startContainer,r.startOffset);const st=a.toString().length;return [st,st+r.toString().length]}
 function rangeAt(t,[s0,e0]){const r=document.createRange(),w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n,pos=0,ok=0;while(n=w.nextNode()){const L=n.nodeValue.length;if(!ok&&s0<=pos+L){r.setStart(n,s0-pos);ok=1}if(ok&&e0<=pos+L){r.setEnd(n,e0-pos);return r}pos+=L}return null}
-$('#tbCC').addEventListener('input',e=>{const o=byId(ccId);if(!o)return;const c=e.target.value;if(!ccSnap){snapshot();ccSnap=true}
+tbar.addEventListener('change',e=>{if(!e.target.dataset.cc)return;const o=byId(ccId);if(!o)return;if(ccKind==='col'&&ccSel)applyCC(o,e.target.value);if(tbKind)openPop(tbKind,o,1)});
+tbar.addEventListener('input',e=>{if(!e.target.dataset.cc)return;if(!ccId){const o=tObj();ccId=o&&o.id;ccKind=e.target.dataset.cc}const o=byId(ccId);if(!o)return;if(ccKind==='col'&&ccSel)return;applyCC(o,e.target.value)});
+function applyCC(o,c){if(!ccSnap){snapshot();ccSnap=true}
  if(ccKind==='col'){if(ccSel){const x=tEl(o);if(!isEditing(o)){editId=o.id;syncEditable();x.t.focus({preventScroll:true})}const r=rangeAt(x.t,ccSel);if(r){const g=getSelection();g.removeAllRanges();g.addRange(r);try{document.execCommand('styleWithCSS',false,false)}catch(_){}document.execCommand('foreColor',false,c);syncHTML(o);dirty()}}
   else{o.c=c;P.color=c;const x=tEl(o);if(x){x.t.querySelectorAll('span,font').forEach(n=>{n.style.color='';n.removeAttribute('color')});syncHTML(o)}restyle(o)}}
  else if(ccKind==='bg'){o.bg=c;if(!o.pad)o.pad=12;restyle(o)}
- else{o.bd=c;if(!o.bw)o.bw=2;if(!o.pad)o.pad=10;restyle(o)}
- if(tbKind)openPop(tbKind,o,1)});
+ else{o.bd=c;if(!o.bw)o.bw=2;if(!o.pad)o.pad=10;restyle(o)}}
 tbar.addEventListener('input',e=>{if(e.target.id!=='lhR')return;const o=tObj();if(!o)return;o.lh=Math.round(+e.target.value*10)/10;$('#lhV').textContent=o.lh.toFixed(1);restyle(o)});
 
 /* pointer input */
