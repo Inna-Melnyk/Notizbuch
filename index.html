@@ -137,7 +137,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .xw{display:none!important}#tbar.wide .xw{display:inline-flex!important}#tbar.wide .sep.xw{display:block!important}#tbar.wide .nw,#tbar.wide .fsar{display:none!important}
 #tbar.wide .tbrow{width:100%;justify-content:safe center;border-radius:0;padding:4px 8px;box-sizing:border-box}#tbar.wide .fsbox{padding:0 6px}
 #tbar.wide .tbi{min-width:33px;padding:0 3px}
-#tbar.dock .tbrow{border-radius:0 0 14px 14px;padding:3px 8px}
+#tbar.dock .tbrow{border-radius:0;padding:3px 8px;box-shadow:0 6px 14px -10px rgba(0,0,0,.5)}#tbar.dock #tbPop{margin-top:2px}
 #tbar.dock.up .tbrow{border-radius:14px 14px 0 0}
 #tbar.dock #tbPop{max-height:min(34vh,300px)}
 .tbi{flex:none;min-width:31px;height:36px;border:0;border-radius:9px;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;font-size:16px;padding:0 4px}
@@ -341,6 +341,7 @@ body.popopen #objs{pointer-events:none}
     <button class="tbi" data-x="b" aria-label="Жирний"><b>B</b></button><button class="tbi" data-x="i" aria-label="Курсив"><i style="font-family:Georgia,serif">I</i></button><button class="tbi" data-x="u" aria-label="Підкреслений"><u>U</u></button>
     <span class="sep"></span>
     <button class="tbi nw" data-x="list" aria-label="Список"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi xw" data-list="bullet" aria-label="Крапки"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi xw" data-list="num" aria-label="Номери"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h1.5v4M4 9h3M10 7h10M10 12h10M10 17h10M4 14.5c.5-.7 2.6-.8 2.5.6-.1 1-2.5 1.7-2.5 2.9h2.6"/></svg></button><button class="tbi xw" data-list="check" aria-label="Чекбокси"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="5" rx="1"/><rect x="3" y="14" width="5" height="5" rx="1"/><path d="M4 16.5l1 1 2-2.2M11 6.5h9M11 16.5h9"/></svg></button><span class="sep xw"></span><button class="tbi xw" data-al="left" aria-label="Ліворуч"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg></button><button class="tbi xw" data-al="center" aria-label="По центру"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M5 18h14"/></svg></button><button class="tbi xw" data-al="right" aria-label="Праворуч"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M6 18h14"/></svg></button><button class="tbi" data-x="para" aria-label="Інтервал і висота"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button><button class="tbi" data-x="style" aria-label="Фон і рамка"><span class="tbsty" id="tbSty"></span></button><span class="sep"></span><button class="tbi" data-x="dup" aria-label="Копія"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button><button class="tbi" data-x="del" aria-label="Видалити" style="color:#ff8a99"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    <button class="tbi" id="tbScr" data-x="scrib" aria-label="Pencil пише в текст"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>
     <button class="tbi done" data-x="done" aria-label="Готово"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
   <div id="tbPop" hidden></div>
@@ -775,49 +776,39 @@ const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboa
 function kbOpen(){return kbH()>KBMIN}
 /* writing into text with the Pencil makes iPadOS fold the keyboard away for a long time, so by default the Pencil leaves text fields alone */
 let penNoT=0;function penOff(e){return !!e&&e.pointerType==='pen'&&HASTOUCH&&!P.scrib}
-function penNo(){if(Date.now()-penNoT<8000)return;penNoT=Date.now();toast('Текст вводиться з клавіатури — торкніться пальцем. Писати Pencil у текст: меню «Абзац»',4200)}
+function penNo(){if(Date.now()-penNoT<8000)return;penNoT=Date.now();toast('Текст вводиться з клавіатури — торкніться пальцем. Писати Pencil у текст: олівець на панелі',4200)}
 /* iPadOS keeps the keyboard folded into its small bar for a while after the Pencil was used; a page cannot unfold it, so point at the button that does */
 let kbHintT=0;function kbHint(){if(!TOP||!HASTOUCH)return;setTimeout(()=>{const o=tObj();if(!isEditing(o)||editVia!=='touch'||kbOpen()||kbH()<20||!penT||Date.now()-penT>90000||Date.now()-kbHintT<15000)return;kbHintT=Date.now();toast('Клавіатура згорнута після Pencil — торкніться значка клавіатури в сірій панелі внизу',5000)},1100)}
 function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}
 /* inside the Claude app the page is not told about the on-screen keyboard, so on a touch screen its height is estimated from the screen size */
 function kbEff(){const m=kbH();if(TOP)return m>KBMIN?m:0;if(m>60)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
  const est=Math.round(sh*(land?.47:.29))-Math.max(0,sh-innerHeight-(screenTop||0)>0?0:0);return Math.min(innerHeight*.6,est)}
-function syncTbar(o){$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed rgba(255,255,255,.6)');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
+function syncTbar(o){{const sb=$('#tbScr');sb.hidden=!HASTOUCH;sb.classList.toggle('on',!!P.scrib)}$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed rgba(255,255,255,.6)');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
  for(const [k,q] of [['b','bold'],['i','ital'],['u','und'],['s','strk']])tbar.querySelector(`[data-x="${k}"]`)?.classList.toggle('on',!!o[q]);
  tbar.querySelectorAll('[data-x="fs-"]').forEach(b=>b.style.visibility=o.fs<=8?'hidden':'');tbar.querySelectorAll('[data-x="fs+"]').forEach(b=>b.style.visibility=o.fs>=200?'hidden':'');
  tbar.querySelectorAll('.tbrow [data-v]').forEach(b=>b.classList.toggle('on',Math.round(o.fs)===+b.dataset.v));tbar.querySelectorAll('.tbrow [data-al]').forEach(b=>b.classList.toggle('on',(o.al||'left')===b.dataset.al));tbar.querySelectorAll('.tbrow [data-list]').forEach(b=>b.classList.toggle('on',(o.list||'')===b.dataset.list));
  for(const k of ['para','list','style','font','color','head'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
 function placeTbar(){const o=tObj();if(!o||$('#ed').hidden||grp.length){tbar.hidden=true;closePop();return}
- tbar.hidden=false;syncTbar(o);const dock=(isEditing(o)&&(!HASTOUCH||(editVia!=='pen'&&(TOP?kbOpen():typed))))||(ccOpen&&ccId===o.id&&tbar.classList.contains('dock'));tbar.classList.toggle('dock',dock);
- tbar.classList.toggle('wide',dock&&innerWidth>=600);tbPop.style.maxHeight='';
- if(dock){const kb=kbEff(),v=vp.getBoundingClientRect();tbar.style.left='0';
-  if(kb>60){tbar.style.top='';tbar.style.bottom=kb+'px';tbar.classList.add('up');fitPop()}
-  else{tbar.style.bottom='';tbar.style.top=v.top+'px';tbar.classList.remove('up')}return}
- const x=tEl(o);if(!x)return;const r=x.el.getBoundingClientRect(),v0=vp.getBoundingClientRect(),v={left:v0.left,right:v0.right,top:v0.top,bottom:Math.min(v0.bottom,innerHeight-(TOP?kbH():0))},bw=Math.min(tbar.querySelector('.tbrow').scrollWidth+12,innerWidth-12),gap=24;
- tbar.style.left=Math.max(6,Math.max(v.left+6,Math.min(v.right-bw-6,r.left+r.width/2-bw/2)))+'px';
- if(r.bottom+gap+62<v.bottom){tbar.style.top=Math.max(v.top+6,r.bottom+gap)+'px';tbar.style.bottom='';tbar.classList.remove('up')}
- else{tbar.style.top='';tbar.style.bottom=Math.max(6,innerHeight-Math.max(v.top+62,r.top-gap-30))+'px';tbar.classList.add('up')}fitPop()}
+ /* the text panel always sits in the options strip under the tools, whatever the keyboard or the Pencil does */
+ tbar.hidden=false;syncTbar(o);const r=$('#opts').getBoundingClientRect();tbar.classList.add('dock','wide');tbar.classList.remove('up');
+ tbar.style.left='0';tbar.style.bottom='';tbar.style.top=r.top+'px';tbar.querySelector('.tbrow').style.minHeight=r.height+'px';fitPop()}
 window.visualViewport?.addEventListener('resize',()=>{placeTbar();ensureCaret()});window.visualViewport?.addEventListener('scroll',()=>placeTbar());window.addEventListener('resize',()=>placeTbar());
-function fitPop(){if(tbPop.hidden)return;tbPop.style.maxHeight='';const row=tbar.querySelector('.tbrow').getBoundingClientRect(),v=vp.getBoundingClientRect(),need=Math.min(tbPop.scrollHeight,420);
- const below=innerHeight-row.bottom-16,above=row.top-Math.max(0,v.top)-16;
- if(tbar.classList.contains('dock')){tbPop.style.maxHeight=Math.max(140,tbar.classList.contains('up')?Math.min(above,380):Math.min(below,380))+'px';return}
- if(below>=need||below>=above){if(tbar.classList.contains('up')){tbar.style.bottom='';tbar.style.top=row.top+'px';tbar.classList.remove('up')}tbPop.style.maxHeight=Math.max(140,Math.min(below,420))+'px'}
- else{if(!tbar.classList.contains('up')){tbar.style.top='';tbar.style.bottom=(innerHeight-row.bottom)+'px';tbar.classList.add('up')}tbPop.style.maxHeight=Math.max(140,Math.min(above,420))+'px'}}
+function kbNow(){return TOP?kbEff():(typed&&editVia!=='pen'?kbEff():0)}
+function fitPop(){if(tbPop.hidden)return;const row=tbar.querySelector('.tbrow').getBoundingClientRect();tbPop.style.maxHeight=Math.max(140,Math.min(innerHeight-kbNow()-row.bottom-16,420))+'px'}
 function closePop(){tbPop.hidden=true;tbKind='';document.body.classList.remove('popopen')}
 /* keep the line being typed between the panel and the on-screen keyboard */
 const TOUCH=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
-function ensureCaret(){const o=tObj();if(!isEditing(o)||!tbar.classList.contains('dock'))return;const g=getSelection();if(!g.rangeCount)return;let cr=g.getRangeAt(0).getBoundingClientRect();
+function ensureCaret(){const o=tObj();if(!isEditing(o))return;const g=getSelection();if(!g.rangeCount)return;let cr=g.getRangeAt(0).getBoundingClientRect();
  if(!cr.height){const n=g.anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);if(el)cr=el.getBoundingClientRect()}if(!cr.height)return;
- const bar=tbar.querySelector('.tbrow').getBoundingClientRect(),kb=kbEff();let lo,hi;
- if(kb>60){lo=vp.getBoundingClientRect().top+10;hi=bar.top-14}else{lo=bar.bottom+14;hi=TOUCH?innerHeight*(innerWidth>innerHeight?.44:.56):vp.getBoundingClientRect().bottom-20}
- let d=0;if(cr.bottom>hi)d=cr.bottom-Math.max(lo+cr.height,hi);else if(cr.top<lo)d=cr.top-lo;if(Math.abs(d)>2){vy-=d;applyView()}}
+ const v=vp.getBoundingClientRect(),kb=kbNow(),lo=v.top+12,hi=Math.max(lo+cr.height+8,kb>60?innerHeight-kb-18:v.bottom-20);
+ let d=0;if(cr.bottom>hi)d=cr.bottom-hi;else if(cr.top<lo)d=cr.top-lo;if(Math.abs(d)>2){vy-=d;applyView()}}
 function boxCSS(q){let c='';if(q.bg)c+=`background:${q.bg};`;if(q.bd&&q.bw)c+=q.bsd?(q.bsd==='b'?`border-bottom:${q.bw}px solid ${q.bd};`:`border-left:${q.bw}px solid ${q.bd};`):`border:${q.bw}px ${q.bs||'solid'} ${q.bd};`;if(q.rad)c+=`border-radius:${q.rad}px;`;if(q.sh)c+='box-shadow:0 4px 10px -4px rgba(40,10,25,.45);';c+=`padding:${Math.min(q.pad||2,8)}px ${Math.min(q.pad||4,10)}px;`;return c}
 function openPop(kind,o,keep){if(tbKind===kind&&!keep)return closePop(),syncTbar(o);tbKind=kind;let h='';
  if(kind==='head')h=`<div class="plist">${[[60,'H1',26],[46,'H2',22],[36,'H3',19],[28,'H4',17],[20,'Текст',16]].map(q=>`<button class="pf ${Math.round(o.fs)===q[0]?'on':''}" data-x="h" data-v="${q[0]}" style="font-weight:800;font-size:${q[2]}px">${q[1]}</button>`).join('')}</div>`;
  if(kind==='color')h=`<div class="pgrid">${TCOL.map(c=>`<button class="sw ${o.c===c?'on':''}" style="--c:${c}" data-col="${c}" aria-label="Колір ${c}"></button>`).join('')}<label class="sw cc" aria-label="Свій колір"><input type="color" data-cc="col" value="${hex6(o.c)}"></label></div><p class="small">Виділіть слова, щоб пофарбувати лише їх. Без виділення фарбується весь текст.</p>`;
  if(kind==='font')h=`<div class="plist">${FONTS.map(f=>`<button class="pf ${o.font===f[0]?'on':''}" data-font="${f[0]}" style="font-family:'${f[0]}',Nunito,sans-serif">${f[1]}</button>`).join('')}</div>`;
  if(kind==='para')h=`<div class="prow">${[['left','Ліворуч','M4 6h16M4 12h10M4 18h14'],['center','По центру','M4 6h16M7 12h10M5 18h14'],['right','Праворуч','M4 6h16M10 12h10M6 18h14']].map(a=>`<button class="tbi ${(o.al||'left')===a[0]?'on':''}" data-al="${a[0]}" aria-label="${a[1]}">${ic('<path d="'+a[2]+'"/>')}</button>`).join('')}</div><div class="pstep" style="border:0"><span>Інтервал</span><button class="tbi ${(o.lh||1.3)<=.9?'lim':''}" data-lh="-1" aria-label="Менше">−</button><b id="lhV">${(o.lh||1.3).toFixed(1)}</b><button class="tbi ${(o.lh||1.3)>=2.6?'lim':''}" data-lh="1" aria-label="Більше">+</button></div>
-  <div class="pstep"><span>Адаптивна висота</span><button class="tog ${o.mh?'':'on'}" data-tog="ad" aria-label="Адаптивна висота"></button></div>${HASTOUCH?`<div class="pstep"><span>Pencil пише в текст</span><button class="tog ${P.scrib?'on':''}" data-tog="scrib" aria-label="Pencil пише в текст"></button></div><p class="small">Після письма Pencil у текст iPad надовго ховає велику клавіатуру.</p>`:''}`;
+  <div class="pstep"><span>Адаптивна висота</span><button class="tog ${o.mh?'':'on'}" data-tog="ad" aria-label="Адаптивна висота"></button></div>`;
  if(kind==='list')h=`<div class="plist">${LISTS.map(l=>`<button class="pf ${(o.list||'')===l[0]?'on':''}" data-list="${l[0]}" style="font-size:17px">${l[1]}</button>`).join('')}</div><p class="small">Enter продовжує список. Галочку в чекбоксі ставить дотик до квадратика.</p>`;
  if(kind==='style'){const tabs=`<div class="ptabs"><button class="${tbTab==='pre'?'on':''}" data-tab="pre">Готові</button><button class="${tbTab==='adv'?'on':''}" data-tab="adv">Детально</button></div>`;
   const step=(lab,k,v)=>{const n=o[k]||0,[lo,hi]=STLIM[k];return `<div class="pstep"><span>${lab}</span><button class="tbi ${n<=lo?'lim':''}" data-st="${k}" data-d="-1" aria-label="Менше">−</button><b>${v}</b><button class="tbi ${n>=hi?'lim':''}" data-st="${k}" data-d="1" aria-label="Більше">+</button></div>`};
@@ -845,6 +836,7 @@ function tbClick(e){const o=tObj();const b=e.target.closest('button');if(!o||!b)
   if(['color','font','para','list','style','head'].includes(x))return openPop(x,o);
   if(x==='fs-'||x==='fs+'){snapshot();o.fs=Math.max(8,Math.min(200,Math.round(o.fs)+(x==='fs+'?2:-2)));P.fs=o.fs;restyle(o);return}
   if(x==='h'){snapshot();o.fs=+d.v;P.fs=o.fs;restyle(o);return closePop(),syncTbar(o)}
+  if(x==='scrib'){P.scrib=!P.scrib;savePref();syncTbar(o);toast(P.scrib?'Pencil пише в текст: рукопис стає друкованим':'Pencil у текст вимкнено: текст — з клавіатури');return}
   if('biu'.includes(x))return fmt(o,x);
   if(x==='dup'){snapshot();if(isEditing(o))syncHTML(o);const c=JSON.parse(JSON.stringify(o));c.id=uid();c.x=Math.min(W-c.w-8,c.x+30);c.y+=30;closePop();endEdit();data.items.push(c);renderObjs();select(c.id);dirty();return}
   if(x==='del'){snapshot();closePop();const i=data.items.indexOf(o);if(i>=0)data.items.splice(i,1);selId=null;editId=null;const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();renderObjs();dirty();return}
@@ -859,7 +851,6 @@ function tbClick(e){const o=tObj();const b=e.target.closest('button');if(!o||!b)
  if(d.bg!==undefined){snapshot();o.bg=d.bg;if(d.bg&&!o.pad)o.pad=12;restyle(o);return openPop('style',o,1)}
  if(d.bd!==undefined){snapshot();o.bd=d.bd;if(d.bd&&!o.bw)o.bw=2;if(d.bd&&!o.pad)o.pad=10;restyle(o);return openPop('style',o,1)}
  if(d.st){snapshot();const lim=STLIM[d.st];o[d.st]=Math.max(lim[0],Math.min(lim[1],(o[d.st]||0)+lim[2]*(+d.d)));if(d.st==='bw'&&o.bw&&!o.bd)o.bd='#1d1a1c';restyle(o);return openPop('style',o,1)}
- if(d.tog==='scrib'){P.scrib=!P.scrib;savePref();return openPop('para',o,1)}
  if(d.tog==='ad'){snapshot();if(o.mh)delete o.mh;else o.mh=Math.round(o.h);restyle(o);return openPop('para',o,1)}
  if(d.tog){snapshot();o.sh=o.sh?0:1;restyle(o);return openPop('style',o,1)}
  if(d.bs){snapshot();o.bs=d.bs;if(!o.bw)o.bw=d.bs==='double'?4:2;if(!o.bd)o.bd='#1d1a1c';restyle(o);return openPop('style',o,1)}
