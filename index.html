@@ -793,7 +793,7 @@ async function stickerDlg(){
  const mine=S.stickers;
  const v=await dlg(`<h2>Стікери</h2><label>Мої зі світлин</label><div class="stk">${`<button class="add" data-v="photo">${ic(I.photo)}З фото</button>`}${mine.map(s=>`<button data-v="m:${s.id}"><img alt="" src="${/^data:image\//.test(s.src)?s.src:''}"><span class="x" role="button" aria-label="Видалити стікер" data-v="x:${s.id}">×</span></button>`).join('')}</div><label>Набір</label><div class="stk">${BUILTIN.map((s,i)=>`<button data-v="b:${i}"><img alt="" src="${s}"></button>`).join('')}</div><p class="small">Завантажте фото, обведіть те, що має залишитися, — і стікер готовий. На сторінці його можна крутити на 360°.</p>`,[{t:'Закрити',v:null}]);
  if(!v)return;
- if(v==='photo'){$('#file').value='';$('#file').click();return}
+ if(v==='photo')return;
  if(v.startsWith('x:')){const r=await dlg('<h2>Видалити цей стікер з набору?</h2><p class="small">На сторінках він залишиться.</p>',[{t:'Ні',v:null},{t:'Видалити',v:'ok',cls:'bad'}]);if(r==='ok'){S.stickers=S.stickers.filter(s=>s.id!==v.slice(2));Store.set('stickers',S.stickers)}return stickerDlg()}
  const src=v.startsWith('b:')?BUILTIN[+v.slice(2)]:S.stickers.find(s=>s.id===v.slice(2))?.src;if(src)placeImage(src)}
 function placeImage(src,opt={}){const im=new Image();im.onload=()=>{const ar=(im.naturalWidth||1)/(im.naturalHeight||1);const side=opt.photo?420:260;let w=ar>=1?side:side*ar,h=w/ar;if(w>W-16){w=W-16;h=w/ar}
@@ -809,8 +809,14 @@ async function addPhoto(blob,at){try{placeImage(await readPhoto(blob),{photo:tru
 const imgOf=dt=>{for(const it of (dt?.items||[]))if(it.kind==='file'&&it.type.startsWith('image/'))return it.getAsFile();for(const f of (dt?.files||[]))if(f.type.startsWith('image/'))return f;return null};
 async function photoDlg(){
  const v=await dlg(`<h2>Додати фото</h2><div class="sheet"><button class="btn pri" data-v="gal">${ic(I.photo)}Вибрати з галереї</button></div><label>Або вставте скопійоване фото</label><div class="pastebox" id="pasteBox" contenteditable="true" inputmode="none">Торкніться й утримуйте тут, потім «Вставити». На клавіатурі — ⌘V.</div><p class="small">Скопіювати фото в Safari: утримуйте палець на фото → «Скопіювати». Фото можна й просто перетягнути на сторінку з іншої програми.</p>`,[{t:'Закрити',v:null}]);
- if(v==='gal'){$('#photoFile').value='';$('#photoFile').click()}}
-$('#photoFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)addPhoto(f)});
+}
+/* file pickers open straight from the tap (iPad allows them only there) */
+const pickPhoto=()=>{$('#photoFile').value='';$('#photoFile').click()},pickSticker=()=>{$('#file').value='';$('#file').click()};
+$('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;if(b.dataset.v==='gal'||b.dataset.v==='other')pickPhoto();if(b.dataset.v==='photo')pickSticker()});
+/* after the gallery: look at the photo first, then add it, pick another or cancel */
+$('#photoFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;let src;try{src=await readPhoto(f)}catch(_){return toast('Не вдалося відкрити це фото (спробуйте JPEG або PNG)')}
+ const v=await dlg(`<h2>Додати це фото?</h2><img alt="Вибране фото" src="${src}" style="display:block;max-width:100%;max-height:48vh;margin:0 auto;border-radius:10px;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)"><div class="sheet" style="margin-top:14px"><button class="btn" data-v="other">${ic(I.photo)}Вибрати інше фото</button></div>`,[{t:'Скасувати',v:null},{t:'Додати',v:'ok',cls:'pri'}]);
+ if(v==='ok'){placeImage(src,{photo:true});toast('Фото додано. Його можна тягнути, крутити й змінювати розмір')}});
 document.addEventListener('paste',e=>{
  if(!page||$('#ed').hidden)return;const img=imgOf(e.clipboardData);const box=e.target.closest?.('#pasteBox');
  if(img){e.preventDefault();if(box)$('#dlg').hidden=true;return addPhoto(img)}
