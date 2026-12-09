@@ -160,7 +160,9 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .tbi.done{background:var(--acc);color:#2a1a10;margin-left:3px}.tbi.done svg.i{stroke-width:2.6}
 #tbPop{align-self:center;background:#2a1f25;color:#fff;border-radius:14px;padding:10px;width:min(300px,calc(100vw - 16px));max-height:min(40vh,380px);overflow:auto;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
 #tbPop[hidden]{display:none}
-#tbPop,.tbrow,.pgrid{overscroll-behavior:contain}
+#tbPop{display:flex;flex-direction:column;overflow:hidden}
+.pbody{overflow:auto;min-height:0;flex:1 1 auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+.tbrow,.pgrid{overscroll-behavior:contain}
 body.popopen #objs{pointer-events:none}
 #tbPop.tiny{align-self:flex-start;width:auto;min-width:0;padding:6px}
 #tbPop.tiny .pf{padding:4px 14px;min-height:40px}
@@ -175,7 +177,7 @@ body.popopen #objs{pointer-events:none}
 .prow{display:flex;gap:6px}
 .plab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:8px 0 4px;color:#e9dbe2}
 #tbPop input[type=range]{width:100%;accent-color:#f2b23a;height:30px}
-.ptabs{position:sticky;top:-10px;z-index:10;box-shadow:0 -10px 0 10px #2a1f25;display:flex;background:#3d3238;border-radius:11px;padding:3px;margin-bottom:8px}
+.ptabs{flex:none;display:flex;background:#3d3238;border-radius:11px;padding:3px;margin-bottom:8px}
 .ptabs button{flex:1;height:30px;font-size:14px;border:0;border-radius:10px;background:transparent;color:#fff;font-weight:700}
 .ptabs button.on{background:rgba(255,255,255,.22)}
 .pres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -773,13 +775,18 @@ function placeTbar(){const o=tObj();if(!o||$('#ed').hidden||grp.length){tbar.hid
  tbar.hidden=false;syncTbar(o);const dock=(isEditing(o)&&editVia!=='pen')||(ccOpen&&ccId===o.id&&tbar.classList.contains('dock'));tbar.classList.toggle('dock',dock);
  tbar.classList.toggle('wide',dock&&innerWidth>=600);tbPop.style.maxHeight='';
  if(dock){const kb=kbEff(),v=vp.getBoundingClientRect();tbar.style.left='0';
-  if(kb>60){tbar.style.top='';tbar.style.bottom=kb+'px';tbar.classList.add('up');const room=innerHeight-kb-50-v.top-10;tbPop.style.maxHeight=Math.max(160,Math.min(380,room))+'px'}
+  if(kb>60){tbar.style.top='';tbar.style.bottom=kb+'px';tbar.classList.add('up');fitPop()}
   else{tbar.style.bottom='';tbar.style.top=v.top+'px';tbar.classList.remove('up')}return}
  const x=tEl(o);if(!x)return;const r=x.el.getBoundingClientRect(),v=vp.getBoundingClientRect(),bw=Math.min(tbar.querySelector('.tbrow').scrollWidth+12,innerWidth-12),gap=24;
  tbar.style.left=Math.max(6,Math.max(v.left+6,Math.min(v.right-bw-6,r.left+r.width/2-bw/2)))+'px';
  if(r.bottom+gap+62<v.bottom){tbar.style.top=Math.max(v.top+6,r.bottom+gap)+'px';tbar.style.bottom='';tbar.classList.remove('up')}
- else{tbar.style.top='';tbar.style.bottom=Math.max(6,innerHeight-Math.max(v.top+62,r.top-gap-30))+'px';tbar.classList.add('up')}}
+ else{tbar.style.top='';tbar.style.bottom=Math.max(6,innerHeight-Math.max(v.top+62,r.top-gap-30))+'px';tbar.classList.add('up')}fitPop()}
 window.visualViewport?.addEventListener('resize',()=>{placeTbar();ensureCaret()});window.visualViewport?.addEventListener('scroll',()=>placeTbar());window.addEventListener('resize',()=>placeTbar());
+function fitPop(){if(tbPop.hidden)return;tbPop.style.maxHeight='';const row=tbar.querySelector('.tbrow').getBoundingClientRect(),v=vp.getBoundingClientRect(),need=Math.min(tbPop.scrollHeight,420);
+ const below=innerHeight-row.bottom-16,above=row.top-Math.max(0,v.top)-16;
+ if(tbar.classList.contains('dock')){tbPop.style.maxHeight=Math.max(140,tbar.classList.contains('up')?Math.min(above,380):Math.min(below,380))+'px';return}
+ if(below>=need||below>=above){if(tbar.classList.contains('up')){tbar.style.bottom='';tbar.style.top=row.top+'px';tbar.classList.remove('up')}tbPop.style.maxHeight=Math.max(140,Math.min(below,420))+'px'}
+ else{if(!tbar.classList.contains('up')){tbar.style.top='';tbar.style.bottom=(innerHeight-row.bottom)+'px';tbar.classList.add('up')}tbPop.style.maxHeight=Math.max(140,Math.min(above,420))+'px'}}
 function closePop(){tbPop.hidden=true;tbKind='';document.body.classList.remove('popopen')}
 /* keep the line being typed between the panel and the on-screen keyboard */
 const TOUCH=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
@@ -798,22 +805,25 @@ function openPop(kind,o,keep){if(tbKind===kind&&!keep)return closePop(),syncTbar
  if(kind==='list')h=`<div class="plist">${LISTS.map(l=>`<button class="pf ${(o.list||'')===l[0]?'on':''}" data-list="${l[0]}" style="font-size:17px">${l[1]}</button>`).join('')}</div><p class="small">Enter продовжує список. Галочку в чекбоксі ставить дотик до квадратика.</p>`;
  if(kind==='style'){const tabs=`<div class="ptabs"><button class="${tbTab==='pre'?'on':''}" data-tab="pre">Готові</button><button class="${tbTab==='adv'?'on':''}" data-tab="adv">Детально</button></div>`;
   const step=(lab,k,v)=>{const n=o[k]||0,[lo,hi]=STLIM[k];return `<div class="pstep"><span>${lab}</span><button class="tbi ${n<=lo?'lim':''}" data-st="${k}" data-d="-1" aria-label="Менше">−</button><b>${v}</b><button class="tbi ${n>=hi?'lim':''}" data-st="${k}" data-d="1" aria-label="Більше">+</button></div>`};
-  h=tabs+(tbTab==='pre'?`<div class="pres">${PRESETS.map((q,i)=>`<button data-pre="${i}" aria-label="${q[0]}"><span class="tile"><span style="${boxCSS(q[1])}">Aa</span></span></button>`).join('')}</div>`
+  h=tabs+'<!--B-->'+(tbTab==='pre'?`<div class="pres">${PRESETS.map((q,i)=>`<button data-pre="${i}" aria-label="${q[0]}"><span class="tile"><span style="${boxCSS(q[1])}">Aa</span></span></button>`).join('')}</div>`
    :`<label class="plab">Фон</label><div class="pgrid">${BGS.map(c=>`<button class="sw ${c?'':'none'} ${(o.bg||'')===c?'on':''}" style="--c:${c||'#fff'}" data-bg="${c}" aria-label="${c?'Фон '+c:'Без фону'}"></button>`).join('')}<label class="sw cc" aria-label="Свій колір фону"><input type="color" data-cc="bg" value="${hex6(o.bg)}"></label></div>
     <label class="plab">Рамка</label><div class="pgrid"><button class="sw none ${o.bd?'':'on'}" data-bd="" aria-label="Без рамки"></button>${BDS.map(c=>`<button class="sw ${o.bd===c?'on':''}" style="--c:${c}" data-bd="${c}" aria-label="Рамка ${c}"></button>`).join('')}<label class="sw cc" aria-label="Свій колір рамки"><input type="color" data-cc="bd" value="${hex6(o.bd)}"></label></div>
     ${step('Товщина рамки','bw',(o.bw||0)+' px')}${step('Заокруглення','rad',(o.rad||0)+' px')}${step('Відступ','pad',(o.pad||0)+' px')}
     <div class="pstep"><span>Тінь</span><button class="tog ${o.sh?'on':''}" data-tog="sh" aria-label="Тінь"></button></div><label class="plab">Лінія рамки</label><div class="chips">${[['solid','Суцільна'],['dashed','Пунктир'],['dotted','Крапки'],['double','Подвійна']].map(q=>`<button class="${(o.bs||'solid')===q[0]?'on':''}" data-bs="${q[0]}" aria-label="${q[1]}"><i style="width:30px;height:0;border-top:3px ${q[0]} #fff;${q[0]==='double'?'border-top-width:6px':''}"></i></button>`).join('')}</div>
     <label class="plab">Де рамка</label><div class="chips">${[['','Навколо','border:2px solid #fff'],['b','Знизу','border-bottom:2px solid #fff'],['l','Ліворуч','border-left:3px solid #fff'],['tb','Зверху й знизу','border-top:2px solid #fff;border-bottom:2px solid #fff']].map(q=>`<button class="${(o.bsd||'')===q[0]?'on':''}" data-bsd="${q[0]}" aria-label="${q[1]}"><i style="width:24px;height:16px;${q[2]};background:rgba(255,255,255,.12)"></i></button>`).join('')}</div>`)}
- tbPop.innerHTML=h;tbPop.hidden=false;document.body.classList.add('popopen');const mini=kind==='head';tbPop.classList.toggle('tiny',mini);tbPop.style.marginLeft='';
+ tbPop.innerHTML=h.includes('<!--B-->')?h.replace('<!--B-->','<div class="pbody">')+'</div>':'<div class="pbody">'+h+'</div>';tbPop.hidden=false;document.body.classList.add('popopen');const mini=kind==='head';tbPop.classList.toggle('tiny',mini);tbPop.style.marginLeft='';
  tbPop.style.alignSelf='';if(!mini){const x=tEl(o);if(x){const r=x.el.getBoundingClientRect(),tr=tbar.getBoundingClientRect(),pw=tbPop.offsetWidth,lf=r.left-tr.left,rt=tr.right-r.right;
   tbPop.style.alignSelf='flex-start';tbPop.style.marginLeft=(rt>=lf?Math.max(8,tr.width-pw-8):8)+'px'}}
  if(mini){tbPop.style.alignSelf='';const bt=tbar.querySelector(`[data-x="${kind}"]`).getBoundingClientRect(),tr=tbar.getBoundingClientRect(),pw=tbPop.offsetWidth;tbPop.style.marginLeft=Math.max(4,Math.min(tr.width-pw-4,bt.left+bt.width/2-pw/2-tr.left))+'px'}
- syncTbar(o)}
+ syncTbar(o);fitPop()}
 function fmt(o,k){const cmd={b:'bold',i:'italic',u:'underline',s:'strikeThrough'}[k];snapshot();
  if(hasSel(o)){try{document.execCommand('styleWithCSS',false,false)}catch(_){}document.execCommand(cmd);syncHTML(o);dirty();return}
  const q={b:'bold',i:'ital',u:'und',s:'strk'}[k];o[q]=!o[q];restyle(o)}
 ['pointerdown','mousedown'].forEach(ev=>tbar.addEventListener(ev,e=>{if(e.target.dataset&&e.target.dataset.cc){if(ev==='pointerdown'){const o=tObj();ccOpen=true;ccKind=e.target.dataset.cc;ccSel=o&&hasSel(o)?selOffsets(o):null;ccId=o&&o.id;ccSnap=false}return}if(e.target.id==='lhR'){if(ev==='pointerdown')snapshot();return}e.preventDefault()}));
-tbar.addEventListener('click',e=>{const o=tObj();const b=e.target.closest('button');if(!o||!b)return;const d=b.dataset;
+let penTap=0;
+tbar.addEventListener('pointerup',e=>{if(e.pointerType!=='pen'||e.target.closest('input'))return;penTap=Date.now();tbClick(e)});
+tbar.addEventListener('click',e=>{if(Date.now()-penTap<700)return;tbClick(e)});
+function tbClick(e){const o=tObj();const b=e.target.closest('button');if(!o||!b)return;const d=b.dataset;
  if(d.x){const x=d.x;
   if(['color','font','para','list','style','head'].includes(x))return openPop(x,o);
   if(x==='fs-'||x==='fs+'){snapshot();o.fs=Math.max(8,Math.min(200,Math.round(o.fs)+(x==='fs+'?2:-2)));P.fs=o.fs;restyle(o);return}
@@ -837,14 +847,14 @@ tbar.addEventListener('click',e=>{const o=tObj();const b=e.target.closest('butto
  if(d.bs){snapshot();o.bs=d.bs;if(!o.bw)o.bw=d.bs==='double'?4:2;if(!o.bd)o.bd='#1d1a1c';restyle(o);return openPop('style',o,1)}
  if(d.bsd!==undefined){snapshot();o.bsd=d.bsd;if(!o.bw)o.bw=2;if(!o.bd)o.bd='#1d1a1c';restyle(o);return openPop('style',o,1)}
  if(d.lh){snapshot();o.lh=Math.round(Math.max(.9,Math.min(2.6,(o.lh||1.3)+.1*(+d.lh)))*10)/10;restyle(o);return openPop('para',o,1)}
-});
+}
 /* custom colour: the system colour panel may take the focus away, so the selected words are remembered as text offsets */
 
 addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#vp'))lastPT=e.pointerType},true);
 /* the bar itself must not drag the page around; only the open menu scrolls */
 tbar.addEventListener('touchmove',e=>{const sc=e.target.closest('#tbPop,.pgrid');if(!sc)e.preventDefault()},{passive:false});
 tbPop.addEventListener('touchstart',e=>{tbPop._y=e.touches[0].clientY},{passive:true});
-tbPop.addEventListener('touchmove',e=>{if(e.target.closest('.pgrid'))return;const dy=e.touches[0].clientY-tbPop._y,top=tbPop.scrollTop<=0,end=tbPop.scrollTop+tbPop.clientHeight>=tbPop.scrollHeight-1;if((dy>0&&top)||(dy<0&&end))e.preventDefault()},{passive:false});
+tbPop.addEventListener('touchmove',e=>{if(e.target.closest('.pgrid'))return;const bd=e.target.closest('.pbody');if(!bd){e.preventDefault();return}const y=e.touches[0].clientY,dy=y-tbPop._y;tbPop._y=y;const top=bd.scrollTop<=0,end=bd.scrollTop+bd.clientHeight>=bd.scrollHeight-1;if((dy>0&&top)||(dy<0&&end))e.preventDefault()},{passive:false});
 function selOffsets(o){const t=tEl(o).t,r=getSelection().getRangeAt(0),a=document.createRange();a.selectNodeContents(t);a.setEnd(r.startContainer,r.startOffset);const st=a.toString().length;return [st,st+r.toString().length]}
 function rangeAt(t,[s0,e0]){const r=document.createRange(),w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n,pos=0,ok=0;while(n=w.nextNode()){const L=n.nodeValue.length;if(!ok&&s0<=pos+L){r.setStart(n,s0-pos);ok=1}if(ok&&e0<=pos+L){r.setEnd(n,e0-pos);return r}pos+=L}return null}
 tbar.addEventListener('change',e=>{if(!e.target.dataset.cc)return;const o=byId(ccId);if(!o)return;if(ccKind==='col'&&ccSel)applyCC(o,e.target.value);ccFinish(o)});
