@@ -141,6 +141,9 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .tbi.done{background:var(--acc);color:#2a1a10;margin-left:3px}.tbi.done svg.i{stroke-width:2.6}
 #tbPop{align-self:center;background:#2a1f25;color:#fff;border-radius:16px;padding:12px;width:min(340px,calc(100vw - 16px));max-height:min(40vh,380px);overflow:auto;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
 #tbPop[hidden]{display:none}
+#tbPop.tiny{align-self:flex-start;width:auto;min-width:0;padding:6px}
+#tbPop.tiny .pf{padding:4px 14px;min-height:40px}
+#tbPop.tiny .pstep{gap:4px}
 #tbPop .small{color:#c9b6bf;margin:10px 0 0}
 .pgrid{display:flex;flex-wrap:wrap;gap:10px}
 .pgrid .sw{width:34px;height:34px;border-color:rgba(255,255,255,.35)}
@@ -758,7 +761,7 @@ function ensureCaret(){const o=tObj();if(!isEditing(o))return;const g=getSelecti
 function boxCSS(q){let c='';if(q.bg)c+=`background:${q.bg};`;if(q.bd&&q.bw)c+=`border:${q.bw}px ${q.bs||'solid'} ${q.bd};`;if(q.rad)c+=`border-radius:${q.rad}px;`;if(q.sh)c+='box-shadow:0 4px 10px -4px rgba(40,10,25,.45);';c+=`padding:${Math.min(q.pad||2,8)}px ${Math.min(q.pad||4,10)}px;`;return c}
 function openPop(kind,o,keep){if(tbKind===kind&&!keep)return closePop(),syncTbar(o);tbKind=kind;let h='';
  if(kind==='size')h=`<div class="pstep" style="border:0;padding:0"><span>Розмір</span><button class="tbi" data-x="fs-" aria-label="Менший">−</button><b>${Math.round(o.fs)}</b><button class="tbi" data-x="fs+" aria-label="Більший">+</button></div>`;
- if(kind==='head')h=`<div class="plist">${[[60,'H1',26],[46,'H2',22],[36,'H3',19],[28,'H4',17],[20,'Звичайний',16]].map(q=>`<button class="pf ${Math.round(o.fs)===q[0]?'on':''}" data-x="h" data-v="${q[0]}" style="font-weight:800;font-size:${q[2]}px">${q[1]}</button>`).join('')}</div>`;
+ if(kind==='head')h=`<div class="plist">${[[60,'H1',26],[46,'H2',22],[36,'H3',19],[28,'H4',17],[20,'Текст',16]].map(q=>`<button class="pf ${Math.round(o.fs)===q[0]?'on':''}" data-x="h" data-v="${q[0]}" style="font-weight:800;font-size:${q[2]}px">${q[1]}</button>`).join('')}</div>`;
  if(kind==='color')h=`<div class="pgrid">${TCOL.map(c=>`<button class="sw ${o.c===c?'on':''}" style="--c:${c}" data-col="${c}" aria-label="Колір ${c}"></button>`).join('')}</div><p class="small">Виділіть слова, щоб пофарбувати лише їх. Без виділення фарбується весь текст.</p>`;
  if(kind==='font')h=`<div class="plist">${FONTS.map(f=>`<button class="pf ${o.font===f[0]?'on':''}" data-font="${f[0]}" style="font-family:'${f[0]}',Nunito,sans-serif">${f[1]}</button>`).join('')}</div>`;
  if(kind==='para')h=`<div class="prow">${[['left','Ліворуч','M4 6h16M4 12h10M4 18h14'],['center','По центру','M4 6h16M7 12h10M5 18h14'],['right','Праворуч','M4 6h16M10 12h10M6 18h14']].map(a=>`<button class="tbi ${(o.al||'left')===a[0]?'on':''}" data-al="${a[0]}" aria-label="${a[1]}">${ic('<path d="'+a[2]+'"/>')}</button>`).join('')}</div><label class="plab" for="lhR">Міжрядковий інтервал <b id="lhV">${(o.lh||1.3).toFixed(1)}</b></label><input type="range" id="lhR" min="0.9" max="2.6" step="0.1" value="${o.lh||1.3}">`;
@@ -770,7 +773,9 @@ function openPop(kind,o,keep){if(tbKind===kind&&!keep)return closePop(),syncTbar
     <label class="plab">Рамка</label><div class="pgrid"><button class="sw none ${o.bd?'':'on'}" data-bd="" aria-label="Без рамки"></button>${TCOL.map(c=>`<button class="sw ${o.bd===c?'on':''}" style="--c:${c}" data-bd="${c}" aria-label="Рамка ${c}"></button>`).join('')}</div>
     ${step('Товщина рамки','bw',(o.bw||0)+' px')}${step('Заокруглення','rad',(o.rad||0)+' px')}${step('Відступ','pad',(o.pad||0)+' px')}
     <div class="pstep"><span>Тінь</span><button class="tog ${o.sh?'on':''}" data-tog="sh" aria-label="Тінь"></button></div><div class="pstep"><span>Пунктирна рамка</span><button class="tog ${o.bs==='dashed'?'on':''}" data-tog="bs" aria-label="Пунктирна рамка"></button></div>`)}
- tbPop.innerHTML=h;tbPop.hidden=false;syncTbar(o)}
+ tbPop.innerHTML=h;tbPop.hidden=false;const mini=kind==='head'||kind==='size';tbPop.classList.toggle('tiny',mini);tbPop.style.marginLeft='';
+ if(mini){const bt=tbar.querySelector(`[data-x="${kind}"]`).getBoundingClientRect(),tr=tbar.getBoundingClientRect(),pw=tbPop.offsetWidth;tbPop.style.marginLeft=Math.max(4,Math.min(tr.width-pw-4,bt.left+bt.width/2-pw/2-tr.left))+'px'}
+ syncTbar(o)}
 function fmt(o,k){const cmd={b:'bold',i:'italic',u:'underline',s:'strikeThrough'}[k];snapshot();
  if(hasSel(o)){try{document.execCommand('styleWithCSS',false,false)}catch(_){}document.execCommand(cmd);syncHTML(o);dirty();return}
  const q={b:'bold',i:'ital',u:'und',s:'strk'}[k];o[q]=!o[q];restyle(o)}
