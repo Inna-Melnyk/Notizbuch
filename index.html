@@ -286,7 +286,7 @@ const PAL=['#8a2350','#f2b23a','#2f6f8f','#e07a3f','#5b4a9e','#3c9a5a','#d95d7a'
 
 let S={nbs:[],pages:[],stickers:[],q:''};
 let P={nbSort:'upd',pgSort:'own',tool:'brush',brush:'pen',color:'#1d1a1c',size:4,ul:'wavy',shape:'ell',fill:'none',font:'Caveat',fs:30,er:22,recFont:'print',finger:true};
-let nb=null,page=null,data=null,hist=[],fut=[],selId=null,editId=null,penSeen=false;
+let nb=null,page=null,data=null,hist=[],fut=[],selId=null,grp=[],gFrame=null,gXf='',editId=null,penSeen=false;
 let vx=0,vy=0,vs=1;
 
 /* ---------- built-in stickers ---------- */
@@ -487,7 +487,7 @@ const byId=id=>data.items.find(i=>i.id===id);
 async function openPage(id){
  flush();page=S.pages.find(p=>p.id===id);if(!page)return;nb=S.nbs.find(n=>n.id===page.nb)||nb;
  data=(await Store.get('p:'+id))||{items:[],h:H0};data.items=data.items||[];data.h=data.h||H0;
- hist=[];fut=[];selId=null;editId=null;show('ed');$('#edTitle').value=page.title;paperCls(pg,page);renderAll();buildTools();fit();navNum()}
+ hist=[];fut=[];selId=null;grp=[];editId=null;show('ed');$('#edTitle').value=page.title;paperCls(pg,page);renderAll();buildTools();fit();navNum()}
 function navNum(){const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);$('#pNum').textContent=`${i+1} / ${l.length}`;$('#pPrev').disabled=i<=0;$('#pNext').dataset.last=i>=l.length-1?'1':''}
 $('#pPrev').onclick=()=>{const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);if(i>0)openPage(l[i-1].id)};
 $('#pNext').onclick=()=>{const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);if(i<l.length-1)openPage(l[i+1].id);else{addPage(nb);toast('Додано нову сторінку')}};
@@ -501,7 +501,7 @@ function elOf(id){return objs.querySelector(`[data-id="${id}"]`)}
 function reObj(o){const el=elOf(o.id);if(el){const n=objEl(o);el.replaceWith(n);syncEditable();measure()}drawSel()}
 function placeO(o){const el=elOf(o.id);if(el)place(el,o);drawSel()}
 function snapshot(){hist.push(JSON.stringify(data));if(hist.length>80)hist.shift();fut=[]}
-function restore(j){data=JSON.parse(j);selId=null;renderAll();dirty()}
+function restore(j){data=JSON.parse(j);selId=null;grp=[];renderAll();dirty()}
 $('#undo').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(data));restore(hist.pop())};
 $('#redo').onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(data));restore(fut.pop())};
 
@@ -530,7 +530,7 @@ function buildTools(){
  vp.className='tool-'+P.tool;syncFinger();buildOpts()}
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;
  if(t==='sticker')return stickerDlg();if(t==='chart')return chartDlg();
- P.tool=t;savePref();if(t!=='sel'&&t!=='text'){selId=null;drawSel()}document.activeElement?.blur?.();buildTools();syncEditable()});
+ P.tool=t;savePref();if(t!=='sel'&&t!=='text'){selId=null;grp=[];drawSel()}document.activeElement?.blur?.();buildTools();syncEditable()});
 const pvStroke=(b)=>{const pts=[];for(let i=0;i<=24;i++)pts.push([4+i*2,12+Math.sin(i/24*Math.PI*2)*6,.3+.5*Math.sin(i/24*Math.PI)]);return`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b,c:P.color,z:b==='hl'?2.5:3,p:pts})}</svg>`};
 const pvUl=st=>`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b:'u',st,c:P.color,z:2.2,p:[[4,12],[52,12]]})}</svg>`;
 const pvSh=k=>`<svg class="pv" viewBox="0 0 56 24" style="width:30px">${shapeSVG({k,c:P.color,z:2,f:P.fill},28,24).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
@@ -542,7 +542,7 @@ function buildOpts(){
  if(t==='shape')h=SHAPES.map(b=>`<button class="chip ${P.shape===b[0]?'on':''}" data-shape="${b[0]}">${pvSh(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+FILLS.map(f=>`<button class="chip ${P.fill===f[0]?'on':''}" data-fill="${f[0]}">${f[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<input type="range" min="1" max="16" step="0.5" value="${Math.min(P.size,16)}" id="sz" aria-label="Товщина">`;
  if(t==='text')h=`<select id="fontSel" aria-label="Шрифт">${FONTS.map(f=>`<option value="${f[0]}" ${P.font===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select><select id="fsSel" aria-label="Розмір">${[16,20,24,30,36,44,56,72,96].map(s=>`<option ${P.fs==s?'selected':''}>${s}</option>`).join('')}</select><button class="chip" id="boldB"><b>Ж</b></button><span class="sep"></span>`+colorRow()+'<span class="hint">Торкніться сторінки, щоб писати. На iPad можна писати Pencil прямо в рамці.</span>';
  if(t==='erase')h=`<span class="hint">Стирає цілі штрихи.</span><input type="range" min="8" max="80" value="${P.er}" id="erSz" aria-label="Розмір гумки">`;
- if(t==='sel')h='<span class="hint">Торкніться стікера, тексту, фігури чи діаграми: тягніть, крутіть жовто-білими ручками.</span>';
+ if(t==='sel')h='<span class="hint">Торкніться об\'єкта чи штриха — виділиться він. Обведіть ласо кілька — тягніть, крутіть білою ручкою, змінюйте розмір жовтою.</span>';
  if(t==='rec')h=`<span class="hint">Обведіть рамкою рукопис →</span><select id="recFont" aria-label="Шрифт результату"><option value="print" ${P.recFont==='print'?'selected':''}>Друкованими</option><option value="auto" ${P.recFont==='auto'?'selected':''}>Підібрати під мій почерк</option>${FONTS.slice(1).map(f=>`<option value="${f[0]}" ${P.recFont===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select>`;
  $('#opts').innerHTML=h}
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -563,13 +563,34 @@ function styleTarget(ch){const o=byId(selId)||byId(editId);if(!o)return;if(o.t!=
 function syncEditable(){for(const el of objs.querySelectorAll('.o-txt .t')){const id=el.parentNode.dataset.id;el.contentEditable=(P.tool==='text'||id===editId)?'true':'false'}}
 
 /* selection */
-function select(id){selId=id;if(id){const o=byId(id);if(o?.t==='txt'){P.font=o.font;P.fs=o.fs}}drawSel()}
+function select(id){selId=id;grp=[];if(id){const o=byId(id);if(o?.t==='txt'){P.font=o.font;P.fs=o.fs}}drawSel()}
+function setGrp(ids){if(ids.length===1&&byId(ids[0])?.t!=='s')return select(ids[0]);selId=null;grp=ids;drawSel()}
+const gItems=()=>grp.map(byId).filter(Boolean);
+function itemBox(o){if(o.t==='s')return sbb(o);const cx=o.x+o.w/2,cy=o.y+o.h/2,a=(o.r||0)*Math.PI/180,cs=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a)),w=o.w*cs+o.h*sn,h=o.w*sn+o.h*cs;return{x:cx-w/2,y:cy-h/2,w,h}}
+function gBox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const o of gItems()){const b=itemBox(o);x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)}return{x:x0-6,y:y0-6,w:x1-x0+12,h:y1-y0+12}}
 function drawSel(){const o=byId(selId);const sb=$('#selbar');
+ if(grp.length){const items=gItems();if(!items.length){grp=[];selEl.hidden=true;sb.hidden=true;return}
+  const b=gFrame||gBox();selEl.hidden=false;selEl.style.left=b.x+'px';selEl.style.top=b.y+'px';selEl.style.width=b.w+'px';selEl.style.height=b.h+'px';selEl.style.transform=gXf;
+  const key='g:'+grp.join(',');if(sb.hidden||sb.dataset.id!==key){sb.dataset.id=key;const hasInk=items.some(i=>i.t==='s'&&i.b!=='u');
+   sb.innerHTML=(hasInk?`<button class="ib" data-a="rec">${ic(I.rec)}Розпізнати</button>`:'')+`<button class="ib" data-a="col">${ic(I.pen)}Колір</button><button class="ib" data-a="dup">${ic(I.copy)}Копія</button><button class="ib" data-a="front">${ic(I.up)}Наверх</button><button class="ib" data-a="back">${ic(I.down)}Під низ</button><button class="ib bad" data-a="del">${ic(I.trash)}Видалити</button>`}
+  sb.hidden=false;return}
  if(!o||o.t==='s'){selEl.hidden=true;sb.hidden=true;return}
  selEl.hidden=false;selEl.style.left=o.x+'px';selEl.style.top=o.y+'px';selEl.style.width=o.w+'px';selEl.style.height=o.h+'px';selEl.style.transform=`rotate(${o.r||0}deg)`;
- if(sb.hidden||sb.dataset.id!==o.id){sb.dataset.id=o.id;sb.innerHTML=(o.t==='txt'||o.t==='ch'?`<button class="ib" data-a="edit">${ic(I.edit)}Змінити</button>`:'')+(o.t==='img'?`<button class="ib" data-a="flip">${ic(I.flip)}Віддзеркалити</button>`:'')+`<button class="ib" data-a="dup">${ic(I.copy)}Копія</button><button class="ib" data-a="front">${ic(I.up)}Наверх</button><button class="ib" data-a="back">${ic(I.down)}Під низ</button><button class="ib bad" data-a="del">${ic(I.trash)}Видалити</button>`}
+ if(sb.hidden||sb.dataset.id!==o.id){sb.dataset.id=o.id;sb.innerHTML=(o.t==='txt'||o.t==='ch'?`<button class="ib" data-a="edit">${ic(I.edit)}Змінити</button>`:'')+(o.t==='img'?`<button class="ib" data-a="flip">${ic(I.flip)}Віддзеркалити</button>`:'')+(o.t==='txt'||o.t==='sh'?`<button class="ib" data-a="col">${ic(I.pen)}Колір</button>`:'')+`<button class="ib" data-a="dup">${ic(I.copy)}Копія</button><button class="ib" data-a="front">${ic(I.up)}Наверх</button><button class="ib" data-a="back">${ic(I.down)}Під низ</button><button class="ib bad" data-a="del">${ic(I.trash)}Видалити</button>`}
  sb.hidden=false}
-$('#selbar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');const o=byId(selId);if(!b||!o)return;const a=b.dataset.a;const it=data.items;
+async function colorDlg(items){const v=await dlg(`<h2>Колір</h2><div class="swrow">${COLORS.map(c=>`<button class="sw" style="--c:${c};width:44px;height:44px" data-v="${c}" aria-label="Колір ${c}"></button>`).join('')}</div>`,[{t:'Скасувати',v:null}]);
+ if(!v)return;snapshot();for(const o of items)if(o.t==='s'||o.t==='txt'||o.t==='sh')o.c=v;renderAll();dirty()}
+function groupAction(a){const items=gItems(),set=new Set(grp);
+ if(a==='rec')return recStrokes(items.filter(i=>i.t==='s'&&i.b!=='u'));
+ if(a==='col')return colorDlg(items);
+ snapshot();const rest=data.items.filter(i=>!set.has(i.id));
+ if(a==='del'){data.items=rest;grp=[]}
+ if(a==='front')data.items=rest.concat(items);
+ if(a==='back')data.items=items.concat(rest);
+ if(a==='dup'){const cp=items.map(o=>{const c=JSON.parse(JSON.stringify(o));c.id=uid();if(c.t==='s')c.p=c.p.map(q=>{const n=q.slice();n[0]=f1(n[0]+30);n[1]=f1(n[1]+30);return n});else{c.x+=30;c.y+=30}return c});data.items.push(...cp);grp=cp.map(c=>c.id)}
+ renderAll();dirty()}
+$('#selbar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&grp.length)return groupAction(b.dataset.a);const o=byId(selId);if(!b||!o)return;const a=b.dataset.a;const it=data.items;
+ if(a==='col')return colorDlg([o]);
  if(a==='edit'){if(o.t==='txt')editText(o.id);else chartDlg(o);return}
  snapshot();
  if(a==='del'){it.splice(it.indexOf(o),1);selId=null}
@@ -582,11 +603,11 @@ function editText(id){editId=id;syncEditable();const t=elOf(id)?.querySelector('
 objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(P.tool==='text')buildOpts()}});
 objs.addEventListener('input',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;o.text=e.target.innerText.replace(/\n$/,'');o.h=ob.offsetHeight;drawSel();dirty()});
 objs.addEventListener('focusout',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;
- if(!o.text.trim()){data.items.splice(data.items.indexOf(o),1);if(selId===o.id)selId=null;setTimeout(renderObjs)}
+ if(!o.text.trim()){data.items.splice(data.items.indexOf(o),1);if(selId===o.id)selId=null;grp=[];setTimeout(renderObjs)}
  else if(P.tool!=='text'){e.target.contentEditable='false'}if(editId===o.id&&P.tool!=='text')editId=null;dirty()});
 document.addEventListener('keydown',e=>{if(!page||$('#ed').hidden)return;const inField=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable;
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!inField){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}
- if((e.key==='Delete'||e.key==='Backspace')&&selId&&!inField){e.preventDefault();$('#selbar [data-a=del]')?.click()}});
+ if((e.key==='Delete'||e.key==='Backspace')&&(selId||grp.length)&&!inField){e.preventDefault();$('#selbar [data-a=del]')?.click()}});
 
 /* pointer input */
 const touches=new Map();let op=null,pinch=null,raf=0;
@@ -620,10 +641,35 @@ for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventLi
 document.addEventListener('selectstart',e=>{if(e.target.closest&&e.target.closest('#vp')&&!e.target.closest('.o-txt .t[contenteditable=true]'))e.preventDefault()});
 vp.addEventListener('pointerup',endPtr);vp.addEventListener('pointercancel',e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}});
 
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function fracInside(s,L){const p=s.p;if(p.length===1)return inPoly(p[0][0],p[0][1],L)?1:0;let tot=0,ins=0;
+ for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(len/8));for(let k=0;k<n;k++){const t=(k+.5)/n;tot+=len/n;if(inPoly(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,L))ins+=len/n}}
+ return tot?ins/tot:(inPoly(p[0][0],p[0][1],L)?1:0)}
+function lassoPick(L){return data.items.filter(o=>o.t==='s'?fracInside(o,L)>=.5:inPoly(o.x+o.w/2,o.y+o.h/2,L)).map(o=>o.id)}
+function topStroke(p){const r=Math.max(6,12/vs);for(let i=data.items.length-1;i>=0;i--){const s=data.items[i];if(s.t==='s'&&hitStroke(s,p.x,p.y,r))return s}return null}
+function gTransform(orig,C,d,th,k){const cs=Math.cos(th),sn=Math.sin(th);const tf=(x,y)=>{const dx=(x-C.x)*k,dy=(y-C.y)*k;return[C.x+d.x+dx*cs-dy*sn,C.y+d.y+dx*sn+dy*cs]};
+ for(const o0 of orig){const o=byId(o0.id);if(!o)continue;
+  if(o.t==='s'){o.p=o0.p.map(q=>{const r=tf(q[0],q[1]),n=q.slice();n[0]=f1(r[0]);n[1]=f1(r[1]);return n});o.z=Math.round(o0.z*k*100)/100}
+  else{const c=tf(o0.x+o0.w/2,o0.y+o0.h/2);o.w=o0.w*k;o.h=o0.h*k;o.x=c[0]-o.w/2;o.y=c[1]-o.h/2;o.r=f1((((o0.r||0)+th*180/Math.PI)%360+360)%360);
+   if(o.t==='txt')o.fs=Math.round(o0.fs*k*10)/10;if(o.t==='sh')o.z=Math.round(o0.z*k*100)/100}}
+ renderInk();for(const o0 of orig){const o=byId(o0.id);if(o&&o.t!=='s'){if(k!==1)reObj(o);else placeO(o)}}}
+function groupMove(id,p,b,oe){const orig=JSON.parse(JSON.stringify(gItems()));const C={x:b.x+b.w/2,y:b.y+b.h/2};let moved=false;
+ op={id,move(e){const q=pt(e);if(!moved&&Math.hypot(q.x-p.x,q.y-p.y)<3)return;if(!moved)snapshot();moved=true;gTransform(orig,C,{x:q.x-p.x,y:q.y-p.y},0,1);drawSel()},
+  up(){if(moved)return dirty();const o=oe&&byId(oe.dataset.id);if(o&&grp.length>1)return select(o.id);const s=topStroke(p);if(s&&grp.length>1)setGrp([s.id])}}}
 function startTool(e){
  const p=pt(e),id=e.pointerId,t=P.tool;
  if(t==='sel'){
   const h=e.target.closest('.h-rot,.h-res'),oe=e.target.closest('.obj');const o0=byId(selId);
+  if(editId)document.activeElement?.blur?.();
+  if(grp.length){const b=gBox(),C={x:b.x+b.w/2,y:b.y+b.h/2};
+   if(h){const orig=JSON.parse(JSON.stringify(gItems()));snapshot();gFrame=b;
+    if(h.classList.contains('h-rot')){const a0=Math.atan2(p.y-C.y,p.x-C.x);
+     op={id,move(e){const q=pt(e);let d=(Math.atan2(q.y-C.y,q.x-C.x)-a0)*180/Math.PI;d=((d%360)+360)%360;for(const s of [0,90,180,270,360])if(Math.abs(d-s)<4)d=s%360;gTransform(orig,C,{x:0,y:0},d*Math.PI/180,1);gXf=`rotate(${d}deg)`;drawSel()},up(){gFrame=null;gXf='';drawSel();dirty()}}}
+    else{const d0=Math.hypot(p.x-C.x,p.y-C.y)||1;
+     op={id,move(e){const q=pt(e);const k=Math.max(.1,Math.min(10,Math.hypot(q.x-C.x,q.y-C.y)/d0));gTransform(orig,C,{x:0,y:0},0,k);gXf=`scale(${k})`;drawSel()},up(){gFrame=null;gXf='';drawSel();dirty()}}}
+    return}
+   if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return groupMove(id,p,b,oe);
+  }
   if(h&&o0){const o=o0;snapshot();const c={x:o.x+o.w/2,y:o.y+o.h/2},w0=o.w,h0=o.h;
    if(h.classList.contains('h-rot'))op={id,move(e){const q=pt(e);let a=Math.atan2(q.y-c.y,q.x-c.x)*180/Math.PI+90;a=((a%360)+360)%360;for(const s of [0,90,180,270,360])if(Math.abs(a-s)<4)a=s%360;o.r=f1(a);placeO(o)},up(){dirty()}};
    else op={id,move(e){const q=pt(e),r=-(o.r||0)*Math.PI/180,dx=q.x-c.x,dy=q.y-c.y,lx=dx*Math.cos(r)-dy*Math.sin(r),ly=dx*Math.sin(r)+dy*Math.cos(r);
@@ -634,7 +680,14 @@ function startTool(e){
    return}
   if(oe){const o=byId(oe.dataset.id);if(!o)return;if(editId&&editId!==o.id){document.activeElement?.blur?.()}select(o.id);const x0=o.x,y0=o.y;let moved=false,snap=false;
    op={id,move(e){const q=pt(e);if(!moved&&Math.hypot(q.x-p.x,q.y-p.y)<3)return;if(!snap){snapshot();snap=true}moved=true;o.x=x0+q.x-p.x;o.y=y0+q.y-p.y;placeO(o)},up(){if(moved)dirty()}};return}
-  if(editId)document.activeElement?.blur?.();select(null);if(e.pointerType!=='pen')startPan(e);return}
+  const hs=topStroke(p);if(hs){setGrp([hs.id]);return groupMove(id,p,gBox(),null)}
+  select(null);
+  if(e.pointerType==='touch'&&!P.finger){const sx=e.clientX,sy=e.clientY,x0=vx,y0=vy;op={id,move(e){vx=x0+e.clientX-sx;vy=y0+e.clientY-sy;applyView()},up(){}};return}
+  const L=[[p.x,p.y]];
+  op={id,move(ev){for(const c of (ev.getCoalescedEvents?.()||[ev])){const q=pt(c),l=L[L.length-1];if(Math.hypot(q.x-l[0],q.y-l[1])>3/vs)L.push([f1(q.x),f1(q.y)])}
+    live.innerHTML=`<path d="M${L.map(q=>q[0]+' '+q[1]).join('L')}Z" fill="rgba(242,178,58,.12)" stroke="#8a2350" stroke-width="${2/vs}" stroke-dasharray="${8/vs} ${6/vs}" stroke-linejoin="round"/>`},
+   up(){live.innerHTML='';if(L.length<4)return;const ids=lassoPick(L);if(!ids.length)return toast('У ласо нічого не потрапило');setGrp(ids)},cancel(){live.innerHTML=''}};
+  return}
  if(t==='text'){const sx=e.clientX,sy=e.clientY,x0=vx,y0=vy;let moved=false;
   op={id,move(e){const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;if(moved){vx=x0+dx;vy=y0+dy;applyView()}},up(){if(!moved)newText(p)}};return}
  if(t==='brush'){
@@ -671,7 +724,9 @@ async function rasterize(strokes,b){
  return new Promise(r=>cv.toBlob(r,'image/png'))}
 async function recognize(b){
  const inside=data.items.filter(s=>{if(s.t!=='s')return false;const bb=sbb(s),cx=bb.x+bb.w/2,cy=bb.y+bb.h/2;return cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h});
- if(!inside.length)return toast('У рамці немає рукописних штрихів');
+ if(!inside.length)return toast('У рамці немає рукописних штрихів');return recStrokes(inside)}
+async function recStrokes(inside){
+ if(!inside.length)return toast('Серед виділеного немає рукопису');
  const sample=sampleP?await sampleP:null;
  if(!sample)return dlg(`<h2>Розпізнавання недоступне тут</h2><p>Перетворення рукопису на текст працює, коли цю сторінку відкрито в Claude (claude.ai або застосунок Claude на iPad). Решта функцій працює всюди.</p><p class="small">Порада: інструмент «Текст» на iPad теж розуміє Apple Pencil — пишіть прямо в рамці, і iPadOS сам перетворить почерк на друкований текст.</p>`,[{t:'Зрозуміло',v:null,cls:'pri'}]);
  const bb=inside.map(sbb).reduce((a,c)=>({x:Math.min(a.x,c.x),y:Math.min(a.y,c.y),x2:Math.max(a.x2,c.x+c.w),y2:Math.max(a.y2,c.y+c.h)}),{x:1e9,y:1e9,x2:-1e9,y2:-1e9});
@@ -690,7 +745,7 @@ async function recognize(b){
  snapshot();const lines=Math.max(1,text.split('\n').length);const fs=Math.round(Math.max(18,Math.min(80,box.h/lines*.62)));
  const col=(inside.find(s=>s.b!=='hl')||inside[0]).c;
  const o={t:'txt',id:uid(),x:box.x,y:v==='add'?box.y+box.h+10:box.y,w:Math.max(160,box.w+20),h:fs*1.3*lines,r:0,text,font,fs,c:col,bold:false};
- if(v==='rep'){const ids=new Set(inside.map(s=>s.id));data.items=data.items.filter(s=>!ids.has(s.id))}
+ if(v==='rep'){const ids=new Set(inside.map(s=>s.id));data.items=data.items.filter(s=>!ids.has(s.id));grp=[]}
  data.items.push(o);renderAll();dirty();toast('Готово! Шрифт можна змінити: «Виділити» → «Змінити»')}
 $('#dlgBody').addEventListener('input',e=>{if(e.target.id==='rT'||e.target.id==='rF')updRecPv()});
 $('#dlgBody').addEventListener('change',e=>{if(e.target.id==='rF')updRecPv()});
