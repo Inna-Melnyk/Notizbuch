@@ -698,7 +698,7 @@ function textTarget(){const o=byId(selId)||byId(editId);return o&&o.t==='txt'?o:
 function styleTarget(ch){const o=byId(selId)||byId(editId);if(!o)return;if(o.t!=='txt'&&!('c' in ch))return;snapshot();Object.assign(o,ch);
  if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);o.h=el.offsetHeight}drawSel()}else reObj(o);dirty()}
 function syncEditable(){const arm=armOK();for(const el of objs.querySelectorAll('.o-txt .t')){const id=el.parentNode.dataset.id;el.contentEditable=id===editId||(arm&&id===selId)||document.activeElement===el?'true':'false'}}
-function armOK(){return HASTOUCH&&lastPT==='touch'&&!grp.length&&(P.tool==='sel'||P.tool==='text')}
+function armOK(){return HASTOUCH&&lastPT==='touch'&&!penRecent()&&!grp.length&&(P.tool==='sel'||P.tool==='text')}
 
 /* selection */
 function select(id){selId=id;grp=[];syncEditable();if(id){const o=byId(id);if(o?.t==='txt'){P.font=o.font;P.fs=o.fs}}drawSel()}
@@ -748,7 +748,7 @@ function editAt(id,cx,cy){editId=id;syncEditable();const t=elOf(id)?.querySelect
  if(!r||!t.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false)}
  const s=getSelection();s.removeAllRanges();s.addRange(r);placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
 function endEdit(){const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();editId=null;syncEditable()}
-objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;focusT=Date.now();if(lastPT==='touch')kbHint();editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
+objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;focusT=Date.now();if(lastPT==='pen'&&HASTOUCH)penTextT=Date.now();if(lastPT==='touch')kbHint();editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
 objs.addEventListener('beforeinput',e=>{if(!typed&&editVia!=='pen'&&/^(insert|delete)/.test(e.inputType||'')){typed=true;setTimeout(()=>{placeTbar();ensureCaret()},0)}});
 objs.addEventListener('input',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;const t=e.target;
  if(t.firstChild&&t.firstChild.nodeType===3){t.innerHTML=clean(t.innerHTML);const r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}
@@ -776,11 +776,19 @@ function restyle(o){const x=tEl(o);if(!x)return;styleText(x.t,o);styleBox(x.el,o
 function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isCollapsed)return false;const x=tEl(o);return !!x&&x.t.contains(g.getRangeAt(0).commonAncestorContainer)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
+let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
+/* After Pencil handwriting iPadOS keeps the keyboard folded for normal text. Handwriting is never offered for password fields, so the keyboard is
+   first called up through a hidden one and the text takes over as soon as it is on screen. */
+let kickEl=null,kickT=0;function kbKick(q){if(!kickEl){kickEl=document.createElement('input');kickEl.type='password';kickEl.autocomplete='off';kickEl.setAttribute('aria-hidden','true');kickEl.tabIndex=-1;
+  kickEl.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;z-index:-1';document.body.appendChild(kickEl)}
+ kickEl.value='';try{kickEl.focus({preventScroll:true})}catch(_){}const t0=kickT=Date.now();let done=false;
+ const go=()=>{if(done||kickT!==t0)return;done=true;if(byId(q.id)&&selId===q.id)editAt(q.id,q.x,q.y);else kickEl.blur()};
+ const poll=()=>{if(done||kickT!==t0)return;if(kbOpen())return setTimeout(go,60);if(Date.now()-t0>900)return go();setTimeout(poll,50)};poll()}
 /* writing into text with the Pencil makes iPadOS fold the keyboard away for a long time, so by default the Pencil leaves text fields alone */
 let penNoT=0;function penOff(e){return !!e&&e.pointerType==='pen'&&HASTOUCH&&!P.scrib}
 function penNo(){if(Date.now()-penNoT<8000)return;penNoT=Date.now();toast('Текст вводиться з клавіатури — торкніться пальцем. Писати Pencil у текст: олівець на панелі',4200)}
 /* iPadOS keeps the keyboard folded into its small bar for a while after the Pencil was used; a page cannot unfold it, so point at the button that does */
-let kbHintT=0;function kbHint(){if(!TOP||!HASTOUCH)return;setTimeout(()=>{const o=tObj();if(!isEditing(o)||editVia!=='touch'||kbOpen()||kbH()<20||!penT||Date.now()-penT>90000||Date.now()-kbHintT<15000)return;kbHintT=Date.now();toast('Клавіатура згорнута після Pencil — торкніться значка клавіатури в сірій панелі внизу',5000)},1100)}
+let kbHintT=0;function kbHint(){if(!TOP||!HASTOUCH)return;setTimeout(()=>{const o=tObj();if(!isEditing(o)||editVia!=='touch'||kbOpen()||kbH()<20||!penRecent()||Date.now()-kbHintT<15000)return;kbHintT=Date.now();toast('Клавіатура згорнута після Pencil — торкніться значка клавіатури в сірій панелі внизу',5000)},1100)}
 function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}
 /* inside the Claude app the page is not told about the on-screen keyboard, so on a touch screen its height is estimated from the screen size */
 function kbEff(){const m=kbH();if(TOP)return m>KBMIN?m:0;if(m>60)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
@@ -910,7 +918,8 @@ vp.addEventListener('pointerdown',e=>{
    if(penOff(e)){e.preventDefault();penNo();return}
    /* a finger goes into text whose keyboard is hidden (iPadOS folds it away after the Pencil and keeps it away for a running input):
       end this input completely and let the system start a new one from the finger tap, which is what brings the keyboard back */
-   if(e.pointerType==='touch'&&TOP&&HASTOUCH&&!kbOpen()&&Date.now()-focusT>500&&Date.now()-relaunchT>1500){relaunchT=Date.now();refocusing=true;try{ed.blur()}catch(_){}refocusing=false;editVia='touch';syncEditable();ed.contentEditable='true';setTimeout(placeTbar,0);return armedDown(e,oid,ed,true)}
+   if(e.pointerType==='touch'&&TOP&&HASTOUCH&&!kbOpen()&&Date.now()-focusT>500&&Date.now()-relaunchT>1500){relaunchT=Date.now();refocusing=true;try{ed.blur()}catch(_){}refocusing=false;editVia='touch';editId=null;syncEditable();ed.contentEditable='false';setTimeout(placeTbar,0);e.preventDefault();const sx=e.clientX,sy=e.clientY;op={id:e.pointerId,move(){},up(ev){if(!ev||ev.type!=='pointercancel')editSoon(ev||e,oid,sx,sy)}};return}
+   if(e.pointerType==='pen')penTextT=Date.now();
    if(e.pointerType!=='mouse'){const pv=editVia;editVia=e.pointerType;if(editVia==='touch')kbHint();if(typed||pv!==editVia){typed=false;closePop();setTimeout(placeTbar,0)}}return}
   return armedDown(e,oid,ed)}}
  e.preventDefault();
@@ -924,7 +933,7 @@ vp.addEventListener('pointermove',e=>{
  if(op&&op.id===e.pointerId){op.last=e;op.move(e)}});
 function endPtr(e){touches.delete(e.pointerId);if(pinch){if(touches.size<2)pinch=null;return}if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}
 /* iPad Safari: stop the system from holding the next Pencil touch back while it waits for a double-tap, Scribble or text-selection gesture */
-const noTouch=e=>{if(!P.scrib&&e.changedTouches&&e.changedTouches[0]&&e.changedTouches[0].touchType==='stylus'){if(e.cancelable)e.preventDefault();return}if(e.type==='touchend'&&pendEdit){const q=pendEdit;pendEdit=null;if(e.cancelable)e.preventDefault();if(byId(q.id))editAt(q.id,q.x,q.y);return}if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
+const noTouch=e=>{if(!P.scrib&&e.changedTouches&&e.changedTouches[0]&&e.changedTouches[0].touchType==='stylus'){if(e.cancelable)e.preventDefault();return}if(e.type==='touchend'&&pendEdit){const q=pendEdit;pendEdit=null;if(e.cancelable)e.preventDefault();if(byId(q.id)){if(TOP&&HASTOUCH&&!kbOpen()&&penRecent())kbKick(q);else editAt(q.id,q.x,q.y)}return}if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
 vp.addEventListener('touchstart',noTouch,{passive:false});vp.addEventListener('touchmove',noTouch,{passive:false});vp.addEventListener('touchend',noTouch,{passive:false});
 vp.addEventListener('dblclick',e=>e.preventDefault());
 for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault());
