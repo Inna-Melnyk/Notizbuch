@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Мої записники</title>
 <meta name="claude:search" content="Цифрові записники для iPad: окремі записники з обкладинками, сортування, сторінки в лінійку, клітинку чи крапку. Пишіть Apple Pencil різними пензлями, друкуйте текст, малюйте фігури, підкреслення, діаграми, додавайте стікери з власних фото й обертайте їх. Рукопис розпізнається в текст гарним шрифтом. Схоже на GoodNotes чи Notability.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Записники">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#8a2350">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Inter:wght@400;700&family=Caveat:wght@400;700&family=Marck+Script&family=Bad+Script&family=Neucha&family=Amatic+SC:wght@700&family=Comfortaa:wght@400;700&family=Lora:ital@0;1&family=Kurale&family=Pacifico&family=Lobster&display=swap" rel="stylesheet">
@@ -752,7 +758,7 @@ document.addEventListener('keydown',e=>{if(!page||$('#ed').hidden)return;const i
 
 /* ---------- text panel ---------- */
 const tbar=$('#tbar'),tbPop=$('#tbPop');let ccKind='',ccSel=null,ccId=null,ccSnap=false,ccOpen=false,lastPT='touch',editVia='touch',typed=false;
-const HASTOUCH=navigator.maxTouchPoints>0;let tbKind='',tbTab='pre';
+const HASTOUCH=navigator.maxTouchPoints>0,TOP=(()=>{try{return window.top===window}catch(_){return false}})();let tbKind='',tbTab='pre';
 const TCOL=['#1d1a1c','#5b5560','#8a2350','#d63a3a','#e8475f','#f08a24','#f2b23a','#3c9a5a','#2f6f8f','#3b5bdb','#7b4fc9','#ffffff'];
 const BGS=['','#ffffff','#fff4b8','#ffe0c7','#ffd6e2','#d6ecff','#dff5e3','#ecdcff'];const BDS=['#1d1a1c','#8a2350','#e8475f','#f2b23a','#3c9a5a','#3b5bdb','#7b4fc9'];
 const PRESETS=[['Без фону',{bg:'',bd:'',bw:0,rad:0,sh:0,pad:0,bs:'solid',bsd:''}],['Картка',{bg:'#ffffff',bd:'',bw:0,rad:14,sh:1,pad:16,bs:'solid',bsd:''}],['Нотатка',{bg:'#fff4b8',bd:'',bw:0,rad:4,sh:1,pad:16,bs:'solid',bsd:''}],['Рамка',{bg:'',bd:'#8a2350',bw:3,rad:18,sh:0,pad:14,bs:'solid',bsd:''}],['Маркер',{bg:'#f2b23a59',bd:'',bw:0,rad:6,sh:0,pad:6,bs:'solid',bsd:''}],['Підкреслення',{bg:'',bd:'#e8475f',bw:3,rad:0,sh:0,pad:4,bs:'solid',bsd:'b'}],['Цитата',{bg:'#f6eef2',bd:'#8a2350',bw:4,rad:4,sh:0,pad:12,bs:'solid',bsd:'l'}],['Пунктир',{bg:'#ffffff',bd:'#2f6f8f',bw:2,rad:12,sh:0,pad:14,bs:'dashed',bsd:''}]];
@@ -766,7 +772,7 @@ function restyle(o){const x=tEl(o);if(!x)return;styleText(x.t,o);styleBox(x.el,o
 function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isCollapsed)return false;const x=tEl(o);return !!x&&x.t.contains(g.getRangeAt(0).commonAncestorContainer)}
 function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}
 /* inside the Claude app the page is not told about the on-screen keyboard, so on a touch screen its height is estimated from the screen size */
-function kbEff(){const m=kbH();if(m>60)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+function kbEff(){const m=kbH();if(m>60||TOP)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
  const est=Math.round(sh*(land?.47:.29))-Math.max(0,sh-innerHeight-(screenTop||0)>0?0:0);return Math.min(innerHeight*.6,est)}
 function syncTbar(o){$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed rgba(255,255,255,.6)');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
  for(const [k,q] of [['b','bold'],['i','ital'],['u','und'],['s','strk']])tbar.querySelector(`[data-x="${k}"]`)?.classList.toggle('on',!!o[q]);
@@ -774,7 +780,7 @@ function syncTbar(o){$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.st
  tbar.querySelectorAll('.tbrow [data-v]').forEach(b=>b.classList.toggle('on',Math.round(o.fs)===+b.dataset.v));tbar.querySelectorAll('.tbrow [data-al]').forEach(b=>b.classList.toggle('on',(o.al||'left')===b.dataset.al));tbar.querySelectorAll('.tbrow [data-list]').forEach(b=>b.classList.toggle('on',(o.list||'')===b.dataset.list));
  for(const k of ['para','list','style','font','color','head'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
 function placeTbar(){const o=tObj();if(!o||$('#ed').hidden||grp.length){tbar.hidden=true;closePop();return}
- tbar.hidden=false;syncTbar(o);const dock=(isEditing(o)&&(!HASTOUCH||(editVia!=='pen'&&typed)))||(ccOpen&&ccId===o.id&&tbar.classList.contains('dock'));tbar.classList.toggle('dock',dock);
+ tbar.hidden=false;syncTbar(o);const dock=(isEditing(o)&&(!HASTOUCH||(TOP?kbH()>60:(editVia!=='pen'&&typed))))||(ccOpen&&ccId===o.id&&tbar.classList.contains('dock'));tbar.classList.toggle('dock',dock);
  tbar.classList.toggle('wide',dock&&innerWidth>=600);tbPop.style.maxHeight='';
  if(dock){const kb=kbEff(),v=vp.getBoundingClientRect();tbar.style.left='0';
   if(kb>60){tbar.style.top='';tbar.style.bottom=kb+'px';tbar.classList.add('up');fitPop()}
