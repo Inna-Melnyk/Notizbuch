@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Мої записники</title>
+<meta name="claude:search" content="Цифрові записники для iPad: окремі записники з обкладинками, сортування, сторінки в лінійку, клітинку чи крапку. Пишіть Apple Pencil різними пензлями, друкуйте текст, малюйте фігури, підкреслення, діаграми, додавайте стікери з власних фото й обертайте їх. Рукопис розпізнається в текст гарним шрифтом. Схоже на GoodNotes чи Notability.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Inter:wght@400;700&family=Caveat:wght@400;700&family=Marck+Script&family=Bad+Script&family=Neucha&family=Amatic+SC:wght@700&family=Comfortaa:wght@400;700&family=Lora:ital@0;1&family=Kurale&family=Pacifico&family=Lobster&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly and tactile, a stationery shop rather than an office tool
+   IDEA: a shelf of cloth-bound notebooks; inside, a sheet of paper on a desk
+   PICTURE: the covers themselves, then the open page filling the screen
+   COLOUR and TYPE: berry #8a2350 chrome, blush ground, mustard #f2b23a accent; Nunito for the app, handwriting fonts on paper
+   LAYOUT: shelf grid -> page strip -> full-screen page, tools on top, selection pill at the bottom */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf3f5,#1a1317);--ink:light-dark(#2a1a22,#f3e6ec);--mute:light-dark(#7d6670,#bba5af);
+--chrome:light-dark(#8a2350,#3d1529);--card:light-dark(#fff,#2a1f25);--line:light-dark(#ecdbe2,#43323b);
+--desk:light-dark(#eadfe4,#110c0f);--acc:#f2b23a;--soft:light-dark(#f6e6ec,#35252d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input,textarea{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.view{position:fixed;inset:0;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.top{background:var(--chrome);color:#fff;display:flex;align-items:center;gap:8px;padding:10px max(14px,2vw);flex-wrap:wrap}
+.top h1{font-size:clamp(24px,3.4vw,34px);line-height:1.05;margin:0 auto 0 4px;font-weight:800}
+.ib{min-width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}
+.top .ib:hover,.top .ib:focus-visible{background:rgba(255,255,255,.14)}
+.ib:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top select,.top input[type=search]{height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;padding:0 12px;font-size:16px}
+.top select option{color:#222}
+.top input::placeholder{color:rgba(255,255,255,.7)}
+.btn{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#2a1a10}
+.btn.bad{color:#c62f45}
+.scroll{overflow:auto;flex:1;-webkit-overflow-scrolling:touch}
+.note{color:var(--mute);font-size:14px;padding:6px max(16px,3vw) 28px}
+/* shelf */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:clamp(16px,3vw,34px);padding:clamp(18px,3vw,40px) max(16px,3vw)}
+.nb{display:flex;flex-direction:column;gap:6px}
+.cover{position:relative;aspect-ratio:3/4;border:0;border-radius:6px 14px 14px 6px;background:var(--c);color:#fff;text-align:left;padding:0;overflow:hidden;
+box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.55),0 2px 4px rgba(40,10,25,.25);transition:transform .2s}
+.cover:active{transform:translateY(2px) scale(.98)}
+.cover::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px),linear-gradient(90deg,rgba(0,0,0,.28) 0 14px,rgba(255,255,255,.12) 14px 16px,transparent 16px)}
+.cover::after{content:"";position:absolute;top:0;bottom:0;right:16%;width:9px;background:rgba(0,0,0,.28);box-shadow:1px 0 0 rgba(255,255,255,.15)}
+.cover .lbl{position:absolute;left:24px;right:18px;top:22%;background:#fffaf3;color:#2a1a22;border-radius:6px;padding:10px 12px;box-shadow:0 2px 4px rgba(0,0,0,.2);display:flex;flex-direction:column;z-index:1}
+.cover .lbl b{font-size:17px;line-height:1.15;overflow-wrap:break-word;hyphens:auto}
+.cover .lbl small{color:#7d6670;font-size:13px}
+.nbfoot{display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-size:13px}
+.nbfoot .ib{color:var(--ink)}
+.newcard{aspect-ratio:3/4;border:2px dashed var(--line);border-radius:14px;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700}
+.newcard svg.i{width:34px;height:34px}
+/* pages strip */
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px;padding:clamp(18px,3vw,36px) max(16px,3vw)}
+.pg{display:flex;flex-direction:column;gap:6px}
+.thumb{position:relative;aspect-ratio:1/1.414;overflow:hidden;border:0;padding:0;border-radius:6px;background:#fff;box-shadow:0 8px 18px -10px rgba(40,10,25,.5),0 1px 3px rgba(40,10,25,.2)}
+.pgfoot{display:flex;align-items:center;gap:6px;font-size:14px}
+.pgfoot span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 10px}
+/* editor */
+#ed .top{padding:6px 10px;gap:4px;flex-wrap:nowrap}
+#ed .top .ttl{flex:1;height:44px;border:0;background:transparent;color:#fff;font-weight:800;font-size:18px;padding:0 6px;min-width:60px}
+#ed .top .ttl:focus{background:rgba(255,255,255,.12);border-radius:10px;outline:none}
+.zl{min-width:52px;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.ib.on{background:rgba(255,255,255,.22)}
+.tools{display:flex;gap:4px;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tools::-webkit-scrollbar,.opts::-webkit-scrollbar{display:none}
+.tb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:62px;height:54px;border:0;border-radius:12px;background:transparent;font-size:12px;font-weight:700;color:var(--mute)}
+.tb.on{background:var(--soft);color:var(--chrome)}
+:root[data-theme=dark] .tb.on{color:#ffd6e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tb.on{color:#ffd6e6}}
+.opts{display:flex;gap:8px;align-items:center;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;min-height:58px;scrollbar-width:none}
+.opts .sep{width:1px;height:30px;background:var(--line);flex:none}
+.chip{flex:none;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.chip.on{border-color:var(--chrome);box-shadow:0 0 0 2px var(--chrome) inset}
+.chip svg.pv{width:56px;height:24px}
+.sw{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--c)}
+.sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--chrome)}
+.opts input[type=color]{flex:none;width:36px;height:36px;border:0;padding:0;background:none}
+.opts input[type=range]{flex:none;width:120px;accent-color:#8a2350}
+.opts select{flex:none;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.opts .hint{flex:none;color:var(--mute);font-size:14px;white-space:nowrap}
+#vp{position:relative;flex:1;overflow:hidden;background:var(--desk);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pg,.mini{position:absolute;left:0;top:0;transform-origin:0 0;background-color:var(--pc);box-shadow:0 18px 40px -18px rgba(40,10,25,.55),0 2px 6px rgba(40,10,25,.18)}
+.paper{--pc:#fff;--pl:#cdd9ec;--mg:#f2a9b6;--pd:#aeb9cb}
+.paper[data-pc=warm]{--pc:#fbf5e8;--pl:#e2d3b5;--mg:#e9a89a;--pd:#cbb995}
+.paper[data-pc=rose]{--pc:#fff4f6;--pl:#efcdd7;--mg:#e59cb0;--pd:#dbb1bf}
+.paper[data-pc=dark]{--pc:#24282d;--pl:#3b444e;--mg:#71404f;--pd:#566170}
+.pp-lines{background-image:linear-gradient(90deg,transparent 86px,var(--mg) 86px,var(--mg) 88px,transparent 88px),linear-gradient(transparent 46px,var(--pl) 46px,var(--pl) 48px);background-size:100% 100%,100% 48px;background-repeat:no-repeat,repeat;background-position:0 0,0 72px}
+.pp-grid{background-image:linear-gradient(var(--pl) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--pl) 1.5px,transparent 1.5px);background-size:40px 40px;background-position:-1px -1px}
+.pp-dots{background-image:radial-gradient(circle,var(--pd) 2.2px,transparent 2.8px);background-size:40px 40px;background-position:20px 20px}
+.lay{position:absolute;left:0;top:0;overflow:visible}
+.ink,.live{pointer-events:none}
+.ink{z-index:2}.objs{z-index:1}.live{z-index:4}
+.obj{position:absolute;transform-origin:50% 50%;pointer-events:none}
+.tool-sel .obj,.tool-text .o-txt{pointer-events:auto}
+.obj svg{display:block;width:100%;height:100%;overflow:visible}
+.o-img img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(40,10,25,.28));-webkit-user-drag:none;pointer-events:none}
+.o-txt .t{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.3;min-height:1.3em;outline:none;padding:2px 4px;-webkit-user-select:text;user-select:text;cursor:text}
+.o-txt .t[contenteditable=true]{background:rgba(242,178,58,.12);border-radius:4px;box-shadow:0 0 0 1px rgba(242,178,58,.6)}
+.o-txt .t:empty::before{content:"Пишіть тут…";color:#a99}
+#sel{position:absolute;z-index:3;border:calc(2px*var(--k,1)) dashed #8a2350;pointer-events:none;transform-origin:50% 50%}
+#sel[hidden]{display:none}
+#sel .h{position:absolute;width:calc(30px*var(--k,1));height:calc(30px*var(--k,1));border-radius:50%;background:#fff;border:calc(3px*var(--k,1)) solid #8a2350;pointer-events:auto;touch-action:none}
+#sel .h-rot{left:50%;top:calc(-46px*var(--k,1));transform:translateX(-50%)}
+#sel .h-rot::after{content:"";position:absolute;left:50%;top:100%;width:calc(2px*var(--k,1));height:calc(14px*var(--k,1));background:#8a2350}
+#sel .h-res{right:calc(-15px*var(--k,1));bottom:calc(-15px*var(--k,1));border-radius:6px;background:#f2b23a}
+#selbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;box-shadow:0 10px 30px -10px rgba(40,10,25,.5);max-width:calc(100% - 20px);overflow-x:auto}
+#selbar[hidden]{display:none}
+#selbar .ib{flex-direction:column;gap:0;height:52px;font-size:11px;font-weight:700;color:var(--ink)}
+#selbar .ib.bad{color:#c62f45}
+.pgnav{position:absolute;right:12px;bottom:16px;z-index:5;display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px;align-items:center;font-size:13px;color:var(--mute)}
+.pgnav .ib{color:var(--ink)}
+/* dialogs */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(30,10,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.box{background:var(--card);border-radius:20px;width:min(560px,100%);max-height:calc(100% - 20px);display:flex;flex-direction:column;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.box .bd{padding:22px 22px 8px;overflow:auto}
+.box h2{margin:0 0 12px;font-size:24px;line-height:1.1}
+.box .ft{display:flex;gap:8px;justify-content:flex-end;padding:12px 22px 20px;flex-wrap:wrap}
+.box label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.box input[type=text],.box textarea,.box select{width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.box textarea{min-height:120px;resize:vertical}
+.sheet{display:grid;gap:8px}
+.sheet .btn{justify-content:flex-start;width:100%}
+.swrow{display:flex;gap:10px;flex-wrap:wrap}
+.swrow input{position:absolute;opacity:0;pointer-events:none}
+.swrow label{margin:0}
+.swrow input:checked+span{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
+.swrow span{display:block;width:38px;height:38px;border-radius:50%;background:var(--c)}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px}
+.stk button{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:8px}
+.stk img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.stk .x{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;background:#c62f45;color:#fff;font-size:14px;line-height:26px;padding:0;border:0}
+.stk .add{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--mute);gap:2px}
+.recpv{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:#222;font-size:26px;line-height:1.3;white-space:pre-wrap;min-height:60px}
+.small{font-size:13px;color:var(--mute)}
+/* cutout */
+#cut{position:fixed;inset:0;z-index:60;background:#1b1317;display:flex;flex-direction:column;color:#fff}
+#cut[hidden]{display:none}
+#cut .top{background:#2c1a23}
+#cut .top b{margin-right:auto;font-size:16px}
+#cut label.ck{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.cutstage{flex:1;position:relative;touch-action:none;background:repeating-conic-gradient(#2a2a2a 0 25%,#333 0 50%) 0 0/24px 24px}
+#cutCv{position:absolute;inset:0;width:100%;height:100%}
+#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:70;background:#2a1a22;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);transition:opacity .3s}
+#toast[hidden]{display:none}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cover{transition:none}.spin{animation-duration:3s}}
+@media (max-width:600px){.top h1{font-size:24px;width:100%}.zl{display:none}.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.pages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<section id="lib" class="view">
+  <div class="top">
+    <h1>Мої записники</h1>
+    <input type="search" id="q" placeholder="Пошук" aria-label="Пошук записників">
+    <select id="nbSort" aria-label="Сортування записників">
+      <option value="upd">Нещодавно змінені</option>
+      <option value="new">Нещодавно створені</option>
+      <option value="name">За назвою А–Я</option>
+      <option value="own">Мій порядок</option>
+    </select>
+  </div>
+  <div class="scroll">
+    <div class="shelf" id="shelf"></div>
+    <p class="note">Записи зберігаються в цьому браузері на цьому пристрої. Розпізнавання рукопису працює, коли сторінку відкрито в Claude.</p>
+  </div>
+</section>
+
+<section id="nbv" class="view" hidden>
+  <div class="top">
+    <button class="ib" id="nbBack" aria-label="До записників"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="nbTitle">Записник</h1>
+    <select id="pgSort" aria-label="Сортування сторінок">
+      <option value="own">Мій порядок</option>
+      <option value="upd">Нещодавно змінені</option>
+      <option value="name">За назвою А–Я</option>
+    </select>
+    <button class="btn pri" id="pgNew"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Сторінка</button>
+  </div>
+  <div class="scroll"><div class="pages" id="pages"></div></div>
+</section>
+
+<section id="ed" class="view" hidden>
+  <div class="top">
+    <button class="ib" id="edBack" aria-label="До сторінок"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <input class="ttl" id="edTitle" aria-label="Назва сторінки">
+    <button class="ib" id="undo" aria-label="Скасувати"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="ib" id="redo" aria-label="Повторити"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+    <button class="ib" id="zOut" aria-label="Зменшити"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="ib zl" id="zFit" aria-label="Вмістити сторінку">100%</button>
+    <button class="ib" id="zIn" aria-label="Збільшити"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ib" id="finger" aria-label="Малювати пальцем"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 013 0v6M11 11V4a1.5 1.5 0 013 0v7M14 11V6a1.5 1.5 0 013 0v8c0 4-3 7-7 7-3 0-5-2-6-4l-2-4a1.5 1.5 0 012.6-1.5L8 14"/></svg></button>
+    <button class="ib" id="paperBtn" aria-label="Папір"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+  </div>
+  <div class="tools" id="tools"></div>
+  <div class="opts" id="opts"></div>
+  <div id="vp">
+    <div id="pg" class="paper">
+      <div class="lay objs" id="objs"></div>
+      <svg class="lay ink" id="ink"></svg>
+      <div id="sel" hidden><div class="h h-rot" aria-label="Повернути"></div><div class="h h-res" aria-label="Розмір"></div></div>
+      <svg class="lay live" id="live"></svg>
+    </div>
+    <div id="selbar" hidden></div>
+    <div class="pgnav"><button class="ib" id="pPrev" aria-label="Попередня сторінка"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pNum">1 / 1</span><button class="ib" id="pNext" aria-label="Наступна сторінка"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+</section>
+
+<div class="modal" id="dlg" hidden><div class="box" role="dialog" aria-modal="true"><div class="bd" id="dlgBody"></div><div class="ft" id="dlgBtns"></div></div></div>
+
+<div id="cut" hidden>
+  <div class="top">
+    <button class="btn" id="cutBack">Скасувати</button>
+    <b>Обведіть пальцем або Pencil те, що залишити</b>
+    <label class="ck"><input type="checkbox" id="cutBorder" checked> Біла обводка</label>
+    <button class="btn" id="cutAll">Все фото</button>
+    <button class="btn" id="cutReset">Заново</button>
+    <button class="btn pri" id="cutDone">Готово</button>
+  </div>
+  <div class="cutstage" id="cutStage"><canvas id="cutCv"></canvas></div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<div id="toast" hidden></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defsSrc">
+<filter id="fPnc" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
+<filter id="fGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
+const now=()=>Date.now();
+const f1=n=>Math.round(n*10)/10;
+const W=1000,H0=1414;
+const ic=d=>`<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const I={
+ more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',sel:'<path d="M5 3l14 8-6 2-2 6z"/>',
+ pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+ ul:'<path d="M7 4v6a5 5 0 0010 0V4"/><path d="M3 20c2-2 3 2 5 0s3 2 5 0 3 2 5 0 2 2 3 0"/>',
+ shape:'<circle cx="8.5" cy="8.5" r="5"/><rect x="11" y="11" width="10" height="10" rx="1.5"/>',
+ text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+ erase:'<path d="M15 4l6 6-9 9H7l-4-4z"/><path d="M10 19h11"/>',
+ rec:'<path d="M3 15c2-5 4-6 5-3s2 4 4-1 3-4 4 0"/><path d="M4 20h9M17 13l4 4-4 4"/>',
+ sticker:'<path d="M4 4h16v9l-7 7H4z"/><path d="M13 20v-7h7"/>',
+ chart:'<path d="M4 20V11M10 20V5M16 20v-8M3 20h18"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',
+ up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',flip:'<path d="M12 3v18M8 7L3 12l5 5M16 7l5 5-5 5"/>',
+ photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/>',
+ grow:'<path d="M12 5v14M6 13l6 6 6-6M4 3h16"/>'
+};
+
+/* ---------- storage ---------- */
+const Store={db:null,mem:{},
+ open(){return new Promise(res=>{try{const r=indexedDB.open('zapysnyky',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false);setTimeout(()=>res(!!this.db),3000)}catch(e){res(false)}})},
+ get(k){if(!this.db)return Promise.resolve(this.mem[k]);return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(this.mem[k])}catch(e){res(this.mem[k])}})},
+ set(k,v){this.mem[k]=v;if(!this.db)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=res}catch(e){res()}})},
+ del(k){delete this.mem[k];if(!this.db)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=res;tx.onerror=res}catch(e){res()}})}
+};
+
+const COVERS=['#8a2350','#2f6f8f','#e07a3f','#5b4a9e','#c9a227','#d95d7a','#3c7a5a','#2b2b2f','#7fa7c9','#b5654a'];
+const COLORS=['#1d1a1c','#8a2350','#d63a3a','#f08a24','#f2b23a','#3c9a5a','#2f6f8f','#3b5bdb','#7b4fc9','#ffffff'];
+const FONTS=[['Inter','Друковані'],['Caveat','Caveat'],['Marck Script','Marck Script'],['Bad Script','Bad Script'],['Neucha','Neucha'],['Amatic SC','Amatic SC'],['Comfortaa','Comfortaa'],['Lora','Lora'],['Kurale','Kurale'],['Pacifico','Pacifico'],['Lobster','Lobster']];
+const FONTSET=new Set(FONTS.map(f=>f[0]));
+const BRUSHES=[['pen','Ручка'],['pencil','Олівець'],['marker','Маркер'],['hl','Виділювач'],['cal','Каліграфія'],['dash','Пунктир'],['neon','Неон'],['spray','Спрей']];
+const ULS=[['line','Пряма'],['double','Подвійна'],['wavy','Хвиля'],['zig','Зигзаг'],['dash','Штрихи'],['dot','Крапки'],['mark','Маркер']];
+const SHAPES=[['ell','Коло'],['rect','Квадрат'],['rrect','Заокруглений'],['tri','Трикутник'],['dia','Ромб'],['star','Зірка'],['heart','Серце'],['bubble','Репліка'],['line','Лінія'],['arrow','Стрілка']];
+const FILLS=[['none','Контур'],['soft','Напівпрозора'],['solid','Заливка']];
+const PAPERS=[['lines','Лінійка'],['grid','Клітинка'],['dots','Крапки'],['blank','Чиста']];
+const PCOLS=[['white','Біла','#fff'],['warm','Тепла','#fbf5e8'],['rose','Рожева','#fff4f6'],['dark','Темна','#24282d']];
+const PAL=['#8a2350','#f2b23a','#2f6f8f','#e07a3f','#5b4a9e','#3c9a5a','#d95d7a','#7d6670','#3b5bdb'];
+
+let S={nbs:[],pages:[],stickers:[],q:''};
+let P={nbSort:'upd',pgSort:'own',tool:'brush',brush:'pen',color:'#1d1a1c',size:4,ul:'wavy',shape:'ell',fill:'none',font:'Caveat',fs:30,er:22,recFont:'print',finger:true};
+let nb=null,page=null,data=null,hist=[],fut=[],selId=null,editId=null,penSeen=false;
+let vx=0,vy=0,vs=1;
+
+/* ---------- built-in stickers ---------- */
+const sv=b=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${b}</svg>`);
+const WS='stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
+const BUILTIN=[
+ `<path ${WS} fill="#e8475f" d="M60 104C26 80 10 62 10 40 10 24 22 12 38 12c10 0 18 6 22 14 4-8 12-14 22-14 16 0 28 12 28 28 0 22-16 40-50 64z"/><path d="M30 30c4-6 10-8 16-6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`,
+ `<polygon ${WS} fill="#f2b23a" points="60,8 74,42 110,44 82,67 92,104 60,84 28,104 38,67 10,44 46,42"/>`,
+ `<g stroke="#f2b23a" stroke-width="7" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${60+40*Math.cos(a*Math.PI/180)}" y1="${60+40*Math.sin(a*Math.PI/180)}" x2="${60+54*Math.cos(a*Math.PI/180)}" y2="${60+54*Math.sin(a*Math.PI/180)}"/>`).join('')}</g><circle ${WS} cx="60" cy="60" r="30" fill="#f6c445"/>`,
+ `<path ${WS} fill="#cfe3f7" d="M30 90a20 20 0 010-40 26 26 0 0150-8 22 22 0 0110 48z"/>`,
+ `${[0,72,144,216,288].map(a=>`<circle ${WS} cx="${60+26*Math.cos(a*Math.PI/180)}" cy="${60+26*Math.sin(a*Math.PI/180)}" r="22" fill="#f59ab5"/>`).join('')}<circle cx="60" cy="60" r="16" fill="#f2b23a" stroke="#fff" stroke-width="4"/>`,
+ `<path ${WS} fill="#7b4fc9" d="M60 6c4 30 24 50 54 54-30 4-50 24-54 54-4-30-24-50-54-54 30-4 50-24 54-54z"/>`,
+ `<circle ${WS} cx="60" cy="60" r="48" fill="#3c9a5a"/><path d="M38 62l15 15 30-32" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+ `<polygon ${WS} fill="#f2b23a" points="68,6 26,68 56,68 46,114 96,46 64,46"/>`,
+ `<circle ${WS} cx="60" cy="60" r="48" fill="#f6c445"/><circle cx="44" cy="50" r="6" fill="#3a2a10"/><circle cx="76" cy="50" r="6" fill="#3a2a10"/><path d="M38 70c10 16 34 16 44 0" stroke="#3a2a10" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="34" cy="68" r="7" fill="#f59ab5" opacity=".7"/><circle cx="86" cy="68" r="7" fill="#f59ab5" opacity=".7"/>`,
+ `<polygon ${WS} fill="#f2b23a" points="14,92 10,34 38,58 60,20 82,58 110,34 106,92"/><circle cx="60" cy="72" r="8" fill="#e8475f"/>`,
+ `<path ${WS} fill="#5aa36b" d="M20 100C16 50 50 16 104 14 104 70 70 104 20 100z"/><path d="M24 96C46 70 66 52 92 28" stroke="#2f7040" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ `<path ${WS} fill="#b07a5a" d="M24 40h60v40a24 24 0 01-24 24H48a24 24 0 01-24-24z"/><path d="M84 50h6a12 12 0 010 24h-6" stroke="#b07a5a" stroke-width="8" fill="none"/><path d="M44 30c0-8 6-8 6-16M60 30c0-8 6-8 6-16" stroke="#c9b6a8" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ `<g transform="rotate(-12 60 60)"><rect x="6" y="40" width="108" height="40" fill="#f59ab5" opacity=".85"/><g stroke="#fff" stroke-width="6" opacity=".6">${[0,1,2,3,4,5,6].map(i=>`<line x1="${12+i*16}" y1="40" x2="${4+i*16}" y2="80"/>`).join('')}</g></g>`,
+ `<circle ${WS} cx="60" cy="40" r="26" fill="#e8475f"/><path d="M60 66v46" stroke="#555" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="32" r="7" fill="#fff" opacity=".6"/>`
+].map(sv);
+
+/* ---------- geometry for strokes ---------- */
+const circ=(x,y,r)=>`M${f1(x-r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2*r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2*r)} 0`;
+function smooth(p){if(!p.length)return'';if(p.length===1)return`M${f1(p[0][0])} ${f1(p[0][1])}l.1 0`;let d=`M${f1(p[0][0])} ${f1(p[0][1])}`;for(let i=1;i<p.length-1;i++){d+=`Q${f1(p[i][0])} ${f1(p[i][1])} ${f1((p[i][0]+p[i+1][0])/2)} ${f1((p[i][1]+p[i+1][1])/2)}`}const l=p[p.length-1];return d+`L${f1(l[0])} ${f1(l[1])}`}
+function outline(pts,z,mode){
+ const n=pts.length;
+ if(n<2){const p=pts[0];return circ(p[0],p[1],z*(.3+.95*(p[2]??.5))/2)}
+ const L=[],R=[];let w0=0,wn=0;
+ for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+  let w;if(mode==='cal'){w=z*(.18+1.25*Math.abs(dx*.7071+dy*.7071))}else{w=z*(.3+.95*(pts[i][2]??.5));const t=Math.min(i,n-1-i);if(t<4)w*=.55+.45*t/4}
+  const nx=-dy*w/2,ny=dx*w/2;L.push([pts[i][0]+nx,pts[i][1]+ny]);R.push([pts[i][0]-nx,pts[i][1]-ny]);if(i===0)w0=w;if(i===n-1)wn=w}
+ const ring=L.concat(R.reverse());let d=`M${f1(ring[0][0])} ${f1(ring[0][1])}`;
+ for(let i=1;i<ring.length-1;i++)d+=`Q${f1(ring[i][0])} ${f1(ring[i][1])} ${f1((ring[i][0]+ring[i+1][0])/2)} ${f1((ring[i][1]+ring[i+1][1])/2)}`;
+ const l=ring[ring.length-1];d+=`L${f1(l[0])} ${f1(l[1])}Z`;
+ if(mode==='pen')d+=circ(pts[0][0],pts[0][1],w0/2)+circ(pts[n-1][0],pts[n-1][1],wn/2);
+ return d}
+function rng(seed){let a=0;for(const ch of String(seed))a=(a*31+ch.charCodeAt(0))|0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function ulD(L,st,z){
+ if(st==='double'){const g=z*1.1+2;return`M0 ${-g}H${f1(L)}M0 ${g}H${f1(L)}`}
+ if(st==='wavy'||st==='zig'){const per=z*4+10,amp=z*.9+3;let d='M0 0';if(st==='wavy'){for(let x=2;x<=L;x+=2)d+=`L${f1(x)} ${f1(Math.sin(x/per*2*Math.PI)*amp)}`}else{let k=1;for(let x=per/2;x<=L;x+=per/2,k=-k)d+=`L${f1(x)} ${f1(amp*k)}`}return d}
+ return`M0 0H${f1(L)}`}
+function strokeSVG(s,col){
+ const c=esc(col||s.c),z=s.z,p=s.p;
+ switch(s.b){
+  case 'pen':case 'cal':return`<path d="${outline(p,z,s.b)}" fill="${c}"/>`;
+  case 'marker':return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z*1.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  case 'hl':return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z*4}" stroke-linecap="square" stroke-linejoin="round" opacity=".35" style="mix-blend-mode:multiply"/>`;
+  case 'pencil':return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${Math.max(1.4,z*.75)}" stroke-linecap="round" stroke-linejoin="round" opacity=".8" filter="url(#fPnc)"/>`;
+  case 'dash':return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z}" stroke-linecap="round" stroke-dasharray="${z*2.6} ${z*2.4}"/>`;
+  case 'neon':return`<g filter="url(#fGlow)"><path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z*1.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${smooth(p)}" fill="none" stroke="#fff" stroke-width="${Math.max(1,z*.45)}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></g>`;
+  case 'spray':{const r=rng(s.id);let o='';for(const q of p)for(let k=0;k<5;k++){const a=r()*6.283,rr=Math.sqrt(r())*z*2;o+=`<circle cx="${f1(q[0]+Math.cos(a)*rr)}" cy="${f1(q[1]+Math.sin(a)*rr)}" r="${f1((.4+r()*.7)*Math.max(.8,z/5))}"/>`}return`<g fill="${c}" opacity=".85">${o}</g>`}
+  case 'u':{const a=p[0],b=p[p.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),deg=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+   let at=`stroke="${c}" stroke-width="${z}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+   if(s.st==='dash')at+=` stroke-dasharray="${z*3} ${z*2.2}"`;if(s.st==='dot')at+=` stroke-dasharray="0 ${z*2.4}"`;
+   if(s.st==='mark')at=`stroke="${c}" stroke-width="${z*5}" fill="none" stroke-linecap="butt" opacity=".35" style="mix-blend-mode:multiply"`;
+   return`<g transform="translate(${f1(a[0])} ${f1(a[1])}) rotate(${f1(deg)})"><path d="${ulD(L,s.st,z)}" ${at}/></g>`}
+ }return''}
+function sbb(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of s.p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}const m=s.z*(s.b==='hl'||s.st==='mark'?3:1.5)+4;return{x:x0-m,y:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
+function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((px-a[0])*dx+(py-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
+function hitStroke(s,x,y,r){const b=sbb(s);if(x<b.x-r||y<b.y-r||x>b.x+b.w+r||y>b.y+b.h+r)return false;const lim=r+s.z*(s.b==='hl'?2:.6);if(s.p.length===1)return Math.hypot(x-s.p[0][0],y-s.p[0][1])<lim;for(let i=1;i<s.p.length;i++)if(segD(x,y,s.p[i-1],s.p[i])<lim)return true;return false}
+
+/* ---------- shapes & charts ---------- */
+function shapeSVG(o,ww,hh){
+ const w=ww??o.w,h=hh??o.h,sw=o.z||3,pd=sw/2+1,c=esc(o.c);
+ const fa=o.f==='solid'?`fill="${c}"`:o.f==='soft'?`fill="${c}" fill-opacity=".22"`:'fill="none"';
+ const st=`stroke="${c}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${o.d?`stroke-dasharray="${sw*3} ${sw*2}"`:''}`;
+ let b='';const iw=Math.max(1,w-2*pd),ih=Math.max(1,h-2*pd);
+ const pts=a=>`<polygon points="${a.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" ${fa} ${st}/>`;
+ const scaled=d=>`<g transform="translate(${f1(pd)} ${f1(pd)}) scale(${iw/100} ${ih/100})"><path d="${d}" ${fa} ${st} vector-effect="non-scaling-stroke"/></g>`;
+ switch(o.k){
+  case 'ell':b=`<ellipse cx="${w/2}" cy="${h/2}" rx="${iw/2}" ry="${ih/2}" ${fa} ${st}/>`;break;
+  case 'rect':case 'rrect':b=`<rect x="${pd}" y="${pd}" width="${iw}" height="${ih}" rx="${o.k==='rrect'?Math.min(iw,ih)*.2:2}" ${fa} ${st}/>`;break;
+  case 'tri':b=pts([[w/2,pd],[w-pd,h-pd],[pd,h-pd]]);break;
+  case 'dia':b=pts([[w/2,pd],[w-pd,h/2],[w/2,h-pd],[pd,h/2]]);break;
+  case 'star':{const a=[];for(let i=0;i<10;i++){const r=i%2?.42:1,t=-Math.PI/2+i*Math.PI/5;a.push([w/2+Math.cos(t)*iw/2*r,h/2+Math.sin(t)*ih/2*r+(ih*.04)])}b=pts(a);break}
+  case 'heart':b=scaled('M50 94C18 70 2 52 2 30 2 13 14 2 29 2c10 0 17 6 21 14C54 8 61 2 71 2c15 0 27 11 27 28 0 22-16 40-48 64z');break;
+  case 'bubble':b=scaled('M8 4h84q6 0 6 6v52q0 6-6 6H42L20 96l5-28H8q-6 0-6-6V10q0-6 6-6z');break;
+  case 'line':b=`<line x1="${pd}" y1="${h/2}" x2="${w-pd}" y2="${h/2}" ${st}/>`;break;
+  case 'arrow':{const hl=sw*2.6+10;b=`<line x1="${pd}" y1="${h/2}" x2="${w-pd-1}" y2="${h/2}" ${st}/><path d="M${f1(w-pd-hl)} ${f1(h/2-hl*.75)}L${f1(w-pd)} ${h/2}L${f1(w-pd-hl)} ${f1(h/2+hl*.75)}" fill="none" ${st}/>`;break}
+ }
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f1(w)} ${f1(h)}">${b}</svg>`}
+function parseRows(t){return String(t).split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const m=l.match(/^(.*?)[\s:=–—-]*(-?\d+(?:[.,]\d+)?)\s*%?$/);return m?[m[1].trim()||('#'+(i+1)),parseFloat(m[2].replace(',','.'))]:null}).filter(Boolean).slice(0,12)}
+function chartSVG(o){
+ const rows=o.rows||[],fn='font-family="Nunito,sans-serif"';let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" ${fn}><rect width="400" height="300" rx="16" fill="#fff" fill-opacity=".94" stroke="#ecdbe2"/>`;
+ if(o.title)s+=`<text x="200" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#2a1a22">${esc(o.title)}</text>`;
+ const short=t=>{t=String(t);return t.length>9?t.slice(0,8)+'…':t};
+ if(!rows.length)return s+`<text x="200" y="160" text-anchor="middle" font-size="15" fill="#7d6670">Немає даних</text></svg>`;
+ if(o.k==='pie'||o.k==='donut'){
+  const tot=rows.reduce((a,r)=>a+Math.max(0,r[1]),0)||1,cx=128,cy=166,R=100;let a=-Math.PI/2;
+  rows.forEach((r,i)=>{const v=Math.max(0,r[1]),a2=a+v/tot*Math.PI*2,col=PAL[i%PAL.length];
+   if(v/tot>.9999)s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/>`;
+   else if(v>0)s+=`<path d="M${cx} ${cy}L${f1(cx+R*Math.cos(a))} ${f1(cy+R*Math.sin(a))}A${R} ${R} 0 ${a2-a>Math.PI?1:0} 1 ${f1(cx+R*Math.cos(a2))} ${f1(cy+R*Math.sin(a2))}Z" fill="${col}" stroke="#fff" stroke-width="2"/>`;a=a2});
+  if(o.k==='donut')s+=`<circle cx="${cx}" cy="${cy}" r="${R*.56}" fill="#fff"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#2a1a22">${esc(+tot.toFixed(2))}</text>`;
+  rows.slice(0,9).forEach((r,i)=>{const y=62+i*24;s+=`<rect x="250" y="${y-11}" width="14" height="14" rx="3" fill="${PAL[i%PAL.length]}"/><text x="270" y="${y+1}" font-size="13" fill="#2a1a22">${esc(short(r[0]))} · ${Math.round(Math.max(0,r[1])/tot*100)}%</text>`});
+  return s+'</svg>'}
+ const max=Math.max(1e-9,...rows.map(r=>r[1])),x0=40,x1=386,y0=48,y1=250,bw=(x1-x0)/rows.length;
+ for(let g=0;g<=4;g++){const y=y1-(y1-y0)*g/4;s+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#ecdbe2"/><text x="${x0-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#7d6670">${esc(+(max*g/4).toFixed(1))}</text>`}
+ const pts=[];
+ rows.forEach((r,i)=>{const h=Math.max(0,r[1])/max*(y1-y0),cx=x0+bw*(i+.5);pts.push([cx,y1-h]);
+  if(o.k!=='line')s+=`<rect x="${f1(cx-bw*.34)}" y="${f1(y1-h)}" width="${f1(bw*.68)}" height="${f1(h)}" rx="5" fill="${PAL[i%PAL.length]}"/>`;
+  s+=`<text x="${f1(cx)}" y="${f1(y1-h-6)}" text-anchor="middle" font-size="12" font-weight="700" fill="#2a1a22">${esc(r[1])}</text><text x="${f1(cx)}" y="${y1+18}" text-anchor="middle" font-size="12" fill="#7d6670">${esc(short(r[0]))}</text>`});
+ if(o.k==='line')s+=`<polyline points="${pts.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="none" stroke="${PAL[0]}" stroke-width="3.5" stroke-linejoin="round"/>`+pts.map(q=>`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="5" fill="#fff" stroke="${PAL[0]}" stroke-width="3"/>`).join('');
+ return s+'</svg>'}
+
+/* ---------- page painting ---------- */
+function paperCls(el,m){el.className=(el.id==='pg'?'':'mini ')+'paper'+(m.paper&&m.paper!=='blank'?' pp-'+m.paper:'');el.dataset.pc=m.pc||'white'}
+function objEl(o){
+ const el=document.createElement('div');el.className='obj o-'+o.t;el.dataset.id=o.id;place(el,o);
+ if(o.t==='img'){const im=document.createElement('img');if(/^data:image\//.test(o.src))im.src=o.src;im.alt='';im.draggable=false;if(o.fx)im.style.transform='scaleX(-1)';el.appendChild(im)}
+ else if(o.t==='txt'){const t=document.createElement('div');t.className='t';t.textContent=o.text||'';styleText(t,o);el.appendChild(t)}
+ else if(o.t==='sh')el.innerHTML=shapeSVG(o);
+ else if(o.t==='ch')el.innerHTML=chartSVG(o);
+ return el}
+function styleText(t,o){t.style.fontFamily=`'${o.font}',Nunito,sans-serif`;t.style.fontSize=o.fs+'px';t.style.color=o.c;t.style.fontWeight=o.bold?'700':'400'}
+function place(el,o){el.style.left=o.x+'px';el.style.top=o.y+'px';el.style.width=o.w+'px';el.style.height=o.t==='txt'?'auto':o.h+'px';el.style.transform=`rotate(${o.r||0}deg)`}
+function inkHTML(items){return items.filter(i=>i.t==='s').map(s=>strokeSVG(s)).join('')}
+function miniPage(m,d,w){
+ const el=document.createElement('div');paperCls(el,m);const h=d?.h||H0;el.style.width=W+'px';el.style.height=h+'px';el.style.transform=`scale(${w/W})`;
+ const ob=document.createElement('div');ob.className='lay objs';(d?.items||[]).filter(i=>i.t!=='s').forEach(o=>ob.appendChild(objEl(o)));
+ el.appendChild(ob);el.insertAdjacentHTML('beforeend',`<svg class="lay ink" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${inkHTML(d?.items||[])}</svg>`);return el}
+
+/* ---------- dialogs & toast ---------- */
+function dlg(html,btns){return new Promise(res=>{const d=$('#dlg');$('#dlgBody').innerHTML=html;const f=$('#dlgBtns');
+ f.innerHTML=btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${esc(b.t)}</button>`).join('');d.hidden=false;
+ const first=$('#dlgBody').querySelector('input[type=text],textarea');if(first)setTimeout(()=>first.focus(),50);
+ const end=v=>{d.hidden=true;f.onclick=null;d.onclick=null;$('#dlgBody').onclick=null;res(v)};
+ f.onclick=e=>{const b=e.target.closest('button');if(b)end(btns[+b.dataset.i].v)};
+ d.onclick=e=>{if(e.target===d)end(null)};
+ $('#dlgBody').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.tagName==='BUTTON')end(b.dataset.v)}})}
+const val=sel=>$('#dlgBody').querySelector(sel)?.value;
+let tt;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ms)}
+const swatchRow=(name,cur,list)=>`<div class="swrow">${list.map(c=>`<label><input type="radio" name="${name}" value="${c}" ${c===cur?'checked':''}><span style="--c:${c}"></span></label>`).join('')}</div>`;
+const fdate=t=>new Date(t).toLocaleDateString('uk-UA',{day:'numeric',month:'short'});
+
+/* ---------- persistence ---------- */
+let saveT;
+function savePref(){Store.set('pref',P)}
+function saveMeta(){Store.set('nbs',S.nbs);Store.set('pages',S.pages)}
+function dirty(){if(!page)return;page.updated=now();if(nb)nb.updated=page.updated;clearTimeout(saveT);saveT=setTimeout(flush,350)}
+function flush(){clearTimeout(saveT);if(page&&data)Store.set('p:'+page.id,data);saveMeta()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+window.addEventListener('pagehide',flush);
+
+/* ---------- views ---------- */
+function show(id){for(const v of ['lib','nbv','ed'])$('#'+v).hidden=v!==id}
+const pagesOf=id=>S.pages.filter(p=>p.nb===id);
+function sortList(a,mode){const b=a.slice();if(mode==='upd')b.sort((x,y)=>y.updated-x.updated);else if(mode==='new')b.sort((x,y)=>y.created-x.created);else if(mode==='name')b.sort((x,y)=>(x.name||x.title).localeCompare(y.name||y.title,'uk'));else b.sort((x,y)=>x.order-y.order);return b}
+function renderLib(){
+ $('#nbSort').value=P.nbSort;const q=S.q.trim().toLowerCase();
+ const list=sortList(S.nbs.filter(n=>n.name.toLowerCase().includes(q)),P.nbSort);
+ $('#shelf').innerHTML=`<button class="newcard" id="nbNew">${ic(I.plus)}Новий записник</button>`+list.map(n=>`<div class="nb"><button class="cover" data-open="${n.id}" style="--c:${esc(n.color)}" aria-label="Відкрити ${esc(n.name)}"><span class="lbl"><b>${esc(n.name)}</b><small>${pagesOf(n.id).length} стор.</small></span></button><div class="nbfoot"><span>${fdate(n.updated)}</span><button class="ib" data-menu="${n.id}" aria-label="Дії з записником">${ic(I.more)}</button></div></div>`).join('')+(list.length||!q?'':'<p class="empty">Нічого не знайдено</p>')}
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderLib()});
+$('#nbSort').addEventListener('change',e=>{P.nbSort=e.target.value;savePref();renderLib()});
+$('#shelf').addEventListener('click',async e=>{
+ if(e.target.closest('#nbNew'))return newNb();
+ const o=e.target.closest('[data-open]');if(o)return openNb(o.dataset.open);
+ const m=e.target.closest('[data-menu]');if(m)nbMenu(S.nbs.find(n=>n.id===m.dataset.menu))});
+async function newNb(){
+ const v=await dlg(`<h2>Новий записник</h2><label for="fN">Назва</label><input type="text" id="fN" value="Записник ${S.nbs.length+1}"><label>Колір обкладинки</label>${swatchRow('cc',COVERS[S.nbs.length%COVERS.length],COVERS)}<label for="fP">Папір нових сторінок</label><select id="fP">${PAPERS.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select>`,[{t:'Скасувати',v:null},{t:'Створити',v:'ok',cls:'pri'}]);
+ if(v!=='ok')return;const t=now();
+ const n={id:uid(),name:(val('#fN')||'Записник').trim()||'Записник',color:$('#dlgBody').querySelector('input[name=cc]:checked')?.value||COVERS[0],paper:val('#fP')||'lines',created:t,updated:t,order:Math.max(0,...S.nbs.map(x=>x.order+1))};
+ S.nbs.push(n);addPage(n,false);saveMeta();renderLib()}
+async function nbMenu(n){
+ const v=await dlg(`<h2>${esc(n.name)}</h2><div class="sheet"><button class="btn" data-v="ren">${ic(I.edit)}Перейменувати й колір</button><button class="btn" data-v="up">${ic(I.up)}Перемістити вище</button><button class="btn" data-v="down">${ic(I.down)}Перемістити нижче</button><button class="btn bad" data-v="del">${ic(I.trash)}Видалити записник</button></div><p class="small">Переміщення змінює «Мій порядок» сортування.</p>`,[{t:'Закрити',v:null}]);
+ if(v==='ren'){const r=await dlg(`<h2>Записник</h2><label for="fN">Назва</label><input type="text" id="fN" value="${esc(n.name)}"><label>Колір обкладинки</label>${swatchRow('cc',n.color,COVERS)}`,[{t:'Скасувати',v:null},{t:'Зберегти',v:'ok',cls:'pri'}]);
+  if(r==='ok'){n.name=(val('#fN')||'').trim()||n.name;n.color=$('#dlgBody').querySelector('input[name=cc]:checked')?.value||n.color;n.updated=now()}}
+ if(v==='up'||v==='down'){const l=sortList(S.nbs,'own');const i=l.indexOf(n),j=v==='up'?i-1:i+1;if(l[j]){const t=l[j].order;l[j].order=n.order;n.order=t}P.nbSort='own';savePref()}
+ if(v==='del'){const r=await dlg(`<h2>Видалити «${esc(n.name)}»?</h2><p>Разом із ${pagesOf(n.id).length} сторінками. Це не можна скасувати.</p>`,[{t:'Залишити',v:null},{t:'Видалити',v:'ok',cls:'bad'}]);
+  if(r==='ok'){pagesOf(n.id).forEach(p=>Store.del('p:'+p.id));S.pages=S.pages.filter(p=>p.nb!==n.id);S.nbs=S.nbs.filter(x=>x!==n)}}
+ saveMeta();renderLib()}
+function addPage(n,open=true){const t=now();const prev=sortList(pagesOf(n.id),'own').pop();
+ const p={id:uid(),nb:n.id,title:'Сторінка '+(pagesOf(n.id).length+1),paper:prev?.paper||n.paper||'lines',pc:prev?.pc||'white',created:t,updated:t,order:prev?prev.order+1:0};
+ S.pages.push(p);Store.set('p:'+p.id,{items:[],h:H0});n.updated=t;saveMeta();if(open)openPage(p.id);return p}
+function openNb(id){nb=S.nbs.find(n=>n.id===id);if(!nb)return;show('nbv');renderNb()}
+async function renderNb(){
+ $('#nbTitle').textContent=nb.name;$('#pgSort').value=P.pgSort;
+ const list=sortList(pagesOf(nb.id).map(p=>({...p,name:p.title})),P.pgSort);
+ const box=$('#pages');box.innerHTML=list.length?list.map(p=>`<div class="pg"><button class="thumb" data-open="${p.id}" aria-label="Відкрити ${esc(p.title)}"></button><div class="pgfoot"><span>${esc(p.title)}</span><button class="ib" data-menu="${p.id}" aria-label="Дії зі сторінкою">${ic(I.more)}</button></div></div>`).join(''):'<p class="empty">Тут ще немає сторінок. Натисніть «Сторінка».</p>';
+ for(const p of list){const th=box.querySelector(`[data-open="${p.id}"]`);const d=await Store.get('p:'+p.id);if(th&&th.isConnected){th.innerHTML='';th.appendChild(miniPage(p,d,th.clientWidth||160))}}}
+$('#nbBack').onclick=()=>{nb=null;show('lib');renderLib()};
+$('#pgSort').onchange=e=>{P.pgSort=e.target.value;savePref();renderNb()};
+$('#pgNew').onclick=()=>addPage(nb);
+$('#pages').addEventListener('click',async e=>{
+ const o=e.target.closest('[data-open]');if(o)return openPage(o.dataset.open);
+ const m=e.target.closest('[data-menu]');if(!m)return;const p=S.pages.find(x=>x.id===m.dataset.menu);
+ const v=await dlg(`<h2>${esc(p.title)}</h2><div class="sheet"><button class="btn" data-v="ren">${ic(I.edit)}Перейменувати</button><button class="btn" data-v="dup">${ic(I.copy)}Дублювати</button><button class="btn" data-v="up">${ic(I.up)}Перемістити вище</button><button class="btn" data-v="down">${ic(I.down)}Перемістити нижче</button><button class="btn bad" data-v="del">${ic(I.trash)}Видалити сторінку</button></div>`,[{t:'Закрити',v:null}]);
+ if(v==='ren'){const r=await dlg(`<h2>Назва сторінки</h2><input type="text" id="fN" value="${esc(p.title)}" aria-label="Назва">`,[{t:'Скасувати',v:null},{t:'Зберегти',v:'ok',cls:'pri'}]);if(r==='ok')p.title=(val('#fN')||'').trim()||p.title}
+ if(v==='dup'){const d=await Store.get('p:'+p.id);const t=now();const c={...p,id:uid(),title:p.title+' (копія)',created:t,updated:t,order:p.order+.5};S.pages.push(c);await Store.set('p:'+c.id,JSON.parse(JSON.stringify(d||{items:[],h:H0})));renum()}
+ if(v==='up'||v==='down'){const l=sortList(pagesOf(nb.id),'own');const i=l.indexOf(p),j=v==='up'?i-1:i+1;if(l[j]){const t=l[j].order;l[j].order=p.order;p.order=t}P.pgSort='own';savePref()}
+ if(v==='del'){const r=await dlg(`<h2>Видалити «${esc(p.title)}»?</h2>`,[{t:'Залишити',v:null},{t:'Видалити',v:'ok',cls:'bad'}]);if(r==='ok'){S.pages=S.pages.filter(x=>x!==p);Store.del('p:'+p.id)}}
+ saveMeta();renderNb()});
+function renum(){sortList(pagesOf(nb.id),'own').forEach((p,i)=>p.order=i)}
+
+/* ---------- editor ---------- */
+const vp=$('#vp'),pg=$('#pg'),ink=$('#ink'),objs=$('#objs'),live=$('#live'),selEl=$('#sel');
+const byId=id=>data.items.find(i=>i.id===id);
+async function openPage(id){
+ flush();page=S.pages.find(p=>p.id===id);if(!page)return;nb=S.nbs.find(n=>n.id===page.nb)||nb;
+ data=(await Store.get('p:'+id))||{items:[],h:H0};data.items=data.items||[];data.h=data.h||H0;
+ hist=[];fut=[];selId=null;editId=null;show('ed');$('#edTitle').value=page.title;paperCls(pg,page);renderAll();buildTools();fit();navNum()}
+function navNum(){const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);$('#pNum').textContent=`${i+1} / ${l.length}`;$('#pPrev').disabled=i<=0;$('#pNext').dataset.last=i>=l.length-1?'1':''}
+$('#pPrev').onclick=()=>{const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);if(i>0)openPage(l[i-1].id)};
+$('#pNext').onclick=()=>{const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);if(i<l.length-1)openPage(l[i+1].id);else{addPage(nb);toast('Додано нову сторінку')}};
+$('#edBack').onclick=()=>{document.activeElement?.blur?.();flush();page=null;data=null;show('nbv');renderNb()};
+$('#edTitle').addEventListener('input',e=>{page.title=e.target.value||'Без назви';dirty()});
+function renderAll(){const h=data.h;pg.style.width=W+'px';pg.style.height=h+'px';for(const s of [ink,live]){s.setAttribute('width',W);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${W} ${h}`)}renderInk();renderObjs()}
+function renderInk(){ink.innerHTML=inkHTML(data.items)}
+function renderObjs(){objs.innerHTML='';for(const o of data.items)if(o.t!=='s')objs.appendChild(objEl(o));syncEditable();measure();drawSel()}
+function measure(){for(const el of objs.querySelectorAll('.o-txt')){const o=byId(el.dataset.id);if(o)o.h=el.offsetHeight}}
+function elOf(id){return objs.querySelector(`[data-id="${id}"]`)}
+function reObj(o){const el=elOf(o.id);if(el){const n=objEl(o);el.replaceWith(n);syncEditable();measure()}drawSel()}
+function placeO(o){const el=elOf(o.id);if(el)place(el,o);drawSel()}
+function snapshot(){hist.push(JSON.stringify(data));if(hist.length>80)hist.shift();fut=[]}
+function restore(j){data=JSON.parse(j);selId=null;renderAll();dirty()}
+$('#undo').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(data));restore(hist.pop())};
+$('#redo').onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(data));restore(fut.pop())};
+
+/* view */
+function applyView(){const r=vp.getBoundingClientRect();vx=Math.min(r.width-60,Math.max(60-W*vs,vx));vy=Math.min(r.height-60,Math.max(60-data.h*vs,vy));pg.style.transform=`translate(${vx}px,${vy}px) scale(${vs})`;pg.style.setProperty('--k',1/vs);$('#zFit').textContent=Math.round(vs*100)+'%'}
+function fit(){const r=vp.getBoundingClientRect();vs=Math.min(1.6,Math.max(.2,(r.width-24)/W));vx=(r.width-W*vs)/2;vy=12;applyView()}
+function zoomAt(ns,cx,cy){ns=Math.max(.2,Math.min(6,ns));const px=(cx-vx)/vs,py=(cy-vy)/vs;vs=ns;vx=cx-px*vs;vy=cy-py*vs;applyView()}
+$('#zIn').onclick=()=>{const r=vp.getBoundingClientRect();zoomAt(vs*1.25,r.width/2,r.height/2)};
+$('#zOut').onclick=()=>{const r=vp.getBoundingClientRect();zoomAt(vs/1.25,r.width/2,r.height/2)};
+$('#zFit').onclick=fit;
+window.addEventListener('resize',()=>{if(page)applyView()});
+vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();if(e.ctrlKey||e.metaKey)zoomAt(vs*Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);else{vx-=e.deltaX;vy-=e.deltaY;applyView()}},{passive:false});
+function syncFinger(){$('#finger').classList.toggle('on',P.finger);$('#finger').title=P.finger?'Палець малює':'Палець гортає';$('#finger').setAttribute('aria-pressed',P.finger)}
+$('#finger').onclick=()=>{P.finger=!P.finger;savePref();syncFinger();toast(P.finger?'Тепер пальцем можна малювати. Двома пальцями — масштаб':'Пальцем гортаєте й масштабуєте, малюєте Pencil')};
+
+/* paper */
+$('#paperBtn').onclick=async()=>{
+ const v=await dlg(`<h2>Папір</h2><label>Розлінування</label><div class="swrow">${PAPERS.map(p=>`<button class="chip ${page.paper===p[0]?'on':''}" data-pp="${p[0]}">${p[1]}</button>`).join('')}</div><label>Колір паперу</label><div class="swrow">${PCOLS.map(p=>`<button class="chip ${(page.pc||'white')===p[0]?'on':''}" data-pc="${p[0]}"><span class="sw" style="--c:${p[2]};width:22px;height:22px"></span>${p[1]}</button>`).join('')}</div><label>Довжина сторінки</label><button class="btn" data-v="grow">${ic(I.grow)}Подовжити сторінку вниз</button><p class="small">Зараз ${data.h} пікселів. Довгу сторінку зручно гортати й зумити.</p>`,[{t:'Готово',v:null,cls:'pri'}]);
+ if(v==='grow'){snapshot();data.h+=700;renderAll();applyView();dirty();toast('Сторінку подовжено')}};
+$('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-pp],[data-pc]');if(!b||!page)return;if(b.dataset.pp)page.paper=b.dataset.pp;if(b.dataset.pc)page.pc=b.dataset.pc;paperCls(pg,page);b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));dirty()});
+
+/* tools */
+const TOOLS=[['sel','Виділити',I.sel],['brush','Пензлі',I.pen],['ul','Підкреслити',I.ul],['shape','Фігури',I.shape],['text','Текст',I.text],['erase','Гумка',I.erase],['rec','Розпізнати',I.rec],['sticker','Стікери',I.sticker],['chart','Діаграма',I.chart]];
+function buildTools(){
+ $('#tools').innerHTML=TOOLS.map(t=>`<button class="tb ${P.tool===t[0]?'on':''}" data-tool="${t[0]}">${ic(t[2])}${t[1]}</button>`).join('');
+ vp.className='tool-'+P.tool;syncFinger();buildOpts()}
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;
+ if(t==='sticker')return stickerDlg();if(t==='chart')return chartDlg();
+ P.tool=t;savePref();if(t!=='sel'&&t!=='text'){selId=null;drawSel()}document.activeElement?.blur?.();buildTools();syncEditable()});
+const pvStroke=(b)=>{const pts=[];for(let i=0;i<=24;i++)pts.push([4+i*2,12+Math.sin(i/24*Math.PI*2)*6,.3+.5*Math.sin(i/24*Math.PI)]);return`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b,c:P.color,z:b==='hl'?2.5:3,p:pts})}</svg>`};
+const pvUl=st=>`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b:'u',st,c:P.color,z:2.2,p:[[4,12],[52,12]]})}</svg>`;
+const pvSh=k=>`<svg class="pv" viewBox="0 0 56 24" style="width:30px">${shapeSVG({k,c:P.color,z:2,f:P.fill},28,24).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
+function colorRow(){return COLORS.map(c=>`<button class="sw ${P.color===c?'on':''}" style="--c:${c}" data-col="${c}" aria-label="Колір ${c}"></button>`).join('')+`<input type="color" id="colPick" value="${P.color}" aria-label="Свій колір">`}
+function buildOpts(){
+ const t=P.tool;let h='';
+ if(t==='brush')h=BRUSHES.map(b=>`<button class="chip ${P.brush===b[0]?'on':''}" data-brush="${b[0]}">${pvStroke(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<span class="sep"></span><input type="range" min="1" max="24" step="0.5" value="${P.size}" id="sz" aria-label="Товщина">`;
+ if(t==='ul')h=ULS.map(b=>`<button class="chip ${P.ul===b[0]?'on':''}" data-ulst="${b[0]}">${pvUl(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<span class="sep"></span><input type="range" min="1" max="12" step="0.5" value="${Math.min(P.size,12)}" id="sz" aria-label="Товщина">`;
+ if(t==='shape')h=SHAPES.map(b=>`<button class="chip ${P.shape===b[0]?'on':''}" data-shape="${b[0]}">${pvSh(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+FILLS.map(f=>`<button class="chip ${P.fill===f[0]?'on':''}" data-fill="${f[0]}">${f[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<input type="range" min="1" max="16" step="0.5" value="${Math.min(P.size,16)}" id="sz" aria-label="Товщина">`;
+ if(t==='text')h=`<select id="fontSel" aria-label="Шрифт">${FONTS.map(f=>`<option value="${f[0]}" ${P.font===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select><select id="fsSel" aria-label="Розмір">${[16,20,24,30,36,44,56,72,96].map(s=>`<option ${P.fs==s?'selected':''}>${s}</option>`).join('')}</select><button class="chip" id="boldB"><b>Ж</b></button><span class="sep"></span>`+colorRow()+'<span class="hint">Торкніться сторінки, щоб писати. На iPad можна писати Pencil прямо в рамці.</span>';
+ if(t==='erase')h=`<span class="hint">Стирає цілі штрихи.</span><input type="range" min="8" max="80" value="${P.er}" id="erSz" aria-label="Розмір гумки">`;
+ if(t==='sel')h='<span class="hint">Торкніться стікера, тексту, фігури чи діаграми: тягніть, крутіть жовто-білими ручками.</span>';
+ if(t==='rec')h=`<span class="hint">Обведіть рамкою рукопис →</span><select id="recFont" aria-label="Шрифт результату"><option value="print" ${P.recFont==='print'?'selected':''}>Друкованими</option><option value="auto" ${P.recFont==='auto'?'selected':''}>Підібрати під мій почерк</option>${FONTS.slice(1).map(f=>`<option value="${f[0]}" ${P.recFont===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select>`;
+ $('#opts').innerHTML=h}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.brush)P.brush=d.brush;if(d.ulst)P.ul=d.ulst;if(d.shape)P.shape=d.shape;if(d.fill)P.fill=d.fill;
+ if(d.col){P.color=d.col;styleTarget({c:d.col})}
+ if(b.id==='boldB'){const o=textTarget();if(o)styleTarget({bold:!o.bold})}
+ savePref();const sc=$('#opts').scrollLeft;buildOpts();$('#opts').scrollLeft=sc});
+$('#opts').addEventListener('input',e=>{const t=e.target;
+ if(t.id==='sz')P.size=+t.value;if(t.id==='erSz')P.er=+t.value;
+ if(t.id==='colPick'){P.color=t.value;styleTarget({c:t.value})}
+ savePref()});
+$('#opts').addEventListener('change',e=>{const t=e.target;
+ if(t.id==='fontSel'){P.font=t.value;styleTarget({font:t.value})}if(t.id==='fsSel'){P.fs=+t.value;styleTarget({fs:+t.value})}if(t.id==='recFont')P.recFont=t.value;
+ if(t.id==='colPick')buildOpts();savePref()});
+function textTarget(){const o=byId(selId)||byId(editId);return o&&o.t==='txt'?o:null}
+function styleTarget(ch){const o=byId(selId)||byId(editId);if(!o)return;if(o.t!=='txt'&&!('c' in ch))return;snapshot();Object.assign(o,ch);
+ if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);o.h=el.offsetHeight}drawSel()}else reObj(o);dirty()}
+function syncEditable(){for(const el of objs.querySelectorAll('.o-txt .t')){const id=el.parentNode.dataset.id;el.contentEditable=(P.tool==='text'||id===editId)?'true':'false'}}
+
+/* selection */
+function select(id){selId=id;if(id){const o=byId(id);if(o?.t==='txt'){P.font=o.font;P.fs=o.fs}}drawSel()}
+function drawSel(){const o=byId(selId);const sb=$('#selbar');
+ if(!o||o.t==='s'){selEl.hidden=true;sb.hidden=true;return}
+ selEl.hidden=false;selEl.style.left=o.x+'px';selEl.style.top=o.y+'px';selEl.style.width=o.w+'px';selEl.style.height=o.h+'px';selEl.style.transform=`rotate(${o.r||0}deg)`;
+ if(sb.hidden||sb.dataset.id!==o.id){sb.dataset.id=o.id;sb.innerHTML=(o.t==='txt'||o.t==='ch'?`<button class="ib" data-a="edit">${ic(I.edit)}Змінити</button>`:'')+(o.t==='img'?`<button class="ib" data-a="flip">${ic(I.flip)}Віддзеркалити</button>`:'')+`<button class="ib" data-a="dup">${ic(I.copy)}Копія</button><button class="ib" data-a="front">${ic(I.up)}Наверх</button><button class="ib" data-a="back">${ic(I.down)}Під низ</button><button class="ib bad" data-a="del">${ic(I.trash)}Видалити</button>`}
+ sb.hidden=false}
+$('#selbar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');const o=byId(selId);if(!b||!o)return;const a=b.dataset.a;const it=data.items;
+ if(a==='edit'){if(o.t==='txt')editText(o.id);else chartDlg(o);return}
+ snapshot();
+ if(a==='del'){it.splice(it.indexOf(o),1);selId=null}
+ if(a==='dup'){const c={...JSON.parse(JSON.stringify(o)),id:uid(),x:o.x+30,y:o.y+30};it.push(c);selId=c.id}
+ if(a==='front'){it.splice(it.indexOf(o),1);it.push(o)}
+ if(a==='back'){it.splice(it.indexOf(o),1);it.unshift(o)}
+ if(a==='flip')o.fx=!o.fx;
+ renderObjs();dirty()});
+function editText(id){editId=id;syncEditable();const t=elOf(id)?.querySelector('.t');if(!t)return;t.focus();const r=document.createRange();r.selectNodeContents(t);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(P.tool==='text')buildOpts()}});
+objs.addEventListener('input',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;o.text=e.target.innerText.replace(/\n$/,'');o.h=ob.offsetHeight;drawSel();dirty()});
+objs.addEventListener('focusout',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;
+ if(!o.text.trim()){data.items.splice(data.items.indexOf(o),1);if(selId===o.id)selId=null;setTimeout(renderObjs)}
+ else if(P.tool!=='text'){e.target.contentEditable='false'}if(editId===o.id&&P.tool!=='text')editId=null;dirty()});
+document.addEventListener('keydown',e=>{if(!page||$('#ed').hidden)return;const inField=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable;
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!inField){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}
+ if((e.key==='Delete'||e.key==='Backspace')&&selId&&!inField){e.preventDefault();$('#selbar [data-a=del]')?.click()}});
+
+/* pointer input */
+const touches=new Map();let op=null,pinch=null,raf=0;
+function pt(e){const r=pg.getBoundingClientRect();return{x:(e.clientX-r.left)/vs,y:(e.clientY-r.top)/vs}}
+function vpXY(x,y){const r=vp.getBoundingClientRect();return{x:x-r.left,y:y-r.top}}
+function startPan(e){const sx=e.clientX,sy=e.clientY,x0=vx,y0=vy;op={id:e.pointerId,move(e){vx=x0+e.clientX-sx;vy=y0+e.clientY-sy;applyView()},up(){}}}
+function cancelOp(){if(op&&op.cancel)op.cancel();op=null;live.innerHTML=''}
+function startPinch(){const [a,b]=[...touches.values()];const m=vpXY((a.x+b.x)/2,(a.y+b.y)/2);pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,m,vs:vs,vx:vx,vy:vy}}
+vp.addEventListener('pointerdown',e=>{
+ if(e.target.closest('#selbar,.pgnav'))return;
+ if(e.pointerType==='pen'&&!penSeen){penSeen=true;if(P.finger){P.finger=false;savePref();syncFinger();toast('Apple Pencil знайдено: Pencil пише, пальці гортають і масштабують')}}
+ if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touches.size>=2){cancelOp();startPinch();e.preventDefault();return}}
+ if(op)return;
+ if(P.tool==='text'&&e.target.closest('.o-txt .t[contenteditable=true]'))return;
+ e.preventDefault();
+ try{vp.setPointerCapture(e.pointerId)}catch(_){}
+ if(e.pointerType==='touch'&&!P.finger&&!['sel','text'].includes(P.tool))return startPan(e);
+ startTool(e)});
+vp.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'&&touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&touches.size>=2){const [a,b]=[...touches.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m=vpXY((a.x+b.x)/2,(a.y+b.y)/2);
+  const ns=Math.max(.2,Math.min(6,pinch.vs*d/pinch.d));const px=(pinch.m.x-pinch.vx)/pinch.vs,py=(pinch.m.y-pinch.vy)/pinch.vs;vs=ns;vx=m.x-px*vs;vy=m.y-py*vs;applyView();return}
+ if(op&&op.id===e.pointerId)op.move(e)});
+function endPtr(e){touches.delete(e.pointerId);if(pinch){if(touches.size<2)pinch=null;return}if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}
+vp.addEventListener('pointerup',endPtr);vp.addEventListener('pointercancel',e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}});
+
+function startTool(e){
+ const p=pt(e),id=e.pointerId,t=P.tool;
+ if(t==='sel'){
+  const h=e.target.closest('.h-rot,.h-res'),oe=e.target.closest('.obj');const o0=byId(selId);
+  if(h&&o0){const o=o0;snapshot();const c={x:o.x+o.w/2,y:o.y+o.h/2},w0=o.w,h0=o.h;
+   if(h.classList.contains('h-rot'))op={id,move(e){const q=pt(e);let a=Math.atan2(q.y-c.y,q.x-c.x)*180/Math.PI+90;a=((a%360)+360)%360;for(const s of [0,90,180,270,360])if(Math.abs(a-s)<4)a=s%360;o.r=f1(a);placeO(o)},up(){dirty()}};
+   else op={id,move(e){const q=pt(e),r=-(o.r||0)*Math.PI/180,dx=q.x-c.x,dy=q.y-c.y,lx=dx*Math.cos(r)-dy*Math.sin(r),ly=dx*Math.sin(r)+dy*Math.cos(r);
+     if(o.t==='img'||o.t==='ch'){const k=Math.max(.08,Math.max(lx/(w0/2),ly/(h0/2)));o.w=w0*k;o.h=h0*k}
+     else if(o.t==='txt')o.w=Math.max(60,2*lx);
+     else{o.w=Math.max(16,2*lx);if(o.k!=='line'&&o.k!=='arrow')o.h=Math.max(16,2*ly)}
+     o.x=c.x-o.w/2;o.y=c.y-o.h/2;if(o.t==='sh')reObj(o);else{placeO(o);if(o.t==='txt'){o.h=elOf(o.id).offsetHeight;o.y=c.y-o.h/2;placeO(o)}}},up(){dirty()}};
+   return}
+  if(oe){const o=byId(oe.dataset.id);if(!o)return;if(editId&&editId!==o.id){document.activeElement?.blur?.()}select(o.id);const x0=o.x,y0=o.y;let moved=false,snap=false;
+   op={id,move(e){const q=pt(e);if(!moved&&Math.hypot(q.x-p.x,q.y-p.y)<3)return;if(!snap){snapshot();snap=true}moved=true;o.x=x0+q.x-p.x;o.y=y0+q.y-p.y;placeO(o)},up(){if(moved)dirty()}};return}
+  if(editId)document.activeElement?.blur?.();select(null);if(e.pointerType!=='pen')startPan(e);return}
+ if(t==='text'){const sx=e.clientX,sy=e.clientY,x0=vx,y0=vy;let moved=false;
+  op={id,move(e){const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;if(moved){vx=x0+dx;vy=y0+dy;applyView()}},up(){if(!moved)newText(p)}};return}
+ if(t==='brush'){
+  const s={t:'s',id:uid(),b:P.brush,c:P.color,z:P.size,p:[]};const add=ev=>{const q=pt(ev),pr=ev.pointerType==='pen'?(ev.pressure||.5):.5,l=s.p[s.p.length-1];if(!l||Math.hypot(q.x-l[0],q.y-l[1])>.8/vs)s.p.push([f1(q.x),f1(q.y),Math.round(pr*100)/100])};
+  add(e);const draw=()=>{raf=0;live.innerHTML=strokeSVG(s)};draw();
+  op={id,move(ev){const list=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];for(const c of (list.length?list:[ev]))add(c);if(!raf)raf=requestAnimationFrame(draw)},
+   up(){cancelAnimationFrame(raf);raf=0;live.innerHTML='';snapshot();data.items.push(s);ink.insertAdjacentHTML('beforeend',strokeSVG(s));dirty()},cancel(){cancelAnimationFrame(raf);raf=0}};return}
+ if(t==='ul'){const s={t:'s',id:uid(),b:'u',st:P.ul,c:P.color,z:Math.min(P.size,12),p:[[f1(p.x),f1(p.y)],[f1(p.x),f1(p.y)]]};
+  op={id,move(ev){const q=pt(ev);let ex=q.x,ey=q.y;const ang=Math.atan2(ey-p.y,ex-p.x)*180/Math.PI;if(Math.abs(ang)<7||Math.abs(Math.abs(ang)-180)<7)ey=p.y;s.p[1]=[f1(ex),f1(ey)];live.innerHTML=strokeSVG(s)},
+   up(){live.innerHTML='';const a=s.p[0],b=s.p[1];if(Math.hypot(b[0]-a[0],b[1]-a[1])<6)return;snapshot();data.items.push(s);renderInk();dirty()}};return}
+ if(t==='shape'){const o={t:'sh',id:uid(),k:P.shape,c:P.color,z:Math.min(P.size,16),f:P.fill,x:p.x,y:p.y,w:1,h:1,r:0};let el=null;
+  const geo=q=>{if(o.k==='line'||o.k==='arrow'){const L=Math.max(10,Math.hypot(q.x-p.x,q.y-p.y));o.w=L;o.h=o.z*6+26;o.r=f1(Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI);o.x=(p.x+q.x)/2-L/2;o.y=(p.y+q.y)/2-o.h/2}else{o.x=Math.min(p.x,q.x);o.y=Math.min(p.y,q.y);o.w=Math.max(8,Math.abs(q.x-p.x));o.h=Math.max(8,Math.abs(q.y-p.y))}};
+  op={id,move(ev){geo(pt(ev));const n=objEl(o);if(el)el.replaceWith(n);else objs.appendChild(n);el=n},
+   up(ev){el?.remove();const q=pt(ev);if(Math.hypot(q.x-p.x,q.y-p.y)<8)return;geo(q);snapshot();data.items.push(o);renderObjs();dirty()},cancel(){el?.remove()}};return}
+ if(t==='erase'){let snap=false;const r=P.er/2;
+  const er=ev=>{const q=pt(ev);live.innerHTML=`<circle cx="${q.x}" cy="${q.y}" r="${r}" fill="rgba(138,35,80,.1)" stroke="#8a2350" stroke-width="${1.5/vs}"/>`;
+   const before=data.items.length;const keep=data.items.filter(s=>!(s.t==='s'&&hitStroke(s,q.x,q.y,r)));if(keep.length!==before){if(!snap){snapshot();snap=true}data.items=keep;renderInk()}};
+  er(e);op={id,move:er,up(){live.innerHTML='';if(snap)dirty()}};return}
+ if(t==='rec'){let q=p;const box=()=>({x:Math.min(p.x,q.x),y:Math.min(p.y,q.y),w:Math.abs(q.x-p.x),h:Math.abs(q.y-p.y)});
+  op={id,move(ev){q=pt(ev);const b=box();live.innerHTML=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="rgba(242,178,58,.12)" stroke="#f2b23a" stroke-width="${2/vs}" stroke-dasharray="${8/vs} ${6/vs}"/>`},
+   up(){live.innerHTML='';const b=box();if(b.w<20||b.h<14)return toast('Обведіть рукописний текст рамкою');recognize(b)}};return}
+}
+function newText(p){snapshot();const o={t:'txt',id:uid(),x:p.x-4,y:p.y-P.fs*.75,w:Math.max(120,Math.min(520,W-p.x-20)),h:P.fs*1.4,r:0,text:'',font:P.font,fs:P.fs,c:P.color,bold:false};
+ data.items.push(o);renderObjs();editText(o.id)}
+
+/* ---------- handwriting recognition ---------- */
+let sampleP=null;try{sampleP=window.claude?.use?.('sample')??null}catch(_){sampleP=null}
+async function rasterize(strokes,b){
+ const pad=16,x=b.x-pad,y=b.y-pad,w=b.w+2*pad,h=b.h+2*pad,k=Math.min(2.5,1500/w,1500/h);
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w*k)}" height="${Math.round(h*k)}" viewBox="${x} ${y} ${w} ${h}"><defs>${$('#defsSrc').innerHTML}</defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>${strokes.map(s=>strokeSVG(s,s.b==='hl'?'#ddd':'#111')).join('')}</svg>`;
+ const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));const img=new Image();
+ await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+ const cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+ return new Promise(r=>cv.toBlob(r,'image/png'))}
+async function recognize(b){
+ const inside=data.items.filter(s=>{if(s.t!=='s')return false;const bb=sbb(s),cx=bb.x+bb.w/2,cy=bb.y+bb.h/2;return cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h});
+ if(!inside.length)return toast('У рамці немає рукописних штрихів');
+ const sample=sampleP?await sampleP:null;
+ if(!sample)return dlg(`<h2>Розпізнавання недоступне тут</h2><p>Перетворення рукопису на текст працює, коли цю сторінку відкрито в Claude (claude.ai або застосунок Claude на iPad). Решта функцій працює всюди.</p><p class="small">Порада: інструмент «Текст» на iPad теж розуміє Apple Pencil — пишіть прямо в рамці, і iPadOS сам перетворить почерк на друкований текст.</p>`,[{t:'Зрозуміло',v:null,cls:'pri'}]);
+ const bb=inside.map(sbb).reduce((a,c)=>({x:Math.min(a.x,c.x),y:Math.min(a.y,c.y),x2:Math.max(a.x2,c.x+c.w),y2:Math.max(a.y2,c.y+c.h)}),{x:1e9,y:1e9,x2:-1e9,y2:-1e9});
+ const box={x:bb.x,y:bb.y,w:bb.x2-bb.x,h:bb.y2-bb.y};
+ toast('Розпізнаю почерк…',30000);
+ let res;
+ try{const blob=await rasterize(inside,box);
+  const prompt=`На зображенні — рукописний текст із цифрового записника (найчастіше українською, може бути англійською чи іншою мовою; можуть бути цифри та знаки). Розпізнай його дослівно, зберігаючи переноси рядків. Не виправляй зміст і не додавай нічого від себе. Також обери з цього списку шрифт, що найбільше схожий на характер почерку: ${FONTS.slice(1).map(f=>f[0]).join(', ')}. Відповідай лише JSON: {"text":"...","font":"..."}`;
+  const out=await sample(prompt,{images:[blob],modelTier:'default'});
+  const m=String(out.text||'').match(/\{[\s\S]*\}/);res=m?JSON.parse(m[0]):{text:String(out.text||'').trim(),font:'Caveat'}}
+ catch(err){$('#toast').hidden=true;if(err&&err.code==='not_granted')return toast('Розпізнавання не дозволено');if(err&&err.code==='rate_limited')return toast('Забагато запитів — спробуйте за хвилину');return toast('Не вдалося розпізнати. Спробуйте ще раз')}
+ $('#toast').hidden=true;
+ const auto=FONTSET.has(res.font)?res.font:'Caveat';let font=P.recFont==='print'?'Inter':P.recFont==='auto'?auto:P.recFont;
+ const v=await dlg(`<h2>Розпізнаний текст</h2><textarea id="rT" aria-label="Текст">${esc(res.text||'')}</textarea><label for="rF">Шрифт</label><select id="rF">${FONTS.map(f=>`<option value="${f[0]}" ${f[0]===font?'selected':''}>${f[1]}${f[0]===auto?' — схожий на ваш почерк':''}</option>`).join('')}</select><label>Як виглядатиме</label><div class="recpv" id="rP"></div>`,[{t:'Скасувати',v:null},{t:'Додати поруч',v:'add'},{t:'Замінити рукопис',v:'rep',cls:'pri'}]);
+ if(!v)return;const text=(val('#rT')||'').trim();font=val('#rF')||font;if(!text)return;
+ snapshot();const lines=Math.max(1,text.split('\n').length);const fs=Math.round(Math.max(18,Math.min(80,box.h/lines*.62)));
+ const col=(inside.find(s=>s.b!=='hl')||inside[0]).c;
+ const o={t:'txt',id:uid(),x:box.x,y:v==='add'?box.y+box.h+10:box.y,w:Math.max(160,box.w+20),h:fs*1.3*lines,r:0,text,font,fs,c:col,bold:false};
+ if(v==='rep'){const ids=new Set(inside.map(s=>s.id));data.items=data.items.filter(s=>!ids.has(s.id))}
+ data.items.push(o);renderAll();dirty();toast('Готово! Шрифт можна змінити: «Виділити» → «Змінити»')}
+$('#dlgBody').addEventListener('input',e=>{if(e.target.id==='rT'||e.target.id==='rF')updRecPv()});
+$('#dlgBody').addEventListener('change',e=>{if(e.target.id==='rF')updRecPv()});
+function updRecPv(){const p=$('#rP');if(!p)return;p.textContent=val('#rT');p.style.fontFamily=`'${val('#rF')}',sans-serif`}
+new MutationObserver(()=>updRecPv()).observe($('#dlgBody'),{childList:true});
+
+/* ---------- stickers ---------- */
+async function stickerDlg(){
+ const mine=S.stickers;
+ const v=await dlg(`<h2>Стікери</h2><label>Мої зі світлин</label><div class="stk">${`<button class="add" data-v="photo">${ic(I.photo)}З фото</button>`}${mine.map(s=>`<button data-v="m:${s.id}"><img alt="" src="${/^data:image\//.test(s.src)?s.src:''}"><span class="x" role="button" aria-label="Видалити стікер" data-v="x:${s.id}">×</span></button>`).join('')}</div><label>Набір</label><div class="stk">${BUILTIN.map((s,i)=>`<button data-v="b:${i}"><img alt="" src="${s}"></button>`).join('')}</div><p class="small">Завантажте фото, обведіть те, що має залишитися, — і стікер готовий. На сторінці його можна крутити на 360°.</p>`,[{t:'Закрити',v:null}]);
+ if(!v)return;
+ if(v==='photo'){$('#file').value='';$('#file').click();return}
+ if(v.startsWith('x:')){const r=await dlg('<h2>Видалити цей стікер з набору?</h2><p class="small">На сторінках він залишиться.</p>',[{t:'Ні',v:null},{t:'Видалити',v:'ok',cls:'bad'}]);if(r==='ok'){S.stickers=S.stickers.filter(s=>s.id!==v.slice(2));Store.set('stickers',S.stickers)}return stickerDlg()}
+ const src=v.startsWith('b:')?BUILTIN[+v.slice(2)]:S.stickers.find(s=>s.id===v.slice(2))?.src;if(src)placeImage(src)}
+function placeImage(src){const im=new Image();im.onload=()=>{const ar=(im.naturalWidth||1)/(im.naturalHeight||1);const w=ar>=1?260:260*ar,h=w/ar;const r=vp.getBoundingClientRect();const cx=(r.width/2-vx)/vs,cy=(r.height/2-vy)/vs;
+ snapshot();const o={t:'img',id:uid(),src,x:cx-w/2,y:Math.max(10,cy-h/2),w,h,r:-6+Math.random()*12};data.items.push(o);P.tool='sel';buildTools();renderObjs();select(o.id);dirty()};im.src=src}
+
+/* cutout editor */
+let cut={img:null,poly:[],drawing:false,k:1,ox:0,oy:0};
+$('#file').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();
+ im.onload=()=>{const m=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*m);c.height=Math.round(im.naturalHeight*m);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);cut={img:c,poly:[],drawing:false};$('#cut').hidden=false;requestAnimationFrame(drawCut)};
+ im.onerror=()=>toast('Не вдалося відкрити це фото (спробуйте JPEG або PNG)');im.src=url});
+function drawCut(){const cv=$('#cutCv'),st=$('#cutStage');const dpr=devicePixelRatio||1,W2=st.clientWidth,H2=st.clientHeight;cv.width=W2*dpr;cv.height=H2*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ const im=cut.img;const k=Math.min((W2-40)/im.width,(H2-40)/im.height);cut.k=k;cut.ox=(W2-im.width*k)/2;cut.oy=(H2-im.height*k)/2;
+ c.clearRect(0,0,W2,H2);c.drawImage(im,cut.ox,cut.oy,im.width*k,im.height*k);
+ const P2=cut.poly.map(q=>[cut.ox+q[0]*k,cut.oy+q[1]*k]);
+ if(P2.length>2&&!cut.drawing){c.save();c.beginPath();c.rect(0,0,W2,H2);c.moveTo(P2[0][0],P2[0][1]);P2.forEach(q=>c.lineTo(q[0],q[1]));c.closePath();c.fillStyle='rgba(20,8,14,.72)';c.fill('evenodd');c.restore()}
+ if(P2.length>1){c.beginPath();c.moveTo(P2[0][0],P2[0][1]);P2.forEach(q=>c.lineTo(q[0],q[1]));if(!cut.drawing)c.closePath();c.lineWidth=3;c.strokeStyle='#fff';c.setLineDash([]);c.stroke();c.strokeStyle='#f2b23a';c.setLineDash([8,6]);c.stroke();c.setLineDash([])}}
+const cs=$('#cutStage');
+cs.addEventListener('pointerdown',e=>{e.preventDefault();try{cs.setPointerCapture(e.pointerId)}catch(_){}cut.drawing=true;cut.poly=[];addCut(e)});
+cs.addEventListener('pointermove',e=>{if(!cut.drawing)return;for(const c of (e.getCoalescedEvents?.()||[e]))addCut(c);drawCut()});
+cs.addEventListener('pointerup',()=>{if(!cut.drawing)return;cut.drawing=false;if(cut.poly.length<6){cut.poly=[];toast('Обведіть предмет по контуру')}drawCut()});
+function addCut(e){const r=cs.getBoundingClientRect();const x=(e.clientX-r.left-cut.ox)/cut.k,y=(e.clientY-r.top-cut.oy)/cut.k;const l=cut.poly[cut.poly.length-1];if(!l||Math.hypot(x-l[0],y-l[1])>2/cut.k)cut.poly.push([Math.max(0,Math.min(cut.img.width,x)),Math.max(0,Math.min(cut.img.height,y))])}
+window.addEventListener('resize',()=>{if(!$('#cut').hidden)drawCut()});
+$('#cutBack').onclick=()=>{$('#cut').hidden=true};
+$('#cutReset').onclick=()=>{cut.poly=[];drawCut()};
+$('#cutAll').onclick=()=>{const w=cut.img.width,h=cut.img.height;cut.poly=[[0,0],[w,0],[w,h],[0,h]];drawCut()};
+$('#cutDone').onclick=()=>{
+ if(cut.poly.length<3)$('#cutAll').click();
+ const im=cut.img,poly=cut.poly;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of poly){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
+ const bw=$('#cutBorder').checked?Math.max(6,Math.max(x1-x0,y1-y0)*.025):0;const sc=Math.min(1,800/(Math.max(x1-x0,y1-y0)+2*bw));
+ const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round((x1-x0+2*bw)*sc));cv.height=Math.max(1,Math.round((y1-y0+2*bw)*sc));const c=cv.getContext('2d');
+ c.scale(sc,sc);c.translate(bw-x0,bw-y0);const path=()=>{c.beginPath();c.moveTo(poly[0][0],poly[0][1]);poly.forEach(q=>c.lineTo(q[0],q[1]));c.closePath()};
+ if(bw){path();c.lineJoin='round';c.lineWidth=bw*2;c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.fill()}
+ c.save();path();c.clip();c.drawImage(im,0,0);c.restore();
+ let src=cv.toDataURL('image/webp',.86);if(!src.startsWith('data:image/webp'))src=cv.toDataURL('image/png');
+ const s={id:uid(),src};S.stickers.unshift(s);Store.set('stickers',S.stickers);$('#cut').hidden=true;placeImage(src);toast('Стікер збережено в «Мої»')};
+
+/* ---------- charts ---------- */
+async function chartDlg(edit){
+ const o=edit||{k:'bar',title:'Мій тиждень',rows:[['Пн',3],['Вт',5],['Ср',2],['Чт',6],['Пт',4]]};
+ const v=await dlg(`<h2>${edit?'Змінити діаграму':'Нова діаграма'}</h2><label for="cK">Вигляд</label><select id="cK">${[['bar','Стовпчики'],['line','Лінія'],['pie','Кругова'],['donut','Кільце']].map(k=>`<option value="${k[0]}" ${o.k===k[0]?'selected':''}>${k[1]}</option>`).join('')}</select><label for="cT">Заголовок</label><input type="text" id="cT" value="${esc(o.title||'')}"><label for="cD">Дані: один рядок — «назва число»</label><textarea id="cD">${esc((o.rows||[]).map(r=>r[0]+' '+r[1]).join('\n'))}</textarea>`,[{t:'Скасувати',v:null},{t:edit?'Зберегти':'Додати',v:'ok',cls:'pri'}]);
+ if(v!=='ok')return;const rows=parseRows(val('#cD')||'');if(!rows.length)return toast('Додайте хоча б один рядок, напр. «Січень 12»');
+ snapshot();
+ if(edit){edit.k=val('#cK');edit.title=val('#cT');edit.rows=rows;reObj(edit)}
+ else{const r=vp.getBoundingClientRect();const cx=(r.width/2-vx)/vs,cy=(r.height/2-vy)/vs;const c={t:'ch',id:uid(),k:val('#cK'),title:val('#cT'),rows,x:cx-210,y:Math.max(10,cy-157),w:420,h:315,r:0};data.items.push(c);P.tool='sel';buildTools();renderObjs();select(c.id)}
+ dirty()}
+
+/* ---------- seed & boot ---------- */
+function seed(){const t=now();
+ const a={id:uid(),name:'Щоденник',color:'#8a2350',paper:'lines',created:t-2e5,updated:t,order:0},b={id:uid(),name:'Навчання',color:'#2f6f8f',paper:'grid',created:t-3e5,updated:t-1e5,order:1};
+ S.nbs=[a,b];
+ const p1={id:uid(),nb:a.id,title:'Привіт!',paper:'lines',pc:'white',created:t,updated:t,order:0};const p2={id:uid(),nb:b.id,title:'Конспект',paper:'grid',pc:'white',created:t,updated:t,order:0};S.pages=[p1,p2];
+ const wave=[];for(let i=0;i<=60;i++)wave.push([120+i*6,312+Math.sin(i/6)*4,.45+.25*Math.sin(i/9)]);
+ Store.set('p:'+p1.id,{h:H0,items:[
+  {t:'txt',id:uid(),x:100,y:84,w:760,h:60,r:0,text:'Мій перший записник',font:'Marck Script',fs:56,c:'#8a2350',bold:false},
+  {t:'txt',id:uid(),x:104,y:170,w:780,h:120,r:0,text:'Пишіть Apple Pencil пензлем, друкуйте інструментом «Текст»,\nдодавайте стікери з власних фото й крутіть їх як завгодно.',font:'Caveat',fs:34,c:'#1d1a1c',bold:false},
+  {t:'s',id:uid(),b:'hl',c:'#f2b23a',z:6,p:wave.map(q=>[q[0],q[1]-26,.5])},
+  {t:'s',id:uid(),b:'u',st:'wavy',c:'#8a2350',z:3,p:[[110,150],[640,150]]},
+  {t:'img',id:uid(),src:BUILTIN[0],x:760,y:330,w:150,h:150,r:12},
+  {t:'img',id:uid(),src:BUILTIN[12],x:40,y:30,w:140,h:140,r:-8},
+  {t:'sh',id:uid(),k:'bubble',c:'#2f6f8f',z:3,f:'soft',x:110,y:400,w:520,h:200,r:-2},
+  {t:'txt',id:uid(),x:150,y:430,w:450,h:100,r:-2,text:'Обведіть рукопис інструментом «Розпізнати» — він стане гарним шрифтом.',font:'Neucha',fs:28,c:'#1d1a1c',bold:false},
+  {t:'ch',id:uid(),k:'bar',title:'Сторінок за тиждень (приклад)',rows:[['Пн',2],['Вт',4],['Ср',1],['Чт',5],['Пт',3]],x:110,y:660,w:440,h:330,r:0},
+  {t:'sh',id:uid(),k:'star',c:'#f2b23a',z:3,f:'solid',x:640,y:720,w:120,h:120,r:10}
+ ]});
+ Store.set('p:'+p2.id,{h:H0,items:[{t:'txt',id:uid(),x:80,y:70,w:600,h:60,r:0,text:'Тема: ',font:'Inter',fs:36,c:'#2f6f8f',bold:true}]});
+ saveMeta()}
+(async()=>{
+ await Store.open();
+ const [nbs,pages,st,pref]=await Promise.all([Store.get('nbs'),Store.get('pages'),Store.get('stickers'),Store.get('pref')]);
+ if(pref)P={...P,...pref,tool:pref.tool==='sticker'||pref.tool==='chart'?'brush':(pref.tool||'brush')};
+ S.stickers=Array.isArray(st)?st:[];
+ if(Array.isArray(nbs)){S.nbs=nbs;S.pages=Array.isArray(pages)?pages:[]}else seed();
+ if(!Store.db)toast('Цей браузер не дає зберігати дані: записи зникнуть після закриття',6000);
+ renderLib()})();
+}
+</script>
+</body>
+</html>
