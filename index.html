@@ -136,7 +136,9 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 #tbar.dock{right:0;max-width:none;align-items:center}
 .xw{display:none!important}#tbar.wide .xw{display:inline-flex!important}#tbar.wide .sep.xw{display:block!important}#tbar.wide .nw,#tbar.wide .fsar{display:none!important}
 #tbar.wide .tbrow{width:100%;justify-content:safe center;border-radius:0;padding:4px 8px;box-sizing:border-box}#tbar.wide .fsbox{padding:0 6px}
-#tbar.wide .tbi{min-width:33px;padding:0 3px}
+#tbar.wide .tbi{min-width:var(--bw,33px);padding:0 3px}
+#tbar.tight .tbi{padding:0 1px}#tbar.tight .tbrow{padding:4px 3px}#tbar.tight .tbrow .sep{margin:0}#tbar.tight .fsbox{padding:0 3px;margin:0 1px}#tbar.tight .tbfont{max-width:62px;margin:0 2px;padding:0 5px}#tbar.tight .tbi.done{margin-left:1px}
+#tbar.drop1 [data-v="28"],#tbar.drop2 [data-v="28"],#tbar.drop2 [data-v="36"]{display:none!important}
 #tbar.dock .tbrow{border-radius:0;padding:3px 8px;box-shadow:0 6px 14px -10px rgba(0,0,0,.5)}#tbar.dock #tbPop{margin-top:2px}
 #tbar.dock.up .tbrow{border-radius:14px 14px 0 0}
 #tbar.dock #tbPop{max-height:min(34vh,300px)}
@@ -162,7 +164,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .chips button{flex:1;height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .chips button.on{background:rgba(255,255,255,.3)}
 .chips i{display:inline-block;width:22px;height:14px;box-sizing:border-box}
-.tbfont{max-width:84px}.tbfont span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.tbfont{max-width:84px}#tbar.wide .tbfont{border:1px solid rgba(255,255,255,.38);border-radius:9px;padding:0 8px;margin:0 5px;height:32px}.tbfont span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
 .tbi.done{background:var(--acc);color:#2a1a10;margin-left:3px}.tbi.done svg.i{stroke-width:2.6}
 #tbPop{align-self:center;background:#2a1f25;color:#fff;border-radius:14px;padding:10px;width:min(300px,calc(100vw - 16px));max-height:min(40vh,380px);overflow:auto;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
 #tbPop[hidden]{display:none}
@@ -791,7 +793,12 @@ function syncTbar(o){{const sb=$('#tbScr');sb.hidden=!HASTOUCH;sb.classList.togg
 function placeTbar(){const o=tObj();if(!o||$('#ed').hidden||grp.length){tbar.hidden=true;closePop();return}
  /* the text panel always sits in the options strip under the tools, whatever the keyboard or the Pencil does */
  tbar.hidden=false;syncTbar(o);const r=$('#opts').getBoundingClientRect();tbar.classList.add('dock','wide');tbar.classList.remove('up');
- tbar.style.left='0';tbar.style.bottom='';tbar.style.top=r.top+'px';tbar.querySelector('.tbrow').style.minHeight=r.height+'px';fitPop()}
+ tbar.style.left='0';tbar.style.bottom='';tbar.style.top=r.top+'px';tbar.querySelector('.tbrow').style.minHeight=r.height+'px';fitRow(o);fitPop()}
+/* the whole panel has to fit the screen width: buttons narrow step by step, and on very small screens the smallest headings go */
+let fitKey='';function fitRow(o){const row=tbar.querySelector('.tbrow'),key=innerWidth+'|'+o.font+'|'+String(Math.round(o.fs)).length+'|'+HASTOUCH;if(key===fitKey)return;fitKey=key;
+ const fits=()=>row.scrollWidth<=row.clientWidth+.5;tbar.classList.remove('tight','drop1','drop2');tbar.style.setProperty('--bw','33px');if(fits())return;
+ for(let w=31;w>=27;w-=2){tbar.style.setProperty('--bw',w+'px');if(fits())return}tbar.classList.add('tight');for(let w=27;w>=22;w-=1){tbar.style.setProperty('--bw',w+'px');if(fits())return}
+ tbar.classList.add('drop1');if(fits())return;tbar.classList.remove('drop1');tbar.classList.add('drop2')}
 window.visualViewport?.addEventListener('resize',()=>{placeTbar();ensureCaret()});window.visualViewport?.addEventListener('scroll',()=>placeTbar());window.addEventListener('resize',()=>placeTbar());
 function kbNow(){return TOP?kbEff():(typed&&editVia!=='pen'?kbEff():0)}
 function fitPop(){if(tbPop.hidden)return;const row=tbar.querySelector('.tbrow').getBoundingClientRect();tbPop.style.maxHeight=Math.max(140,Math.min(innerHeight-kbNow()-row.bottom-16,420))+'px'}
