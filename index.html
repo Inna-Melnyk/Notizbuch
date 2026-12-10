@@ -779,11 +779,11 @@ function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isC
 const DBG=/[?&]debug/.test(location.search);let dbgEl=null,dbgL=[],dbgT0=Date.now();
 function dbg(m){if(!DBG)return;if(!dbgEl){dbgEl=document.createElement('pre');dbgEl.style.cssText='position:fixed;right:4px;top:190px;z-index:99;margin:0;padding:4px 6px;background:rgba(0,0,0,.78);color:#7CFC9A;font:11px/1.25 ui-monospace,Menlo,monospace;pointer-events:none;border-radius:6px;max-width:46vw;white-space:pre-wrap';document.body.appendChild(dbgEl)}
  dbgL.push(((Date.now()-dbgT0)/1000).toFixed(2)+' '+m);if(dbgL.length>16)dbgL.shift();dbgEl.textContent=dbgL.join('\n')}
-if(DBG){const kind=t=>!t||!t.closest?'?':t.id==='pxIn'?'PROXY':t.closest('.t')?'text'+(t.closest('.t').isContentEditable?'(ed)':''):t.closest('#tbar')?'bar':t.closest('#vp')?'page':'ui';
+if(DBG){const kind=t=>!t||!t.closest?'?':t.id==='pxIn'?'PROXY':t.id==='pxKk'?'PW':t.closest('.t')?'text'+(t.closest('.t').isContentEditable?'(ed)':''):t.closest('#tbar')?'bar':t.closest('#vp')?'page':'ui';
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v8'),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v9'),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -830,12 +830,20 @@ function pxMake(){pxEl=document.createElement('input');pxEl.type='email';pxEl.au
    if(k==='ArrowLeft'){if(px.off>0)px.off--;else if(px.li>0){px.li--;px.off=1e9}}if(k==='ArrowRight'){if(px.off<c.d.textContent.length)px.off++;else if(px.li<c.L.length-1){px.li++;px.off=0}}
    if(k==='ArrowUp'&&px.li>0)px.li--;if(k==='ArrowDown'&&px.li<c.L.length-1)px.li++;pxCur();pxShow();ensureCaret()}
   else if(k==='Escape'){e.preventDefault();pxEnd();placeTbar()}});
- pxEl.addEventListener('blur',()=>{if(px){dbg('PROXY blur');pxEnd(true)}})}
-function pxStart(id,x,y,pos){const o=byId(id);if(!o||o.t!=='txt')return;if(px&&px.id!==id)pxEnd();if(!pxEl)pxMake();const fresh=!px;pxEl.value=PXS;
- if(document.activeElement!==pxEl){refocusing=true;try{pxEl.focus({preventScroll:true})}catch(_){}refocusing=false}
+ pxEl.addEventListener('blur',()=>{if(px&&!pxSw){dbg('PROXY blur');pxEnd(true)}})}
+/* the e-mail field keeps a full keyboard but does not bring a folded one back; a password field does. So the keyboard is called up through
+   a hidden password field and handed to the e-mail field (which also allows every keyboard language) as soon as it is on screen. */
+let pxKk=null,pxKT=0,pxSw=false;function pxFocus(el){pxSw=true;refocusing=true;try{el.focus({preventScroll:true})}catch(_){}refocusing=false;pxSw=false}
+function pxKick(){if(!pxKk){pxKk=document.createElement('input');pxKk.type='password';pxKk.autocomplete='off';pxKk.setAttribute('aria-hidden','true');pxKk.tabIndex=-1;pxKk.id='pxKk';pxKk.style.cssText=pxEl.style.cssText;document.body.appendChild(pxKk);
+  pxKk.addEventListener('input',()=>{const v=pxKk.value;pxKk.value='';if(px&&v){pxIns(v);pxAfter()}});pxKk.addEventListener('keydown',e=>{if(!px)return;if(e.key==='Enter'){e.preventDefault();pxEnter();pxAfter()}else if(e.key==='Backspace'){e.preventDefault();pxBack();pxAfter()}});
+  pxKk.addEventListener('blur',()=>{if(px&&!pxSw){dbg('KICK blur');pxEnd(true)}})}
+ pxKk.value='';const t0=pxKT=Date.now();dbg('KICK start kb='+kbH());pxFocus(pxKk);
+ const poll=()=>{if(pxKT!==t0)return;if(!px){if(document.activeElement===pxKk)pxKk.blur();return}if(document.activeElement!==pxKk)return;const up=kbOpen();if(up||Date.now()-t0>3000){dbg(up?'KICK keyboard after '+(Date.now()-t0)+'ms':'KICK timeout');pxKT=0;return setTimeout(()=>{if(px&&document.activeElement===pxKk){pxEl.value=PXS;pxFocus(pxEl);dbg('PROXY holds, kb='+kbH())}},up?150:0)}setTimeout(poll,50)};setTimeout(poll,50)}
+function pxStart(id,x,y,pos){const o=byId(id);if(!o||o.t!=='txt')return;if(px&&px.id!==id)pxEnd();if(!pxEl)pxMake();const fresh=!px;pxEl.value=PXS;const A=document.activeElement;
+ if(TOP&&!kbOpen()){if(A!==pxKk||Date.now()-pxKT>3200)pxKick()}else if(A!==pxEl&&A!==pxKk)pxFocus(pxEl)
  if(fresh){px={id,li:0,off:0};editId=id;if(selId!==id)select(id);snapshot();typed=false;editVia='touch';focusT=Date.now();P.font=o.font;P.fs=o.fs}
- editId=id;syncEditable();if(pos){px.li=pos[0];px.off=pos[1];pxCur()}else pxAt(x,y);dbg('PROXY '+(fresh?'start':'caret')+' focus='+(document.activeElement===pxEl));pxShow();placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
-function pxEnd(fromBlur){if(!px)return;const id=px.id,o=byId(id),t=pxT();px=null;if(t)t.classList.remove('pxed');pxShow();if(!fromBlur&&document.activeElement===pxEl)pxEl.blur();if(editId===id)editId=null;closePop();
+ editId=id;syncEditable();if(pos){px.li=pos[0];px.off=pos[1];pxCur()}else pxAt(x,y);dbg('PROXY '+(fresh?'start':'caret')+' focus='+(document.activeElement&&document.activeElement.id));pxShow();placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
+function pxEnd(fromBlur){if(!px)return;const id=px.id,o=byId(id),t=pxT();px=null;if(t)t.classList.remove('pxed');pxShow();{const a=document.activeElement;if(!fromBlur&&(a===pxEl||a===pxKk))a.blur()}if(editId===id)editId=null;closePop();
  if(o&&t){syncHTML(o);if(!o.text.trim()&&!ccOpen){data.items.splice(data.items.indexOf(o),1);if(selId===id)selId=null;grp=[];setTimeout(renderObjs)}else t.innerHTML=clean(o.html)}syncEditable();dirty();setTimeout(placeTbar,40)}
 /* where a finger starts typing: the text box itself, or the hidden field while iPadOS is still in its Pencil state */
 /* Pencil input switched off: iPadOS offers handwriting for every editable text whatever the page does, so the text box is never made editable then */
