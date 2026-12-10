@@ -84,7 +84,22 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .opts .sep{width:1px;height:30px;background:var(--line);flex:none}
 .chip{flex:none;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
 .chip.on{border-color:var(--chrome);box-shadow:0 0 0 2px var(--chrome) inset}
-.chip svg.pv{width:56px;height:24px}
+.chip svg.pv{width:56px;height:24px}.chip svg.i{width:18px;height:18px;color:var(--mute)}
+#bPop{position:fixed;z-index:45;width:min(340px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 22px 50px -16px rgba(40,10,25,.5)}
+#bPop[hidden]{display:none}
+.bph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bph b{font-size:17px}
+.bph button,.blink{border:1px solid var(--line);background:var(--bg);border-radius:999px;height:32px;padding:0 12px;font-size:13px;font-weight:700;color:var(--ink)}
+.bpv{display:block;width:100%;height:68px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.brow{margin-top:10px}.bl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700;min-height:30px}
+.bstep{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bstep button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;line-height:1;padding:0}
+.brow input[type=range]{display:block;width:100%;height:30px;margin:0;accent-color:#8a2350}
+.bseg{display:flex;gap:6px;margin-top:4px}.bseg button{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:grid;place-items:center;padding:0}
+.bseg button.on{border-color:var(--chrome);box-shadow:0 0 0 2px var(--chrome) inset}
+.bpal{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;padding:4px 2px}.bpal .sw{width:34px;height:34px}
+.badd{display:grid;place-items:center;background:var(--bg);font-weight:800;font-size:20px;color:var(--mute);position:relative;overflow:hidden;cursor:pointer}.badd input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
+.btog{width:46px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;flex:none}.btog::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.btog.on{background:#3c9a5a}.btog.on::after{left:21px}@media (prefers-reduced-motion:reduce){.btog::after{transition:none}}
 .sw{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--c)}
 .sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--chrome)}
 .opts input[type=color]{flex:none;width:36px;height:36px;border:0;padding:0;background:none}
@@ -332,6 +347,7 @@ body.popopen #objs{pointer-events:none}
 </div>
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="photoFile" accept="image/*" hidden>
+<div id="bPop" hidden></div>
 <div id="tbar" hidden>
   <div class="tbrow" role="toolbar" aria-label="Текст">
     <button class="tbi" data-x="color" aria-label="Колір тексту"><span class="tbcol" id="tbCol"></span></button>
@@ -361,7 +377,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
 const now=()=>Date.now();
-const f1=n=>Math.round(n*10)/10;
+const f1=n=>Math.round(n*10)/10,f2=n=>Math.round(n*100)/100;
 const W=1000,H0=1414;
 const ic=d=>`<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
 const I={
@@ -394,7 +410,11 @@ const COVERS=['#8a2350','#2f6f8f','#e07a3f','#5b4a9e','#c9a227','#d95d7a','#3c7a
 const COLORS=['#1d1a1c','#8a2350','#d63a3a','#f08a24','#f2b23a','#3c9a5a','#2f6f8f','#3b5bdb','#7b4fc9','#ffffff'];
 const FONTS=[['Inter','Друковані'],['Caveat','Caveat'],['Marck Script','Marck Script'],['Bad Script','Bad Script'],['Neucha','Neucha'],['Amatic SC','Amatic SC'],['Comfortaa','Comfortaa'],['Lora','Lora'],['Kurale','Kurale'],['Pacifico','Pacifico'],['Lobster','Lobster']];
 const FONTSET=new Set(FONTS.map(f=>f[0]));
-const BRUSHES=[['pen','Ручка'],['pencil','Олівець'],['marker','Маркер'],['hl','Виділювач'],['cal','Каліграфія'],['dash','Пунктир'],['neon','Неон'],['spray','Спрей']];
+const BRUSHES=[['pen','Ручка'],['cal','Перо'],['marker','Маркер'],['pencil','Олівець'],['hl','Виділювач'],['neon','Неон'],['spray','Спрей']];
+/* every brush keeps its own colour and settings: z width, o concentration, st stabilising, tp tip sharpness, pr pressure, an nib angle, ct contrast, ds line style, ln straight line */
+const BDEF={pen:{c:'#1d1a1c',z:4,o:1,st:3,tp:.45,pr:.8},cal:{c:'#1d1a1c',z:7,o:1,st:3,an:45,ct:1},marker:{c:'#d63a3a',z:4,o:1,st:3,ds:''},pencil:{c:'#5b5560',z:3,o:1,pr:.6},hl:{c:'#f2b23a',z:4,o:.4,st:3,ln:0,ds:''},neon:{c:'#e8475f',z:4,o:1,st:3},spray:{c:'#3b5bdb',z:5,o:1}};
+const BFLD={pen:['st','tp','pr','z','o'],cal:['st','an','ct','z','o'],marker:['st','z','o','ds'],pencil:['pr','z','o'],hl:['st','z','o','ln','ds'],neon:['st','z','o'],spray:['z','o']};
+const BLAB={st:['Стабілізація',0,8,1],tp:['Гострота кінчика',0,1,.01],pr:['Чутливість до натиску',0,1,.01],z:['Товщина',1,24,.5],o:['Насиченість',.05,1,.01],an:['Кут пера',0,175,5],ct:['Контраст штриха',0,1,.01]};
 const ULS=[['line','Пряма'],['double','Подвійна'],['wavy','Хвиля'],['zig','Зигзаг'],['dash','Штрихи'],['dot','Крапки'],['mark','Маркер']];
 const SHAPES=[['ell','Коло'],['rect','Квадрат'],['rrect','Заокруглений'],['tri','Трикутник'],['dia','Ромб'],['star','Зірка'],['heart','Серце'],['bubble','Репліка'],['line','Лінія'],['arrow','Стрілка']];
 const FILLS=[['none','Контур'],['soft','Напівпрозора'],['solid','Заливка']];
@@ -430,12 +450,13 @@ const BUILTIN=[
 /* ---------- geometry for strokes ---------- */
 const circ=(x,y,r)=>`M${f1(x-r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2*r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2*r)} 0`;
 function smooth(p){if(!p.length)return'';if(p.length===1)return`M${f1(p[0][0])} ${f1(p[0][1])}l.1 0`;let d=`M${f1(p[0][0])} ${f1(p[0][1])}`;for(let i=1;i<p.length-1;i++){d+=`Q${f1(p[i][0])} ${f1(p[i][1])} ${f1((p[i][0]+p[i+1][0])/2)} ${f1((p[i][1]+p[i+1][1])/2)}`}const l=p[p.length-1];return d+`L${f1(l[0])} ${f1(l[1])}`}
-function outline(pts,z,mode){
- const n=pts.length;
+function outline(pts,z,mode,q){
+ q=q||{};const n=pts.length,an=(q.an??45)*Math.PI/180,ca=Math.cos(an),sa=Math.sin(an),ct=q.ct??1,pr=q.pr??1;let cum=null,T=0,tm=1;
+ if(q.tp!=null&&n>1){cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));T=z*(.5+q.tp*5);tm=1-q.tp*.85}
  if(n<2){const p=pts[0];return circ(p[0],p[1],z*(.3+.95*(p[2]??.5))/2)}
  const L=[],R=[];let w0=0,wn=0;
  for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
-  let w;if(mode==='cal'){w=z*(.18+1.25*Math.abs(dx*.7071+dy*.7071))}else{w=z*(.3+.95*(pts[i][2]??.5));const t=Math.min(i,n-1-i);if(t<4)w*=.55+.45*t/4}
+  let w;if(mode==='cal'){const lo=1-ct*.82;w=z*(lo+(1+ct*.43-lo)*Math.abs(dx*ca+dy*sa))}else{w=z*((.3+.95*(pts[i][2]??.5))*pr+.775*(1-pr));if(cum){const dd=Math.min(cum[i],cum[n-1]-cum[i]);if(dd<T)w*=tm+(1-tm)*dd/T}else{const t=Math.min(i,n-1-i);if(t<4)w*=.55+.45*t/4}}
   const nx=-dy*w/2,ny=dx*w/2;L.push([pts[i][0]+nx,pts[i][1]+ny]);R.push([pts[i][0]-nx,pts[i][1]-ny]);if(i===0)w0=w;if(i===n-1)wn=w}
  const ring=L.concat(R.reverse());let d=`M${f1(ring[0][0])} ${f1(ring[0][1])}`;
  for(let i=1;i<ring.length-1;i++)d+=`Q${f1(ring[i][0])} ${f1(ring[i][1])} ${f1((ring[i][0]+ring[i+1][0])/2)} ${f1((ring[i][1]+ring[i+1][1])/2)}`;
@@ -448,15 +469,15 @@ function ulD(L,st,z){
  if(st==='wavy'||st==='zig'){const per=z*4+10,amp=z*.9+3;let d='M0 0';if(st==='wavy'){for(let x=2;x<=L;x+=2)d+=`L${f1(x)} ${f1(Math.sin(x/per*2*Math.PI)*amp)}`}else{let k=1;for(let x=per/2;x<=L;x+=per/2,k=-k)d+=`L${f1(x)} ${f1(amp*k)}`}return d}
  return`M0 0H${f1(L)}`}
 function strokeSVG(s,col){
- const c=esc(col||s.c),z=s.z,p=s.p;
+ const c=esc(col||s.c),z=s.z,p=s.p,op=s.o!=null&&s.o<1?` opacity="${s.o}"`:'';
  switch(s.b){
-  case 'pen':case 'cal':return`<path d="${outline(p,z,s.b)}" fill="${c}"/>`;
-  case 'marker':return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z*1.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  case 'hl':return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z*4}" stroke-linecap="square" stroke-linejoin="round" opacity=".35" style="mix-blend-mode:multiply"/>`;
-  case 'pencil':return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${Math.max(1.4,z*.75)}" stroke-linecap="round" stroke-linejoin="round" opacity=".8" filter="url(#fPnc)"/>`;
+  case 'pen':case 'cal':return`<path d="${outline(p,z,s.b,s)}" fill="${c}"${op}/>`;
+  case 'marker':{const w=z*1.6;return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${s.ds==='dot'?` stroke-dasharray="0 ${f1(w*1.9)}"`:s.ds==='dash'?` stroke-dasharray="${f1(w*2.2)} ${f1(w*2.1)}"`:''}${op}/>`}
+  case 'hl':{const w=z*4;return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="${s.ds==='dot'?'round':s.ds==='dash'?'butt':'square'}" stroke-linejoin="round"${s.ds==='dot'?` stroke-dasharray="0 ${f1(w*1.5)}"`:s.ds==='dash'?` stroke-dasharray="${f1(w*1.6)} ${f1(w*1.1)}"`:''} opacity="${s.o??.35}" style="mix-blend-mode:multiply"/>`}
+  case 'pencil':if(s.pr!=null)return`<path d="${outline(p,Math.max(1.4,z*.75),'pencil',{pr:s.pr,tp:.25})}" fill="${c}" opacity="${f2(.8*(s.o??1))}" filter="url(#fPnc)"/>`;return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${Math.max(1.4,z*.75)}" stroke-linecap="round" stroke-linejoin="round" opacity=".8" filter="url(#fPnc)"/>`;
   case 'dash':return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z}" stroke-linecap="round" stroke-dasharray="${z*2.6} ${z*2.4}"/>`;
-  case 'neon':return`<g filter="url(#fGlow)"><path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z*1.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${smooth(p)}" fill="none" stroke="#fff" stroke-width="${Math.max(1,z*.45)}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></g>`;
-  case 'spray':{const r=rng(s.id);let o='';for(const q of p)for(let k=0;k<5;k++){const a=r()*6.283,rr=Math.sqrt(r())*z*2;o+=`<circle cx="${f1(q[0]+Math.cos(a)*rr)}" cy="${f1(q[1]+Math.sin(a)*rr)}" r="${f1((.4+r()*.7)*Math.max(.8,z/5))}"/>`}return`<g fill="${c}" opacity=".85">${o}</g>`}
+  case 'neon':return`<g filter="url(#fGlow)"${op}><path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z*1.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${smooth(p)}" fill="none" stroke="#fff" stroke-width="${Math.max(1,z*.45)}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></g>`;
+  case 'spray':{const r=rng(s.id);let o='';for(const q of p)for(let k=0;k<5;k++){const a=r()*6.283,rr=Math.sqrt(r())*z*2;o+=`<circle cx="${f1(q[0]+Math.cos(a)*rr)}" cy="${f1(q[1]+Math.sin(a)*rr)}" r="${f1((.4+r()*.7)*Math.max(.8,z/5))}"/>`}return`<g fill="${c}" opacity="${f2(.85*(s.o??1))}">${o}</g>`}
   case 'u':{const a=p[0],b=p[p.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),deg=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
    let at=`stroke="${c}" stroke-width="${z}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
    if(s.st==='dash')at+=` stroke-dasharray="${z*3} ${z*2.2}"`;if(s.st==='dot')at+=` stroke-dasharray="0 ${z*2.4}"`;
@@ -668,13 +689,19 @@ function buildTools(){
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;
  if(t==='sticker')return stickerDlg();if(t==='photo')return photoDlg();if(t==='chart')return chartDlg();
  P.tool=t;savePref();if(t!=='sel'&&t!=='text'){selId=null;grp=[];drawSel()}document.activeElement?.blur?.();buildTools();syncEditable()});
-const pvStroke=(b)=>{const pts=[];for(let i=0;i<=24;i++)pts.push([4+i*2,12+Math.sin(i/24*Math.PI*2)*6,.3+.5*Math.sin(i/24*Math.PI)]);return`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b,c:P.color,z:b==='hl'?2.5:3,p:pts})}</svg>`};
+function bOf(b){P.bs=P.bs||{};if(!BDEF[b])b='pen';return P.bs[b]||(P.bs[b]={...BDEF[b]})}
+const curB=()=>bOf(P.brush),curCol=()=>P.tool==='brush'?curB().c:P.color;
+function bAttr(b,B){const o={o:B.o};for(const k of ['pr','tp','an','ct'])if(k in BDEF[b])o[k]=B[k];if(B.ds)o.ds=B.ds;return o}
+const pvStroke=(b)=>{const B=bOf(b),pts=[];for(let i=0;i<=24;i++)pts.push([4+i*2,12+Math.sin(i/24*Math.PI*2)*6,.3+.5*Math.sin(i/24*Math.PI)]);return`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b,...bAttr(b,B),c:B.c,z:Math.min(B.z,b==='hl'?2.5:b==='cal'?5:3.5),p:pts})}</svg>`};
+const I_SET='<path d="M4 7h9m5 0h2M4 17h3m5 0h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/>';
 const pvUl=st=>`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b:'u',st,c:P.color,z:2.2,p:[[4,12],[52,12]]})}</svg>`;
 const pvSh=k=>`<svg class="pv" viewBox="0 0 56 24" style="width:30px">${shapeSVG({k,c:P.color,z:2,f:P.fill},28,24).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
-function colorRow(){return COLORS.map(c=>`<button class="sw ${P.color===c?'on':''}" style="--c:${c}" data-col="${c}" aria-label="Колір ${c}"></button>`).join('')+`<input type="color" id="colPick" value="${P.color}" aria-label="Свій колір">`}
+function colorRow(){const cc=curCol();return COLORS.concat((P.pal||[]).filter(c=>!COLORS.includes(c))).map(c=>`<button class="sw ${cc===c?'on':''}" style="--c:${c}" data-col="${c}" aria-label="Колір ${c}"></button>`).join('')+`<input type="color" id="colPick" value="${/^#[0-9a-f]{6}$/i.test(cc)?cc:'#8a2350'}" aria-label="Свій колір">`}
 function buildOpts(){
  const t=P.tool;let h='';
- if(t==='brush')h=BRUSHES.map(b=>`<button class="chip ${P.brush===b[0]?'on':''}" data-brush="${b[0]}">${pvStroke(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<span class="sep"></span><input type="range" min="1" max="24" step="0.5" value="${P.size}" id="sz" aria-label="Товщина">`;
+ if(t==='brush'){if(!BDEF[P.brush]){if(P.brush==='dash')bOf('marker').ds='dash';P.brush=P.brush==='dash'?'marker':'pen'}
+  h=BRUSHES.map(b=>`<button class="chip ${P.brush===b[0]?'on':''}" data-brush="${b[0]}" ${P.brush===b[0]?'aria-label="'+b[1]+': налаштування"':''}>${pvStroke(b[0])}${b[1]}${P.brush===b[0]?ic(I_SET):''}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<span class="sep"></span><input type="range" min="1" max="24" step="0.5" value="${curB().z}" id="sz" aria-label="Товщина">`}
+ if(t!=='brush')bPopClose();
  if(t==='ul')h=ULS.map(b=>`<button class="chip ${P.ul===b[0]?'on':''}" data-ulst="${b[0]}">${pvUl(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<span class="sep"></span><input type="range" min="1" max="12" step="0.5" value="${Math.min(P.size,12)}" id="sz" aria-label="Товщина">`;
  if(t==='shape')h=SHAPES.map(b=>`<button class="chip ${P.shape===b[0]?'on':''}" data-shape="${b[0]}">${pvSh(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+FILLS.map(f=>`<button class="chip ${P.fill===f[0]?'on':''}" data-fill="${f[0]}">${f[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<input type="range" min="1" max="16" step="0.5" value="${Math.min(P.size,16)}" id="sz" aria-label="Товщина">`;
  if(t==='text')h='<span class="hint">Порожнє місце — новий текст. Торкніться тексту — виділити й тягнути, ще раз — писати. Шрифт, колір, списки й рамка — на панелі тексту.</span>';
@@ -683,17 +710,45 @@ function buildOpts(){
  if(t==='rec')h=`<span class="hint">Обведіть рамкою рукопис →</span><select id="recFont" aria-label="Шрифт результату"><option value="print" ${P.recFont==='print'?'selected':''}>Друкованими</option><option value="auto" ${P.recFont==='auto'?'selected':''}>Підібрати під мій почерк</option>${FONTS.slice(1).map(f=>`<option value="${f[0]}" ${P.recFont===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select>`;
  $('#opts').innerHTML=h}
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.brush)P.brush=d.brush;if(d.ulst)P.ul=d.ulst;if(d.shape)P.shape=d.shape;if(d.fill)P.fill=d.fill;
- if(d.col){P.color=d.col;styleTarget({c:d.col})}
+ if(d.brush){if(d.brush===P.brush){bPopToggle();return}P.brush=d.brush;if(!bPop.hidden)setTimeout(bPopShow,0)}if(d.ulst)P.ul=d.ulst;if(d.shape)P.shape=d.shape;if(d.fill)P.fill=d.fill;
+ if(d.col){if(P.tool==='brush')curB().c=d.col;else{P.color=d.col;styleTarget({c:d.col})}if(!bPop.hidden)setTimeout(bPopShow,0)}
  if(b.id==='boldB'){const o=textTarget();if(o)styleTarget({bold:!o.bold})}
  savePref();const sc=$('#opts').scrollLeft;buildOpts();$('#opts').scrollLeft=sc});
 $('#opts').addEventListener('input',e=>{const t=e.target;
- if(t.id==='sz')P.size=+t.value;if(t.id==='erSz')P.er=+t.value;
- if(t.id==='colPick'){P.color=t.value;styleTarget({c:t.value})}
+ if(t.id==='sz'){if(P.tool==='brush')curB().z=+t.value;else P.size=+t.value}if(t.id==='erSz')P.er=+t.value;
+ if(t.id==='colPick'){if(P.tool==='brush')curB().c=t.value;else{P.color=t.value;styleTarget({c:t.value})}}
  savePref()});
 $('#opts').addEventListener('change',e=>{const t=e.target;
  if(t.id==='fontSel'){P.font=t.value;styleTarget({font:t.value})}if(t.id==='fsSel'){P.fs=+t.value;styleTarget({fs:+t.value})}if(t.id==='recFont')P.recFont=t.value;
  if(t.id==='colPick')buildOpts();savePref()});
+/* ---------- brush settings ---------- */
+const bPop=$('#bPop');
+function bPopClose(){if(bPop)bPop.hidden=true}
+function bPopToggle(){if(bPop.hidden)bPopShow();else bPopClose()}
+const bFmt=(k,v)=>k==='st'?String(v):k==='z'?(+v).toFixed(1):k==='an'?v+'°':Math.round(v*100)+'%';
+function bPv(){const b=P.brush,B=curB(),pts=[];for(let i=0;i<=40;i++)pts.push([16+i*6.7,34+Math.sin(i/40*Math.PI*2)*17,.2+.7*Math.sin(i/40*Math.PI)]);return strokeSVG({id:'bpv',b,...bAttr(b,B),c:B.c,z:B.z,p:pts})}
+function bPopShow(){const b=P.brush,B=curB(),nm=(BRUSHES.find(x=>x[0]===b)||[0,''])[1];let h=`<div class="bph"><b>${nm}</b><button data-b="reset">Скинути</button></div><svg class="bpv" id="bPv" viewBox="0 0 300 68">${bPv()}</svg>`;
+ for(const k of BFLD[b]){
+  if(k==='ds'){h+=`<div class="brow"><div class="bl">Лінія</div><div class="bseg">${[['','M6 12c8-9 14 9 22 0s14 9 22 0',''],['dot','M6 12c8-9 14 9 22 0s14 9 22 0','0 5'],['dash','M6 12c8-9 14 9 22 0s14 9 22 0','7 5']].map(q=>`<button class="${(B.ds||'')===q[0]?'on':''}" data-ds="${q[0]}" aria-label="${q[0]==='dot'?'Крапки':q[0]==='dash'?'Штрихи':'Суцільна'}"><svg viewBox="0 0 56 24" width="56" height="24"><path d="${q[1]}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" ${q[2]?`stroke-dasharray="${q[2]}"`:''}/></svg></button>`).join('')}</div></div>`;continue}
+  if(k==='ln'){h+=`<div class="brow"><div class="bl">Пряма лінія<button class="btog ${B.ln?'on':''}" data-b="ln" role="switch" aria-checked="${!!B.ln}" aria-label="Пряма лінія"></button></div></div>`;continue}
+  const L=BLAB[k];h+=`<div class="brow"><div class="bl">${L[0]}<span class="bstep">${k==='z'?'<button data-b="z-" aria-label="Тонше">−</button>':''}<span id="bv_${k}">${bFmt(k,B[k])}</span>${k==='z'?'<button data-b="z+" aria-label="Товще">+</button>':''}</span></div><input type="range" data-k="${k}" min="${L[1]}" max="${L[2]}" step="${L[3]}" value="${B[k]}" aria-label="${L[0]}"></div>`}
+ const pal=COLORS.concat((P.pal||[]).filter(c=>!COLORS.includes(c)));
+ h+=`<div class="brow"><div class="bl">Колір${(P.pal||[]).includes(B.c)?'<button class="blink" data-b="delcol">Прибрати цей колір</button>':''}</div><div class="bpal">${pal.map(c=>`<button class="sw ${B.c===c?'on':''}" style="--c:${c}" data-bc="${c}" aria-label="Колір ${c}"></button>`).join('')}<label class="sw badd" aria-label="Додати свій колір">+<input type="color" id="bCol" value="${/^#[0-9a-f]{6}$/i.test(B.c)?B.c:'#8a2350'}"></label></div></div>`;
+ bPop.innerHTML=h;bPop.hidden=false;const chip=$('#opts [data-brush].on'),o=$('#opts').getBoundingClientRect(),w=bPop.offsetWidth,l=chip?chip.getBoundingClientRect().left:8;
+ bPop.style.top=(o.bottom+6)+'px';bPop.style.left=Math.max(8,Math.min(innerWidth-w-8,l))+'px';bPop.style.maxHeight=Math.max(200,innerHeight-o.bottom-18)+'px'}
+function bChanged(full){savePref();const sc=$('#opts').scrollLeft;buildOpts();$('#opts').scrollLeft=sc;if(full)bPopShow();else{const v=$('#bPv');if(v)v.innerHTML=bPv()}}
+bPop.addEventListener('input',e=>{const t=e.target,B=curB();if(t.dataset.k){const k=t.dataset.k;B[k]=+t.value;const v=$('#bv_'+k);if(v)v.textContent=bFmt(k,B[k]);const pv=$('#bPv');if(pv)pv.innerHTML=bPv()}
+ if(t.id==='bCol'){B.c=t.value;const pv=$('#bPv');if(pv)pv.innerHTML=bPv()}});
+bPop.addEventListener('change',e=>{const t=e.target,B=curB();if(t.id==='bCol'){B.c=t.value;P.pal=(P.pal||[]).filter(c=>c!==t.value);if(!COLORS.includes(t.value))P.pal.push(t.value);if(P.pal.length>14)P.pal.shift();return bChanged(1)}if(t.dataset.k)bChanged(0)});
+bPop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,B=curB();
+ if(d.b==='reset'){P.bs[P.brush]={...BDEF[P.brush],c:B.c};return bChanged(1)}
+ if(d.b==='z-'||d.b==='z+'){B.z=Math.max(1,Math.min(24,Math.round((B.z+(d.b==='z+'?.5:-.5))*2)/2));return bChanged(1)}
+ if(d.b==='ln'){B.ln=B.ln?0:1;return bChanged(1)}
+ if(d.b==='delcol'){P.pal=(P.pal||[]).filter(c=>c!==B.c);B.c=COLORS[0];return bChanged(1)}
+ if(d.ds!==undefined){B.ds=d.ds;return bChanged(1)}
+ if(d.bc){B.c=d.bc;return bChanged(1)}});
+addEventListener('pointerdown',e=>{if(!bPop.hidden&&!e.target.closest('#bPop,#opts [data-brush]'))bPopClose()},true);
+addEventListener('resize',()=>{if(!bPop.hidden)bPopShow()});
 function textTarget(){const o=byId(selId)||byId(editId);return o&&o.t==='txt'?o:null}
 function styleTarget(ch){const o=byId(selId)||byId(editId);if(!o)return;if(o.t!=='txt'&&!('c' in ch))return;snapshot();Object.assign(o,ch);
  if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);o.h=el.offsetHeight}drawSel()}else reObj(o);dirty()}
@@ -1018,10 +1073,14 @@ function startTool(e){
    up(){live.innerHTML='';if(L.length<4)return;const ids=lassoPick(L);if(!ids.length)return toast('У ласо нічого не потрапило');setGrp(ids)},cancel(){live.innerHTML=''}};
   return}
  if(t==='brush'){
-  const s={t:'s',id:uid(),b:P.brush,c:P.color,z:P.size,p:[]};const add=ev=>{const q=pt(ev),pr=ev.pointerType==='pen'?(ev.pressure||.5):.5,l=s.p[s.p.length-1];if(!l||Math.hypot(q.x-l[0],q.y-l[1])>.8/vs)s.p.push([f1(q.x),f1(q.y),Math.round(pr*100)/100])};
+  const B=curB(),s={t:'s',id:uid(),b:P.brush,c:B.c,z:B.z,...bAttr(P.brush,B),p:[]},k=1-Math.min(8,B.st||0)*.1,line=P.brush==='hl'&&B.ln;let fx=null,fy=0,raw=null;
+  const add=ev=>{const q=pt(ev),pr=ev.pointerType==='pen'?(ev.pressure||.5):.5;raw=[q.x,q.y,pr];if(fx==null){fx=q.x;fy=q.y}else{fx+=(q.x-fx)*k;fy+=(q.y-fy)*k}
+   if(line){if(!s.p.length)s.p.push([f1(q.x),f1(q.y),.5]);else{const a=s.p[0];let ex=q.x,ey=q.y;const ang=Math.abs(Math.atan2(ey-a[1],ex-a[0])*180/Math.PI);if(ang<6||ang>174)ey=a[1];else if(Math.abs(ang-90)<6)ex=a[0];s.p[1]=[f1(ex),f1(ey),.5]}return}
+   const l=s.p[s.p.length-1];if(!l||Math.hypot(fx-l[0],fy-l[1])>.8/vs)s.p.push([f1(fx),f1(fy),Math.round(pr*100)/100])};
+  const fin=()=>{if(line||!raw||k>=1)return;const l=s.p[s.p.length-1];if(l&&Math.hypot(raw[0]-l[0],raw[1]-l[1])>.8/vs){s.p.push([f1((raw[0]+l[0])/2),f1((raw[1]+l[1])/2),l[2]]);s.p.push([f1(raw[0]),f1(raw[1]),l[2]])}};
   add(e);const draw=()=>{raf=0;live.innerHTML=strokeSVG(s)};draw();
   op={id,move(ev){const list=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];for(const c of (list.length?list:[ev]))add(c);if(!raf)raf=requestAnimationFrame(draw)},
-   up(){cancelAnimationFrame(raf);raf=0;live.innerHTML='';snapshot();data.items.push(s);ink.insertAdjacentHTML('beforeend',strokeSVG(s));dirty()},cancel(){cancelAnimationFrame(raf);raf=0}};return}
+   up(){cancelAnimationFrame(raf);raf=0;live.innerHTML='';fin();snapshot();data.items.push(s);ink.insertAdjacentHTML('beforeend',strokeSVG(s));dirty()},cancel(){cancelAnimationFrame(raf);raf=0}};return}
  if(t==='ul'){const s={t:'s',id:uid(),b:'u',st:P.ul,c:P.color,z:Math.min(P.size,12),p:[[f1(p.x),f1(p.y)],[f1(p.x),f1(p.y)]]};
   op={id,move(ev){const q=pt(ev);let ex=q.x,ey=q.y;const ang=Math.atan2(ey-p.y,ex-p.x)*180/Math.PI;if(Math.abs(ang)<7||Math.abs(Math.abs(ang)-180)<7)ey=p.y;s.p[1]=[f1(ex),f1(ey)];live.innerHTML=strokeSVG(s)},
    up(){live.innerHTML='';const a=s.p[0],b=s.p[1];if(Math.hypot(b[0]-a[0],b[1]-a[1])<6)return;snapshot();data.items.push(s);renderInk();dirty()}};return}
