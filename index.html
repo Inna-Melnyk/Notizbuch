@@ -114,8 +114,7 @@ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -10px rgba(40,10,25,.
 .o-txt{display:flex;flex-direction:column}
 .o-txt .t{flex:1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.3;outline:none;padding:2px 4px .9em;-webkit-user-select:text;user-select:text;cursor:text}
 .o-txt .t>div{position:relative;min-height:1em}
-#pxCar{position:fixed;width:2px;border-radius:1px;pointer-events:none;z-index:6;animation:pxb 1.1s steps(1) infinite}@keyframes pxb{50%{opacity:0}}
-.o-txt .t.pxed,.o-txt .t[contenteditable=true]:focus{box-shadow:0 0 0 1px rgba(242,178,58,.7);border-radius:4px}
+.o-txt .t[contenteditable=true]:focus{box-shadow:0 0 0 1px rgba(242,178,58,.7);border-radius:4px}
 .t.ph>div:first-child::after{content:"Пишіть тут…";color:#a99;pointer-events:none}
 .t.l-bullet>div,.t.l-dash>div,.t.l-num>div,.t.l-check>div{padding-left:1.3em}
 .t.l-bullet>div::before{content:"•";position:absolute;left:.3em}
@@ -698,8 +697,8 @@ $('#opts').addEventListener('change',e=>{const t=e.target;
 function textTarget(){const o=byId(selId)||byId(editId);return o&&o.t==='txt'?o:null}
 function styleTarget(ch){const o=byId(selId)||byId(editId);if(!o)return;if(o.t!=='txt'&&!('c' in ch))return;snapshot();Object.assign(o,ch);
  if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);o.h=el.offsetHeight}drawSel()}else reObj(o);dirty()}
-function syncEditable(){const arm=armOK();for(const el of objs.querySelectorAll('.o-txt .t')){const id=el.parentNode.dataset.id;el.contentEditable=!(px&&px.id===id)&&(id===editId||(arm&&id===selId)||document.activeElement===el)?'true':'false'}}
-function armOK(){return HASTOUCH&&lastPT==='touch'&&!penRecent()&&!noScr()&&!grp.length&&(P.tool==='sel'||P.tool==='text')}
+function syncEditable(){const arm=armOK();for(const el of objs.querySelectorAll('.o-txt .t')){const id=el.parentNode.dataset.id;el.contentEditable=id===editId||(arm&&id===selId)||document.activeElement===el?'true':'false'}}
+function armOK(){return HASTOUCH&&lastPT==='touch'&&!penRecent()&&!grp.length&&(P.tool==='sel'||P.tool==='text')}
 
 /* selection */
 function select(id){selId=id;grp=[];syncEditable();if(id){const o=byId(id);if(o?.t==='txt'){P.font=o.font;P.fs=o.fs}}drawSel()}
@@ -744,12 +743,12 @@ $('#selbar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');i
  if(a==='back'){it.splice(it.indexOf(o),1);it.unshift(o)}
  if(a==='flip')o.fx=!o.fx;
  renderObjs();dirty()});
-function editAt(id,cx,cy){if(px)pxEnd();editId=id;syncEditable();const t=elOf(id)?.querySelector('.t');if(!t)return;t.focus({preventScroll:true});let r=null;
+function editAt(id,cx,cy){editId=id;syncEditable();const t=elOf(id)?.querySelector('.t');if(!t)return;t.focus({preventScroll:true});let r=null;
  if(cx!=null){try{if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(cx,cy);else if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(cx,cy);if(c){r=document.createRange();r.setStart(c.offsetNode,c.offset)}}}catch(_){r=null}}
  if(!r||!t.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false)}
  const s=getSelection();s.removeAllRanges();s.addRange(r);placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
-function endEdit(){if(px)return pxEnd();const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();editId=null;syncEditable()}
-objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;focusT=Date.now();if(lastPT==='pen'&&HASTOUCH)penTextT=Date.now();editId=ob.dataset.id;if(lastPT==='touch')pxWatch(editId);snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
+function endEdit(){const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();editId=null;syncEditable()}
+objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;focusT=Date.now();if(lastPT==='pen'&&HASTOUCH)penTextT=Date.now();editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
 objs.addEventListener('beforeinput',e=>{if(!typed&&editVia!=='pen'&&/^(insert|delete)/.test(e.inputType||'')){typed=true;setTimeout(()=>{placeTbar();ensureCaret()},0)}});
 objs.addEventListener('input',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;const t=e.target;
  if(t.firstChild&&t.firstChild.nodeType===3){t.innerHTML=clean(t.innerHTML);const r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}
@@ -771,7 +770,7 @@ const STLIM={bw:[0,12,1],rad:[0,40,2],pad:[0,40,2]};const hex6=c=>/^#[0-9a-f]{6}
 const LISTS=[['','Без списку'],['bullet','•  Крапки'],['dash','–  Риски'],['num','1.  Номери'],['check','☐  Чекбокси']];
 function tObj(){if(!data)return null;const o=byId(editId)||byId(selId);return o&&o.t==='txt'?o:null}
 function tEl(o){const el=elOf(o.id);return el?{el,t:el.querySelector('.t')}:null}
-function isEditing(o){if(o&&px&&px.id===o.id)return true;const a=document.activeElement;return !!(o&&editId===o.id&&a&&a.classList&&a.classList.contains('t')&&a.closest('.obj')?.dataset.id===o.id)}
+function isEditing(o){const a=document.activeElement;return !!(o&&editId===o.id&&a&&a.classList&&a.classList.contains('t')&&a.closest('.obj')?.dataset.id===o.id)}
 function syncHTML(o){const x=tEl(o);if(!x)return;o.html=clean(x.t.innerHTML);o.text=x.t.innerText.replace(/\n+$/,'');x.t.classList.toggle('ph',!o.text.trim())}
 function restyle(o){const x=tEl(o);if(!x)return;styleText(x.t,o);styleBox(x.el,o);o.h=x.el.offsetHeight;drawSel();dirty()}
 function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isCollapsed)return false;const x=tEl(o);return !!x&&x.t.contains(g.getRangeAt(0).commonAncestorContainer)}
@@ -779,95 +778,24 @@ function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isC
 const DBG=/[?&]debug/.test(location.search);let dbgEl=null,dbgL=[],dbgT0=Date.now();
 function dbg(m){if(!DBG)return;if(!dbgEl){dbgEl=document.createElement('pre');dbgEl.style.cssText='position:fixed;right:4px;top:190px;z-index:99;margin:0;padding:4px 6px;background:rgba(0,0,0,.78);color:#7CFC9A;font:11px/1.25 ui-monospace,Menlo,monospace;pointer-events:none;border-radius:6px;max-width:46vw;white-space:pre-wrap';document.body.appendChild(dbgEl)}
  dbgL.push(((Date.now()-dbgT0)/1000).toFixed(2)+' '+m);if(dbgL.length>16)dbgL.shift();dbgEl.textContent=dbgL.join('\n')}
-if(DBG){const kind=t=>!t||!t.closest?'?':t.id==='pxIn'?'PROXY':t.id==='pxKk'?'PW':t.closest('.t')?'text'+(t.closest('.t').isContentEditable?'(ed)':''):t.closest('#tbar')?'bar':t.closest('#vp')?'page':'ui';
+if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t').isContentEditable?'(ed)':''):t.closest('#tbar')?'bar':t.closest('#vp')?'page':'ui';
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v10'),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v11'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
-/* After Pencil handwriting iPadOS keeps the keyboard folded for ordinary text, however focus gets there; measured on a real iPad, only e-mail and
-   password fields still get the full keyboard. So while that state lasts, the keyboard belongs to a hidden e-mail field and every key is carried
-   over into the text box by hand: the box itself is not focused, the caret is drawn by the app. */
-let PXS='\u200b';let px=null,pxEl=null,pxCar=null,pxPre=false,pxRaf=0,pxBackT=0,forcePx=false;
-function pxT(){const el=px&&elOf(px.id);return el?el.querySelector('.t'):null}
-function pxLines(t){if(!t.firstChild||[...t.childNodes].some(n=>n.nodeType!==1||n.tagName!=='DIV')){const d=document.createElement('div');while(t.firstChild)d.appendChild(t.firstChild);if(!d.firstChild)d.appendChild(document.createElement('br'));t.appendChild(d)}return [...t.children]}
-function pxPos(d,off){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let n,pos=0;while(n=w.nextNode()){const L=n.nodeValue.length;if(L&&off<=pos+L)return{n,o:off-pos};pos+=L}return null}
-function pxCur(){const t=pxT();if(!t)return null;const L=pxLines(t);px.li=Math.max(0,Math.min(px.li,L.length-1));const d=L[px.li];px.off=Math.max(0,Math.min(px.off,d.textContent.length));return{t,L,d}}
-function pxIns(s){const parts=String(s).replace(/\r\n?/g,'\n').split('\n');parts.forEach((q,i)=>{if(i)pxEnter();if(!q)return;const c=pxCur();if(!c)return;const p=pxPos(c.d,px.off);
-  if(p)p.n.insertData(p.o,q);else{for(const b of c.d.querySelectorAll('br'))b.remove();c.d.appendChild(document.createTextNode(q))}px.off+=q.length})}
-function pxBack(){const c=pxCur();if(!c)return;const d=c.d;
- if(px.off>0){const p=pxPos(d,px.off);if(!p)return;const v=p.n.nodeValue;let k=1;if(p.o>=2&&/[\udc00-\udfff]/.test(v[p.o-1])&&/[\ud800-\udbff]/.test(v[p.o-2]))k=2;p.n.deleteData(p.o-k,k);px.off-=k;if(!d.textContent.length)d.innerHTML='<br>';return}
- if(px.li>0){const pv=c.L[px.li-1],len=pv.textContent.length;if(d.textContent.length){if(!len)pv.innerHTML='';while(d.firstChild)pv.appendChild(d.firstChild)}d.remove();px.li--;px.off=len}}
-function pxEnter(){const c=pxCur();if(!c)return;const d=c.d,nd=document.createElement('div');if(px.off<d.textContent.length){const p=pxPos(d,px.off),r=document.createRange();r.setStart(p.n,p.o);r.setEnd(d,d.childNodes.length);nd.appendChild(r.extractContents())}
- if(!d.textContent.length)d.innerHTML='<br>';if(!nd.textContent.length)nd.innerHTML='<br>';d.after(nd);px.li++;px.off=0}
-function pxFromRange(r){const c=pxCur();if(!c)return false;if(!r||!c.t.contains(r.startContainer))return false;let d=r.startContainer;while(d&&d.parentNode!==c.t)d=d.parentNode;const li=c.L.indexOf(d);if(li<0)return false;
- const a=document.createRange();a.selectNodeContents(d);a.setEnd(r.startContainer,r.startOffset);px.li=li;px.off=a.toString().length;return true}
-function pxAt(x,y){let r=null;if(x!=null){try{if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);else if(document.caretPositionFromPoint){const q=document.caretPositionFromPoint(x,y);if(q){r=document.createRange();r.setStart(q.offsetNode,q.offset)}}}catch(_){r=null}}
- if(!pxFromRange(r)){const c=pxCur();if(c){px.li=c.L.length-1;px.off=c.L[px.li].textContent.length}}}
-function pxRect(){const t=pxT();if(!t)return null;const d=t.children[Math.min(px.li,t.children.length-1)];if(!d)return t.getBoundingClientRect();const p=pxPos(d,Math.min(px.off,d.textContent.length));
- if(p){const r=document.createRange();let q=null;if(p.o>0){r.setStart(p.n,p.o-1);r.setEnd(p.n,p.o);const cs=r.getClientRects();q=cs[cs.length-1];if(q&&(q.height||q.width))return{left:q.right,top:q.top,bottom:q.bottom,height:q.height}}
-  r.setStart(p.n,p.o);r.setEnd(p.n,Math.min(p.n.nodeValue.length,p.o+1));q=r.getClientRects()[0];if(q)return{left:q.left,top:q.top,bottom:q.bottom,height:q.height}}
- const b=d.querySelector('br'),q=b&&b.getClientRects()[0];if(q&&q.height)return{left:q.left,top:q.top,bottom:q.bottom,height:q.height};
- const g=d.getBoundingClientRect(),cs=getComputedStyle(d),k=vs,h=Math.min(g.height,parseFloat(cs.fontSize)*1.25*k),al=cs.textAlign,pl=parseFloat(cs.paddingLeft)*k;
- return{left:al==='center'?g.left+g.width/2:al==='right'||al==='end'?g.right-1:g.left+pl,top:g.top,bottom:g.top+h,height:h}}
-function pxShow(){if(!px){if(pxCar)pxCar.hidden=true;return}if(editId!==px.id||!byId(px.id)||!pxT())return pxEnd();
- if(!pxCar){pxCar=document.createElement('div');pxCar.id='pxCar';document.body.appendChild(pxCar)}pxT().classList.add('pxed');const r=pxRect(),v=vp.getBoundingClientRect();
- if(!r||r.bottom<v.top||r.top>v.bottom||r.left<v.left||r.left>v.right)pxCar.hidden=true;else{pxCar.hidden=false;pxCar.style.left=Math.round(r.left-1)+'px';pxCar.style.top=r.top+'px';pxCar.style.height=r.height+'px';pxCar.style.background=(byId(px.id)||{}).c||'#8a2350'}
- if(!pxRaf)pxRaf=requestAnimationFrame(()=>{pxRaf=0;if(px)pxShow()})}
-function pxAfter(){if(!px)return;const o=byId(px.id),ob=elOf(px.id);if(!o||!ob)return;syncHTML(o);o.h=ob.offsetHeight;drawSel();dirty();if(pxCar){pxCar.style.animation='none';pxCar.offsetWidth;pxCar.style.animation=''}if(!typed){typed=true;setTimeout(placeTbar,0)}pxShow();ensureCaret()}
-/* On the real iPad a bare e-mail field kept the keyboard while the first hidden one here lost it, and it is not known which detail decides (size,
-   opacity, attributes, content). The variants go from the least to the most visible; the first one that keeps the keyboard is remembered. */
-const PXH='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;z-index:-1',PXB='position:fixed;left:8px;top:150px;width:60px;height:22px;font-size:16px;background:#fff;color:#000;border:1px solid #888;z-index:98;overflow:hidden;opacity:';
-const PXV=[{css:PXH,z:1},{css:PXH,z:0},{css:PXB+'.01;pointer-events:none',z:1},{css:PXB+'.4',z:1},{css:PXB+'.4',z:0}];let pxVi=0,pxVok=false,pxPw=false;
-try{const m=/^v2:(\d)$/.exec(localStorage.getItem('nbPxVar')||'');if(m&&PXV[+m[1]]){pxVi=+m[1];pxVok=true}}catch(_){}
-function pxMake(){if(pxEl){pxSw=true;pxEl.remove();pxSw=false}const V=PXV[pxVi];PXS=V.z?'\u200b':'';pxEl=document.createElement('input');pxEl.setAttribute('type','email');pxEl.id='pxIn';
- pxEl.style.cssText=V.css;document.body.appendChild(pxEl);
- pxEl.addEventListener('beforeinput',e=>{if(!px)return;const ty=e.inputType||'';if(e.isComposing||ty==='insertCompositionText'||!e.cancelable)return;const br=ty==='insertLineBreak'||ty==='insertParagraph',del=/^delete/.test(ty);
-  if(!br&&!del&&!(ty.startsWith('insert')&&e.data!=null))return;e.preventDefault();pxPre=true;setTimeout(()=>pxPre=false,0);
-  if(br)pxEnter();else if(del){if(/Backward/.test(ty)&&Date.now()-pxBackT>25)pxBack()}else pxIns(e.data);pxAfter()});
- const fromVal=()=>{if(!px)return;const v=pxEl.value;if(v===PXS)return;if(v==='')pxBack();else pxIns(v.split(PXS).join(''));pxEl.value=PXS;pxAfter()};
- pxEl.addEventListener('input',e=>{if(pxPre){pxPre=false;pxEl.value=PXS;return}if(e.isComposing)return;fromVal()});pxEl.addEventListener('compositionend',()=>setTimeout(fromVal,0));
- pxEl.addEventListener('keydown',e=>{if(!px||e.isComposing||e.metaKey||e.ctrlKey)return;const k=e.key;
-  if(k==='Enter'){e.preventDefault();pxEnter();pxAfter()}else if(k==='Backspace'){e.preventDefault();pxBackT=Date.now();pxBack();pxAfter()}
-  else if(k==='ArrowLeft'||k==='ArrowRight'||k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();const c=pxCur();if(!c)return;
-   if(k==='ArrowLeft'){if(px.off>0)px.off--;else if(px.li>0){px.li--;px.off=1e9}}if(k==='ArrowRight'){if(px.off<c.d.textContent.length)px.off++;else if(px.li<c.L.length-1){px.li++;px.off=0}}
-   if(k==='ArrowUp'&&px.li>0)px.li--;if(k==='ArrowDown'&&px.li<c.L.length-1)px.li++;pxCur();pxShow();ensureCaret()}
-  else if(k==='Escape'){e.preventDefault();pxEnd();placeTbar()}});
- pxEl.addEventListener('blur',()=>{if(px&&!pxSw){dbg('PROXY blur');pxEnd(true)}})}
-/* the e-mail field keeps a full keyboard but does not bring a folded one back; a password field does. So the keyboard is called up through
-   a hidden password field and handed to the e-mail field (which also allows every keyboard language) as soon as it is on screen. */
-let pxKk=null,pxKT=0,pxSw=false;function pxFocus(el){pxSw=true;refocusing=true;try{el.focus({preventScroll:true})}catch(_){}refocusing=false;pxSw=false}
-function pxKick(){if(!pxKk){pxKk=document.createElement('input');pxKk.type='password';pxKk.autocomplete='off';pxKk.setAttribute('aria-hidden','true');pxKk.tabIndex=-1;pxKk.id='pxKk';pxKk.style.cssText=PXH;document.body.appendChild(pxKk);
-  pxKk.addEventListener('input',()=>{const v=pxKk.value;pxKk.value='';if(px&&v){pxIns(v);pxAfter()}});pxKk.addEventListener('keydown',e=>{if(!px)return;if(e.key==='Enter'){e.preventDefault();pxEnter();pxAfter()}else if(e.key==='Backspace'){e.preventDefault();pxBack();pxAfter()}});
-  pxKk.addEventListener('blur',()=>{if(px&&!pxSw){dbg('KICK blur');pxEnd(true)}})}
- pxKk.value='';const t0=pxKT=Date.now();dbg('KICK start kb='+kbH());pxFocus(pxKk);
- const poll=()=>{if(pxKT!==t0)return;if(!px){if(document.activeElement===pxKk)pxKk.blur();return}if(document.activeElement!==pxKk)return;const up=kbOpen();if(up||Date.now()-t0>3000){dbg(up?'KICK keyboard after '+(Date.now()-t0)+'ms':'KICK timeout');pxKT=0;if(!up){if(px&&document.activeElement===pxKk){pxEl.value=PXS;pxFocus(pxEl)}return}if(pxPw)return dbg('keys go through the password field');return setTimeout(()=>{if(!px||document.activeElement!==pxKk)return;pxEl.value=PXS;pxFocus(pxEl);const vi=pxVi;dbg('PROXY v'+vi+' takes over, kb='+kbH());
-   setTimeout(()=>{if(!px||document.activeElement!==pxEl||vi!==pxVi)return;if(kbOpen()){dbg('PROXY v'+vi+' HOLDS');if(!pxVok){pxVok=true;try{localStorage.setItem('nbPxVar','v2:'+vi)}catch(_){}}return}
-    if(pxVok)return dbg('PROXY v'+vi+' lost the keyboard');if(pxVi+1<PXV.length){pxVi++;dbg('PROXY v'+vi+' fails, trying v'+pxVi);pxKick();pxMake()}else{pxPw=true;dbg('no e-mail field keeps the keyboard');pxKick()}},750)},150)}setTimeout(poll,50)};setTimeout(poll,50)}
-function pxStart(id,x,y,pos){const o=byId(id);if(!o||o.t!=='txt')return;if(px&&px.id!==id)pxEnd();if(!pxEl)pxMake();const fresh=!px;pxEl.value=PXS;const A=document.activeElement;
- if(TOP&&!kbOpen()){if(A!==pxKk||Date.now()-pxKT>3200)pxKick()}else if(A!==pxEl&&A!==pxKk)pxFocus(pxPw&&pxKk?pxKk:pxEl)
- if(fresh){px={id,li:0,off:0};editId=id;if(selId!==id)select(id);snapshot();typed=false;editVia='touch';focusT=Date.now();P.font=o.font;P.fs=o.fs}
- editId=id;syncEditable();if(pos){px.li=pos[0];px.off=pos[1];pxCur()}else pxAt(x,y);dbg('PROXY '+(fresh?'start':'caret')+' focus='+(document.activeElement&&document.activeElement.id));pxShow();placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
-function pxEnd(fromBlur){if(!px)return;const id=px.id,o=byId(id),t=pxT();px=null;if(t)t.classList.remove('pxed');pxShow();{const a=document.activeElement;if(!fromBlur&&(a===pxEl||a===pxKk))a.blur()}if(editId===id)editId=null;closePop();
- if(o&&t){syncHTML(o);if(!o.text.trim()&&!ccOpen){data.items.splice(data.items.indexOf(o),1);if(selId===id)selId=null;grp=[];setTimeout(renderObjs)}else t.innerHTML=clean(o.html)}syncEditable();dirty();setTimeout(placeTbar,40)}
-/* where a finger starts typing: the text box itself, or the hidden field while iPadOS is still in its Pencil state */
-/* Pencil input switched off: iPadOS offers handwriting for every editable text whatever the page does, so the text box is never made editable then */
-function noScr(){return HASTOUCH&&!P.scrib&&(penSeen||penLately())}
-function penLately(){return !!penT&&Date.now()-penT<900000}
-function beginEdit(id,x,y){const viaPx=(px&&px.id===id)||noScr()||(TOP&&HASTOUCH&&(penRecent()||(forcePx&&penLately())));forcePx=false;if(viaPx)return pxStart(id,x,y);dbg('edit in text');editAt(id,x,y)}
-/* safety net: a finger put the caret into the text itself, yet a second later there is no keyboard although the Pencil was used not long ago */
-function pxWatch(id){if(!TOP||!HASTOUCH)return;setTimeout(()=>{const o=byId(id);if(!o||px||editId!==id||editVia!=='touch'||kbOpen()||!penLately())return;const a=document.activeElement;if(!a||!a.classList.contains('t')||a.closest('.obj')?.dataset.id!==id)return;
-  dbg('PROXY takeover');const g=getSelection(),r=g.rangeCount?g.getRangeAt(0):null;px={id,li:0,off:0};const ok=pxFromRange(r);const pos=ok?[px.li,px.off]:null;px=null;pxStart(id,null,null,pos)},900)}
 /* writing into text with the Pencil makes iPadOS fold the keyboard away for a long time, so by default the Pencil leaves text fields alone */
+/* inside the iPad app (a web view) the app itself can switch system handwriting off for text; the page only reports what the pencil button says */
+const NAT=(()=>{try{return window.webkit.messageHandlers.nb||null}catch(_){return null}})();let natS=null;function natSync(){const v=!!P.scrib;if(!NAT||natS===v)return;natS=v;try{NAT.postMessage({scribble:v})}catch(_){}}setTimeout(natSync,300);
 let penNoT=0;function penOff(e){return !!e&&e.pointerType==='pen'&&HASTOUCH&&!P.scrib}
 function penNo(){if(Date.now()-penNoT<8000)return;penNoT=Date.now();toast('Текст вводиться з клавіатури — торкніться пальцем. Писати Pencil у текст: олівець на панелі',4200)}
 function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}
 /* inside the Claude app the page is not told about the on-screen keyboard, so on a touch screen its height is estimated from the screen size */
 function kbEff(){const m=kbH();if(TOP)return m>KBMIN?m:0;if(m>60)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
  const est=Math.round(sh*(land?.47:.29))-Math.max(0,sh-innerHeight-(screenTop||0)>0?0:0);return Math.min(innerHeight*.6,est)}
-function syncTbar(o){{const sb=$('#tbScr');sb.hidden=!HASTOUCH;sb.classList.toggle('on',!!P.scrib)}$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed rgba(255,255,255,.6)');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
+function syncTbar(o){natSync();{const sb=$('#tbScr');sb.hidden=!HASTOUCH;sb.classList.toggle('on',!!P.scrib)}$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed rgba(255,255,255,.6)');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
  for(const [k,q] of [['b','bold'],['i','ital'],['u','und'],['s','strk']])tbar.querySelector(`[data-x="${k}"]`)?.classList.toggle('on',!!o[q]);
  tbar.querySelectorAll('[data-x="fs-"]').forEach(b=>b.style.visibility=o.fs<=8?'hidden':'');tbar.querySelectorAll('[data-x="fs+"]').forEach(b=>b.style.visibility=o.fs>=200?'hidden':'');
  tbar.querySelectorAll('.tbrow [data-v]').forEach(b=>b.classList.toggle('on',Math.round(o.fs)===+b.dataset.v));tbar.querySelectorAll('.tbrow [data-al]').forEach(b=>b.classList.toggle('on',(o.al||'left')===b.dataset.al));tbar.querySelectorAll('.tbrow [data-list]').forEach(b=>b.classList.toggle('on',(o.list||'')===b.dataset.list));
@@ -887,8 +815,8 @@ function fitPop(){if(tbPop.hidden)return;const row=tbar.querySelector('.tbrow').
 function closePop(){tbPop.hidden=true;tbKind='';document.body.classList.remove('popopen')}
 /* keep the line being typed between the panel and the on-screen keyboard */
 const TOUCH=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
-function ensureCaret(){const o=tObj();if(!isEditing(o))return;const g=getSelection();let cr;if(px){cr=pxRect();if(!cr)return}else{if(!g.rangeCount)return;cr=g.getRangeAt(0).getBoundingClientRect()}
- if(!cr.height&&!px){const n=g.anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);if(el)cr=el.getBoundingClientRect()}if(!cr.height)return;
+function ensureCaret(){const o=tObj();if(!isEditing(o))return;const g=getSelection();if(!g.rangeCount)return;let cr=g.getRangeAt(0).getBoundingClientRect();
+ if(!cr.height){const n=g.anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);if(el)cr=el.getBoundingClientRect()}if(!cr.height)return;
  const v=vp.getBoundingClientRect(),kb=kbNow(),lo=v.top+12,hi=Math.max(lo+cr.height+8,kb>60?innerHeight-kb-18:v.bottom-20);
  let d=0;if(cr.bottom>hi)d=cr.bottom-hi;else if(cr.top<lo)d=cr.top-lo;if(Math.abs(d)>2){vy-=d;applyView()}}
 function boxCSS(q){let c='';if(q.bg)c+=`background:${q.bg};`;if(q.bd&&q.bw)c+=q.bsd?(q.bsd==='b'?`border-bottom:${q.bw}px solid ${q.bd};`:`border-left:${q.bw}px solid ${q.bd};`):`border:${q.bw}px ${q.bs||'solid'} ${q.bd};`;if(q.rad)c+=`border-radius:${q.rad}px;`;if(q.sh)c+='box-shadow:0 4px 10px -4px rgba(40,10,25,.45);';c+=`padding:${Math.min(q.pad||2,8)}px ${Math.min(q.pad||4,10)}px;`;return c}
@@ -925,7 +853,7 @@ function tbClick(e){const o=tObj();const b=e.target.closest('button');if(!o||!b)
   if(['color','font','para','list','style','head'].includes(x))return openPop(x,o);
   if(x==='fs-'||x==='fs+'){snapshot();o.fs=Math.max(8,Math.min(200,Math.round(o.fs)+(x==='fs+'?2:-2)));P.fs=o.fs;restyle(o);return}
   if(x==='h'){snapshot();o.fs=+d.v;P.fs=o.fs;restyle(o);return closePop(),syncTbar(o)}
-  if(x==='scrib'){P.scrib=!P.scrib;savePref();syncTbar(o);if(noScr()&&!px&&isEditing(o)){px={id:o.id,li:0,off:0};const g=getSelection(),ok=pxFromRange(g.rangeCount?g.getRangeAt(0):null),pos=ok?[px.li,px.off]:null;px=null;pxStart(o.id,null,null,pos)}syncEditable();toast(P.scrib?'Pencil пише в текст: рукопис стає друкованим':'Pencil у текст вимкнено: текст — з клавіатури');return}
+  if(x==='scrib'){P.scrib=!P.scrib;savePref();syncTbar(o);toast(P.scrib?'Pencil пише в текст: рукопис стає друкованим':'Pencil у текст вимкнено: текст — з клавіатури');return}
   if('biu'.includes(x))return fmt(o,x);
   if(x==='dup'){snapshot();if(isEditing(o))syncHTML(o);const c=JSON.parse(JSON.stringify(o));c.id=uid();c.x=Math.min(W-c.w-8,c.x+30);c.y+=30;closePop();endEdit();data.items.push(c);renderObjs();select(c.id);dirty();return}
   if(x==='del'){snapshot();closePop();const i=data.items.indexOf(o);if(i>=0)data.items.splice(i,1);selId=null;editId=null;const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();renderObjs();dirty();return}
@@ -992,7 +920,7 @@ vp.addEventListener('pointerdown',e=>{
    if(penOff(e)){e.preventDefault();penNo();return}
    /* a finger goes into text whose keyboard is hidden (iPadOS folds it away after the Pencil and keeps it away for a running input):
       end this input completely and let the system start a new one from the finger tap, which is what brings the keyboard back */
-   if(e.pointerType==='touch'&&TOP&&HASTOUCH&&!kbOpen()&&Date.now()-focusT>500&&Date.now()-relaunchT>700){dbg('RELAUNCH');forcePx=true;relaunchT=Date.now();refocusing=true;try{ed.blur()}catch(_){}refocusing=false;editVia='touch';editId=null;syncEditable();ed.contentEditable='false';setTimeout(placeTbar,0);e.preventDefault();const sx=e.clientX,sy=e.clientY;op={id:e.pointerId,move(){},up(ev){if(!ev||ev.type!=='pointercancel')editSoon(ev||e,oid,sx,sy)}};return}
+   if(e.pointerType==='touch'&&TOP&&HASTOUCH&&!kbOpen()&&Date.now()-focusT>500&&Date.now()-relaunchT>700){dbg('RELAUNCH');relaunchT=Date.now();refocusing=true;try{ed.blur()}catch(_){}refocusing=false;editVia='touch';editId=null;syncEditable();ed.contentEditable='false';setTimeout(placeTbar,0);e.preventDefault();const sx=e.clientX,sy=e.clientY;op={id:e.pointerId,move(){},up(ev){if(!ev||ev.type!=='pointercancel')editSoon(ev||e,oid,sx,sy)}};return}
    if(e.pointerType==='pen')penTextT=Date.now();
    if(e.pointerType!=='mouse'){const pv=editVia;editVia=e.pointerType;if(typed||pv!==editVia){typed=false;closePop();setTimeout(placeTbar,0)}}return}
   return armedDown(e,oid,ed)}}
@@ -1007,7 +935,7 @@ vp.addEventListener('pointermove',e=>{
  if(op&&op.id===e.pointerId){op.last=e;op.move(e)}});
 function endPtr(e){touches.delete(e.pointerId);if(pinch){if(touches.size<2)pinch=null;return}if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}
 /* iPad Safari: stop the system from holding the next Pencil touch back while it waits for a double-tap, Scribble or text-selection gesture */
-const noTouch=e=>{if(!P.scrib&&e.changedTouches&&e.changedTouches[0]&&e.changedTouches[0].touchType==='stylus'){if(e.cancelable)e.preventDefault();return}if(e.type==='touchend'&&pendEdit){const q=pendEdit;pendEdit=null;if(e.cancelable)e.preventDefault();if(byId(q.id))beginEdit(q.id,q.x,q.y);return}if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
+const noTouch=e=>{if(!P.scrib&&e.changedTouches&&e.changedTouches[0]&&e.changedTouches[0].touchType==='stylus'){if(e.cancelable)e.preventDefault();return}if(e.type==='touchend'&&pendEdit){const q=pendEdit;pendEdit=null;if(e.cancelable)e.preventDefault();if(byId(q.id)){dbg('edit direct in touchend');editAt(q.id,q.x,q.y)}return}if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
 vp.addEventListener('touchstart',noTouch,{passive:false});vp.addEventListener('touchmove',noTouch,{passive:false});vp.addEventListener('touchend',noTouch,{passive:false});
 vp.addEventListener('dblclick',e=>e.preventDefault());
 for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault());
@@ -1111,7 +1039,7 @@ function startTool(e){
 }
 function newText(p,ev){snapshot();const tw=Math.max(120,Math.min(520,W-p.x-20));const o={t:'txt',id:uid(),x:Math.max(8,Math.min(p.x-4,W-8-tw)),y:p.y-P.fs*.75,w:tw,h:P.fs*1.4,r:0,text:'',html:'<div><br></div>',font:P.font,fs:P.fs,c:P.color};
  data.items.push(o);renderObjs();select(o.id);editSoon(ev,o.id)}
-function editSoon(ev,id,x,y){if(!ev||ev.pointerType!=='touch')return editAt(id,x,y);const pe=pendEdit={id,x,y};setTimeout(()=>{if(pendEdit===pe){pendEdit=null;dbg('edit by TIMER (no touchend)');beginEdit(id,x,y)}},90)}
+function editSoon(ev,id,x,y){if(!ev||ev.pointerType!=='touch')return editAt(id,x,y);const pe=pendEdit={id,x,y};setTimeout(()=>{if(pendEdit===pe){pendEdit=null;dbg('edit by TIMER (no touchend)');editAt(id,x,y)}},90)}
 
 /* ---------- handwriting recognition ---------- */
 let sampleP=null;try{sampleP=window.claude?.use?.('sample')??null}catch(_){sampleP=null}
