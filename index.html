@@ -1040,7 +1040,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v15'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v16'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -1168,7 +1168,7 @@ function cancelOp(){if(op&&op.cancel)op.cancel();op=null;live.innerHTML=''}
 function startPinch(){const [a,b]=[...touches.values()];const m=vpXY((a.x+b.x)/2,(a.y+b.y)/2);pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,m,vs:vs,vx:vx,vy:vy}}
 vp.addEventListener('pointerdown',e=>{
  if(e.target.closest('#selbar,.pgnav'))return;
- if(e.pointerType==='pen'&&!penSeen){penSeen=true;if(P.finger){P.finger=false;savePref();syncFinger();toast('Apple Pencil знайдено: Pencil пише, пальці гортають і масштабують')}}
+ if(e.pointerType==='pen'&&!penSeen){penSeen=true;if(P.finger){P.finger=false;savePref();syncFinger();toast('Apple Pencil знайдено: Pencil пише, пальці гортають і масштабують, гумка стирає й пальцем')}}
  if(e.pointerType==='touch'){if((penDown>0&&Date.now()-penT<1500)||Date.now()-penT<350)return;if(e.isPrimary){touches.clear();pinch=null}touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(touches.size>=2){cancelOp();startPinch();e.preventDefault();return}}
  if(op){if(e.pointerType==='touch')return;const o=op;op=null;o.up(o.last||e)}
@@ -1185,7 +1185,7 @@ vp.addEventListener('pointerdown',e=>{
   return armedDown(e,oid,ed)}}
  e.preventDefault();
  try{vp.setPointerCapture(e.pointerId)}catch(_){}
- if(e.pointerType==='touch'&&!P.finger&&!['sel','text'].includes(P.tool))return startPan(e);
+ if(e.pointerType==='touch'&&!P.finger&&!['sel','text','erase'].includes(P.tool))return startPan(e);
  startTool(e)});
 vp.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'&&touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1307,7 +1307,7 @@ function startTool(e){
     if(m==='px'){const nx=[];for(const s of data.items){const cut=ok(s)?cutStroke(s,c.x,c.y,r):null;if(cut){ch=true;if(!snap){snapshot();snap=true}nx.push(...cut)}else nx.push(s)}if(ch)data.items=nx}
     else{const before=data.items.length;const keep=data.items.filter(s=>!(ok(s)&&hitStroke(s,c.x,c.y,r)));if(keep.length!==before){if(!snap){snapshot();snap=true}data.items=keep;ch=true}}}
    if(ch&&!raf2)raf2=requestAnimationFrame(()=>{raf2=0;renderInk()})};
-  er(e);op={id,move(ev){const l=ev.getCoalescedEvents?.();er(l&&l.length?l[l.length-1]:ev)},up(){cancelAnimationFrame(raf2);raf2=0;live.innerHTML='';if(snap){renderInk();dirty()}},cancel(){cancelAnimationFrame(raf2);raf2=0;live.innerHTML='';if(snap)renderInk()}};return}
+  er(e);op={id,move(ev){const l=ev.getCoalescedEvents?.();er(l&&l.length?l[l.length-1]:ev)},up(){cancelAnimationFrame(raf2);raf2=0;live.innerHTML='';if(snap){renderInk();dirty()}},cancel(){cancelAnimationFrame(raf2);raf2=0;live.innerHTML='';if(snap&&hist.length)restore(hist.pop())}};return}
  if(t==='rec'){let q=p;const box=()=>({x:Math.min(p.x,q.x),y:Math.min(p.y,q.y),w:Math.abs(q.x-p.x),h:Math.abs(q.y-p.y)});
   op={id,move(ev){q=pt(ev);const b=box();live.innerHTML=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="rgba(242,178,58,.12)" stroke="#f2b23a" stroke-width="${2/vs}" stroke-dasharray="${8/vs} ${6/vs}"/>`},
    up(){live.innerHTML='';const b=box();if(b.w<20||b.h<14)return toast('Обведіть рукописний текст рамкою');recognize(b)}};return}
