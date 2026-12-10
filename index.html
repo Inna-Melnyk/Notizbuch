@@ -152,13 +152,27 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 #ed .top .ttl:focus{background:rgba(255,255,255,.12);border-radius:10px;outline:none}
 .zl{min-width:52px;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
 .ib.on{background:rgba(255,255,255,.22)}
-.tools{display:flex;gap:4px;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.edb{flex:1;min-height:0;display:flex}.edm{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
+/* left rail: tools, pens lying with their tips out (the chosen one slides out on a white card), eraser, ruler, colour */
+.tools{flex:none;width:86px;display:flex;flex-direction:column;gap:3px;padding:8px 0 10px;background:var(--lbg);border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.rg{display:grid;grid-template-columns:repeat(2,38px);gap:4px;justify-content:center}
+.rt{width:38px;height:38px;border:0;border-radius:11px;background:transparent;color:var(--ink);display:grid;place-items:center;padding:0}
+.rt svg.i{width:22px;height:22px}.rt.on{background:var(--soft);color:var(--chrome)}
+.rs{flex:none;height:1px;margin:6px 16px;background:var(--line)}
+.rp{flex:none;height:34px;width:100%;border:0;padding:0;background:transparent;display:flex;align-items:center;overflow:hidden;border-radius:0 12px 12px 0;transition:background .15s,width .15s}
+.rp svg.pn{flex:none;width:88px;height:30px;margin-left:-28px;transition:margin-left .15s}
+.rp.on{width:calc(100% - 4px);background:var(--card);box-shadow:0 6px 14px -6px rgba(40,10,25,.38),0 0 0 1px rgba(40,10,25,.07)}.rp.on svg.pn{margin-left:-10px}
+.rfoot{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.rc{width:38px;height:38px;border-radius:50%;padding:0;background:var(--c);border:3px solid var(--card);box-shadow:0 0 0 2px var(--chrome)}
+.rz{font-size:12px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.rp,.rp svg.pn{transition:none}}
 .tools::-webkit-scrollbar,.opts::-webkit-scrollbar{display:none}
 .tb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:62px;height:54px;border:0;border-radius:12px;background:transparent;font-size:12px;font-weight:700;color:var(--mute)}
 .tb.on{background:var(--soft);color:var(--chrome)}
 :root[data-theme=dark] .tb.on{color:#ffd6e6}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tb.on{color:#ffd6e6}}
-.opts{display:flex;gap:8px;align-items:center;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;min-height:58px;scrollbar-width:none}
+.opts{position:absolute;z-index:6;top:8px;left:8px;max-width:calc(100% - 16px);box-sizing:border-box;display:flex;gap:8px;align-items:center;padding:5px 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 24px -14px rgba(40,10,25,.5);overflow-x:auto;min-height:54px;scrollbar-width:none}
+.opts:empty{display:none}
 .opts .sep{width:1px;height:30px;background:var(--line);flex:none}
 .chip{flex:none;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
 .chip.on{border-color:var(--chrome);box-shadow:0 0 0 2px var(--chrome) inset}
@@ -360,7 +374,7 @@ body.popopen #objs{pointer-events:none}
 #cut label.ck{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
 .cutstage{flex:1;position:relative;touch-action:none;background:repeating-conic-gradient(#2a2a2a 0 25%,#333 0 50%) 0 0/24px 24px}
 #cutCv{position:absolute;inset:0;width:100%;height:100%}
-#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:70;background:#2a1a22;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);transition:opacity .3s}
+#toast{position:fixed;pointer-events:none;left:50%;top:84px;transform:translateX(-50%);z-index:70;background:#2a1a22;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);transition:opacity .3s}
 #toast[hidden]{display:none}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -420,7 +434,9 @@ body.popopen #objs{pointer-events:none}
     <button class="ib" id="finger" aria-label="Малювати пальцем"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 013 0v6M11 11V4a1.5 1.5 0 013 0v7M14 11V6a1.5 1.5 0 013 0v8c0 4-3 7-7 7-3 0-5-2-6-4l-2-4a1.5 1.5 0 012.6-1.5L8 14"/></svg></button>
     <button class="ib" id="paperBtn" aria-label="Папір"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
   </div>
-  <div class="tools" id="tools"></div>
+  <div class="edb">
+  <nav class="tools" id="tools" aria-label="Інструменти"></nav>
+  <div class="edm">
   <div class="opts" id="opts"></div>
   <div id="vp">
     <div id="pg" class="paper">
@@ -432,6 +448,8 @@ body.popopen #objs{pointer-events:none}
     <div id="ruler" hidden><svg id="rulTk" aria-hidden="true"></svg><button class="rdeg" id="rulDeg" aria-label="Кут лінійки; торкніться, щоб вирівняти">0°</button></div>
     <div id="selbar" hidden></div>
     <div class="pgnav"><button class="ib" id="pPrev" aria-label="Попередня сторінка"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pNum">1 / 1</span><button class="ib" id="pNext" aria-label="Наступна сторінка"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+  </div>
   </div>
 </section>
 
@@ -516,6 +534,8 @@ const FONTS=[['Inter','Друковані'],['Caveat','Caveat'],['Marck Script',
 const FONTSET=new Set(FONTS.map(f=>f[0]));
 const BRUSHES=[['flow','Плавна ручка'],['cal','Перо'],['pen','Авторучка'],['ball','Кулькова'],['liner','Лінер'],['pencil','Олівець'],['hl','Виділювач'],['neon','Неон'],['spray','Спрей']];
 const PEN_I={"flow":"<rect x=\"-6\" y=\"7\" width=\"54\" height=\"16\" rx=\"3\" fill=\"#35303a\"/><rect x=\"-6\" y=\"9.500\" width=\"50\" height=\"2.500\" rx=\"1.200\" fill=\"#fff\" opacity=\".2\"/><rect x=\"38\" y=\"7\" width=\"5\" height=\"16\" fill=\"{c}\"/><path d=\"M48 7h5l7 3.500v9L53 23h-5z\" fill=\"#b9b3b8\"/><path d=\"M60 10.500c9 0 20 2 27.500 4.500C80 17.500 69 19.500 60 19.500z\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\".6\"/><path d=\"M61 11.500c8 .2 16 1.300 23 3-8-.8-15-1-23-.6z\" fill=\"#fff\" opacity=\".3\"/>","cal":"<path d=\"M-6 11.500h26c10 0 16-3.500 28-3.500v14c-12 0-18-3.500-28-3.500H-6z\" fill=\"#b9783f\"/><path d=\"M-6 13h26c10 0 16-3 27-3.200\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.500\" opacity=\".28\"/><rect x=\"47\" y=\"7.500\" width=\"6\" height=\"15\" rx=\"1.500\" fill=\"#8f8a8d\"/><path d=\"M53 10.500l22-6v21l-22-6z\" fill=\"#dedadc\" stroke=\"#8f8a8d\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M59 15h16\" stroke=\"#8f8a8d\" stroke-width=\"1\"/><circle cx=\"59\" cy=\"15\" r=\"1.300\" fill=\"#8f8a8d\"/><rect x=\"75\" y=\"4\" width=\"4.500\" height=\"22\" rx=\"1\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\".6\"/>","pen":"<rect x=\"-6\" y=\"7\" width=\"52\" height=\"16\" rx=\"3\" fill=\"#1f2a44\"/><rect x=\"-6\" y=\"9.500\" width=\"34\" height=\"2.500\" rx=\"1.200\" fill=\"#fff\" opacity=\".22\"/><rect x=\"30\" y=\"7\" width=\"2.500\" height=\"16\" fill=\"#e2c064\"/><rect x=\"32.500\" y=\"7\" width=\"8\" height=\"16\" fill=\"{c}\"/><rect x=\"40.500\" y=\"7\" width=\"2.500\" height=\"16\" fill=\"#e2c064\"/><path d=\"M46 8.500h7l3 1.500v10l-3 1.500h-7z\" fill=\"#2c2730\"/><path d=\"M56 9.500c10 .6 22 3 30.500 5.500C78 17.500 66 19.900 56 20.500c1.600-3.600 1.600-7.400 0-11z\" fill=\"#e2c064\" stroke=\"#a8863a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><circle cx=\"65\" cy=\"15\" r=\"1.600\" fill=\"#5a4416\"/><path d=\"M66 15h19.500\" stroke=\"#5a4416\" stroke-width=\"1\"/>","ball":"<rect x=\"-6\" y=\"9\" width=\"50\" height=\"12\" rx=\"2.500\" fill=\"#f4f1f3\" stroke=\"#cfc6cb\"/><rect x=\"-6\" y=\"4.500\" width=\"36\" height=\"3.600\" rx=\"1.800\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".2\" stroke-width=\".6\"/><rect x=\"41\" y=\"8.500\" width=\"15\" height=\"13\" rx=\"2.500\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".2\" stroke-width=\".6\"/><path d=\"M45 10v10M48.500 10v10M52 10v10\" stroke=\"#fff\" stroke-width=\"1\" opacity=\".35\"/><path d=\"M56 10l17 3.400v3.200L56 20z\" fill=\"#b9b3b8\"/><path d=\"M73 13.600h4.500v2.800H73z\" fill=\"#8f8a8d\"/><circle cx=\"78.500\" cy=\"15\" r=\"1.900\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\".5\"/>","liner":"<rect x=\"-6\" y=\"8\" width=\"48\" height=\"14\" rx=\"2.500\" fill=\"#efeaed\" stroke=\"#cfc6cb\"/><rect x=\"8\" y=\"8\" width=\"18\" height=\"14\" fill=\"{c}\"/><path d=\"M12 15h10\" stroke=\"#fff\" stroke-width=\"1.400\" opacity=\".6\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"7.500\" width=\"9\" height=\"15\" rx=\"1.500\" fill=\"#3a3438\"/><path d=\"M49 9.500h8v11h-8z\" fill=\"#b9b3b8\"/><path d=\"M57 12h6v6h-6z\" fill=\"#a39da1\"/><path d=\"M63 13.800h13v2.400H63z\" fill=\"#8f8a8d\"/><path d=\"M76 14.300h7v1.400h-7z\" fill=\"{c}\"/>","pencil":"<path d=\"M-6 8h54v14H-6z\" fill=\"#f2c14e\"/><path d=\"M-6 12.600h54M-6 17.400h54\" stroke=\"#d39a22\" stroke-width=\"1\"/><path d=\"M48 8c2 1 2 3.600 0 4.600 2 1 2 3.800 0 4.800 2 1 2 3.600 0 4.600l23-5.200v-3.600z\" fill=\"#ecc9a0\"/><path d=\"M69 12.700L82 15l-13 2.300z\" fill=\"{c}\"/>","hl":"<rect x=\"-6\" y=\"4\" width=\"52\" height=\"22\" rx=\"4\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".18\" stroke-width=\".6\"/><rect x=\"-6\" y=\"6.500\" width=\"48\" height=\"3.500\" rx=\"1.700\" fill=\"#fff\" opacity=\".4\"/><rect x=\"10\" y=\"12\" width=\"22\" height=\"8\" rx=\"2\" fill=\"#fff\" opacity=\".55\"/><path d=\"M46 6h9l4 3v12l-4 3h-9z\" fill=\"#3a3438\"/><path d=\"M59 9.500h9l11 8v4H59z\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".22\" stroke-width=\".6\" stroke-linejoin=\"round\"/>","neon":"<rect x=\"-6\" y=\"6\" width=\"52\" height=\"18\" rx=\"4\" fill=\"#2a2a2e\"/><path d=\"M4 15h8l3-5 5 10 4-8 2 3h10\" fill=\"none\" stroke=\"{c}\" stroke-width=\"1.800\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M46 8h8l3 2.500v9L54 22h-8z\" fill=\"#55505a\"/><path d=\"M57 10.500h12a4.500 4.500 0 010 9H57z\" fill=\"{c}\"/><path d=\"M77 9l3-2M79 15h4M77 21l3 2\" stroke=\"{c}\" stroke-width=\"1.600\" stroke-linecap=\"round\"/>","spray":"<rect x=\"-6\" y=\"4\" width=\"50\" height=\"22\" rx=\"4\" fill=\"#d9d4d7\" stroke=\"#b9b3b8\"/><rect x=\"8\" y=\"4\" width=\"22\" height=\"22\" fill=\"{c}\"/><path d=\"M44 7h7v16h-7z\" fill=\"#8f8a8d\"/><path d=\"M51 11h8v8h-8z\" fill=\"#3a3438\"/><g fill=\"{c}\"><circle cx=\"65\" cy=\"15\" r=\"1.500\"/><circle cx=\"70\" cy=\"10.500\" r=\"1.300\"/><circle cx=\"70\" cy=\"19.500\" r=\"1.300\"/><circle cx=\"75\" cy=\"15\" r=\"1.300\"/><circle cx=\"77\" cy=\"7.500\" r=\"1.100\"/><circle cx=\"77\" cy=\"22.500\" r=\"1.100\"/><circle cx=\"82\" cy=\"12\" r=\"1\"/><circle cx=\"82\" cy=\"18.500\" r=\"1\"/></g>"};
+const ER_I='<rect x="-6" y="6" width="62" height="18" rx="3" fill="#f1ebe4" stroke="#000" stroke-opacity=".18" stroke-width=".6"/><rect x="-6" y="8.5" width="58" height="3" rx="1.5" fill="#fff" opacity=".75"/><rect x="52" y="6" width="5" height="18" fill="#cfc4b8"/><path d="M57 6h15a5 5 0 015 5v8a5 5 0 01-5 5H57z" fill="#ef9dab" stroke="#000" stroke-opacity=".18" stroke-width=".6"/><rect x="59" y="8.5" width="14" height="3" rx="1.5" fill="#fff" opacity=".45"/>',
+ RUL_I='<rect x="-6" y="8" width="92" height="15" rx="1.5" fill="#f5ecdc" stroke="#000" stroke-opacity=".22" stroke-width=".6"/><path d="M2 8v6M6 8v3.5M10 8v3.5M14 8v3.5M18 8v3.5M22 8v6M26 8v3.5M30 8v3.5M34 8v3.5M38 8v3.5M42 8v6M46 8v3.5M50 8v3.5M54 8v3.5M58 8v3.5M62 8v6M66 8v3.5M70 8v3.5M74 8v3.5M78 8v3.5M82 8v6" stroke="#5b4a36" stroke-width=".8"/>';
 const penIc=b=>`<svg class="pn" viewBox="0 0 88 30" aria-hidden="true">${PEN_I[b].replaceAll('{c}',esc(bOf(b).c))}</svg>`;
 /* every brush keeps its own colour and settings: z width, o concentration, st stabilising, tp tip sharpness, pr pressure, an nib angle, ct contrast, ds line style, ln straight line */
 const BDEF={flow:{c:'#1d1a1c',z:7,o:1,st:4,tp:.8,pr:.6,ct:.8},pen:{c:'#1d1a1c',z:4,o:1,st:3,tp:.45,pr:.8},cal:{c:'#1d1a1c',z:7,o:1,st:3,an:45,ct:1},ball:{c:'#3b5bdb',z:2,o:1,st:2},liner:{c:'#1d1a1c',z:2.5,o:1,st:3,ln:0,ds:''},pencil:{c:'#5b5560',z:3,o:1,st:2,pr:.6},hl:{c:'#f2b23a',z:4,o:.4,st:3,ln:0,ds:''},neon:{c:'#e8475f',z:4,o:1,st:3},spray:{c:'#3b5bdb',z:5,o:1}};
@@ -891,10 +911,19 @@ $('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('button[data
 
 /* tools */
 const TOOLS=[['sel','Виділити',I.sel],['brush','Пензлі',I.pen],['ul','Підкреслити',I.ul],['shape','Фігури',I.shape],['text','Текст',I.text],['erase','Гумка',I.erase],['rec','Розпізнати',I.rec],['photo','Фото',I.photo],['sticker','Стікери',I.sticker],['chart','Діаграма',I.chart]];
+const RAIL=['sel','text','shape','photo','ul','rec','sticker','chart'];
 function buildTools(){
- $('#tools').innerHTML=TOOLS.map(t=>`<button class="tb ${P.tool===t[0]?'on':''}" data-tool="${t[0]}">${ic(t[2])}${t[1]}</button>`).join('')+`<button class="tb rul ${P.rul?.on?'on':''}" id="rulBtn" aria-pressed="${!!P.rul?.on}">${ic(I_RUL)}Лінійка</button>`;
- vp.className='tool-'+P.tool;syncFinger();buildOpts()}
-$('#tools').addEventListener('click',e=>{if(e.target.closest('#rulBtn')){rulToggle();return}const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;
+ vp.className='tool-'+P.tool;buildOpts();const T=$('#tools'),sc=T.scrollTop,tl=Object.fromEntries(TOOLS.map(t=>[t[0],t]));
+ T.innerHTML='<div class="rg">'+RAIL.map(k=>`<button class="rt ${P.tool===k?'on':''}" data-tool="${k}" aria-label="${tl[k][1]}" title="${tl[k][1]}" aria-pressed="${P.tool===k}">${ic(tl[k][2])}</button>`).join('')+'</div><span class="rs"></span>'
+  +BRUSHES.map(b=>{const on=P.tool==='brush'&&P.brush===b[0];return`<button class="rp ${on?'on':''}" data-brush="${b[0]}" aria-label="${b[1]}${on?': налаштування':''}" title="${b[1]}" aria-pressed="${on}">${penIc(b[0])}</button>`}).join('')
+  +`<button class="rp ${P.tool==='erase'?'on':''}" data-tool="erase" aria-label="Гумка" title="Гумка" aria-pressed="${P.tool==='erase'}"><svg class="pn" viewBox="0 0 88 30" aria-hidden="true">${ER_I}</svg></button><span class="rs"></span>`
+  +`<button class="rp ${P.rul?.on?'on':''}" id="rulBtn" aria-label="Лінійка" title="Лінійка" aria-pressed="${!!P.rul?.on}"><svg class="pn" viewBox="0 0 88 30" aria-hidden="true">${RUL_I}</svg></button>`
+  +(P.tool==='brush'?`<div class="rfoot"><button class="rc" id="rCol" style="--c:${esc(curB().c)}" aria-label="Колір і налаштування ручки"></button><span class="rz">${curB().z}</span></div>`:'');
+ T.scrollTop=sc;syncFinger()}
+$('#tools').addEventListener('click',e=>{if(e.target.closest('#rulBtn')){rulToggle();return}if(e.target.closest('#rCol')){bPopToggle();return}
+ const pb=e.target.closest('[data-brush]');if(pb){const v=pb.dataset.brush;if(P.tool==='brush'&&P.brush===v){bPopToggle();return}
+  P.tool='brush';P.brush=v;savePref();selId=null;grp=[];drawSel();document.activeElement?.blur?.();buildTools();syncEditable();if(!bPop.hidden)setTimeout(bPopShow,0);return}
+ const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;
  if(t==='sticker')return stickerDlg();if(t==='photo')return photoDlg();if(t==='chart')return chartDlg();
  P.tool=t;savePref();if(t!=='sel'&&t!=='text'){selId=null;grp=[];drawSel()}document.activeElement?.blur?.();buildTools();syncEditable()});
 function bOf(b){P.bs=P.bs||{};if(!BDEF[b])b='pen';const B=P.bs[b]||(P.bs[b]={}),D=BDEF[b];for(const k in D)if(!(k in B))B[k]=D[k];return B}
@@ -908,16 +937,16 @@ function colorRow(){const cc=curCol();return COLORS.concat((P.pal||[]).filter(c=
 function buildOpts(){
  const t=P.tool;let h='';
  if(t==='brush'){if(!BDEF[P.brush]){const m=P.brush,M=P.bs&&P.bs.marker;if(m==='marker'&&M&&!(P.bs.liner)){P.bs.liner={...BDEF.liner,c:M.c||'#1d1a1c',z:Math.min(24,Math.round((M.z||4)*1.6*2)/2),o:M.o??1,ds:M.ds||''}}if(m==='dash')bOf('liner').ds='dash';P.brush=m==='dash'||m==='marker'?'liner':'pen'}
-  h=BRUSHES.map(b=>`<button class="chip pc ${P.brush===b[0]?'on':''}" data-brush="${b[0]}" aria-label="${b[1]}${P.brush===b[0]?': налаштування':''}">${penIc(b[0])}${P.brush===b[0]?b[1]+ic(I_SET):''}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<span class="sep"></span><input type="range" min="1" max="24" step="0.5" value="${curB().z}" id="sz" aria-label="Товщина">`}
+  h=''}
  if(t!=='brush')bPopClose();
  if(t==='ul')h=ULS.map(b=>`<button class="chip ${P.ul===b[0]?'on':''}" data-ulst="${b[0]}">${pvUl(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<span class="sep"></span><input type="range" min="1" max="12" step="0.5" value="${Math.min(P.size,12)}" id="sz" aria-label="Товщина">`;
  if(t==='shape')h=SHAPES.map(b=>`<button class="chip ${P.shape===b[0]?'on':''}" data-shape="${b[0]}">${pvSh(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+FILLS.map(f=>`<button class="chip ${P.fill===f[0]?'on':''}" data-fill="${f[0]}">${f[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<input type="range" min="1" max="16" step="0.5" value="${Math.min(P.size,16)}" id="sz" aria-label="Товщина">`;
- if(t==='text')h='<span class="hint">Порожнє місце — новий текст. Торкніться тексту — виділити й тягнути, ще раз — писати. Шрифт, колір, списки й рамка — на панелі тексту.</span>';
+ 
  if(t==='erase'){const m=P.erm||'stroke';h=ERM.map(x=>`<button class="chip ${m===x[0]?'on':''}" data-erm="${x[0]}" aria-pressed="${m===x[0]}"><svg class="i em" viewBox="0 0 24 24">${x[2]}</svg>${x[1]}</button>`).join('')+'<span class="sep"></span>'
   +(m==='lasso'?'<span class="hint">Обведіть, що стерти</span>':`<span class="erdot" id="erDot" style="--d:${Math.min(34,Math.max(6,P.er*.42))}px" aria-hidden="true"></span><input type="range" min="8" max="80" value="${P.er}" id="erSz" aria-label="Розмір гумки">`)
   +'<span class="sep"></span>'+`<button class="chip ${P.erHl?'on':''}" data-erhl="1" aria-pressed="${!!P.erHl}"><span class="hlsw" aria-hidden="true"></span>Стирати лише маркер</button>`
   +(m==='px'?`<button class="chip ${P.erPr?'on':''}" data-erpr="1" aria-pressed="${!!P.erPr}"><svg class="i em" viewBox="0 0 24 24"><path d="M4 18c4 0 5-12 8-12s4 12 8 12"/></svg>Ширина від натиску</button>`:'')}
- if(t==='sel')h='<span class="hint">Торкніться стікера, тексту, фігури чи діаграми, щоб виділити. Рукопис і кілька об\'єктів обводьте ласо</span>';
+ 
  if(t==='rec')h=`<span class="hint">Обведіть рамкою рукопис →</span><select id="recFont" aria-label="Шрифт результату"><option value="print" ${P.recFont==='print'?'selected':''}>Друкованими</option><option value="auto" ${P.recFont==='auto'?'selected':''}>Підібрати під мій почерк</option>${FONTS.slice(1).map(f=>`<option value="${f[0]}" ${P.recFont===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select>`;
  $('#opts').innerHTML=h}
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -945,9 +974,10 @@ function bPopShow(){const b=P.brush,B=curB(),nm=(BRUSHES.find(x=>x[0]===b)||[0,'
   const L=BLAB[k];h+=`<div class="brow"><div class="bl">${L[0]}<span class="bstep">${k==='z'?'<button data-b="z-" aria-label="Тонше">−</button>':''}<span id="bv_${k}">${bFmt(k,B[k])}</span>${k==='z'?'<button data-b="z+" aria-label="Товще">+</button>':''}</span></div><input type="range" data-k="${k}" min="${L[1]}" max="${L[2]}" step="${L[3]}" value="${B[k]}" aria-label="${L[0]}"></div>`}
  const pal=COLORS.concat((P.pal||[]).filter(c=>!COLORS.includes(c)));
  h+=`<div class="brow"><div class="bl">Колір${(P.pal||[]).includes(B.c)?'<button class="blink" data-b="delcol">Прибрати цей колір</button>':''}</div><div class="bpal">${pal.map(c=>`<button class="sw ${B.c===c?'on':''}" style="--c:${c}" data-bc="${c}" aria-label="Колір ${c}"></button>`).join('')}<label class="sw badd" aria-label="Додати свій колір">+<input type="color" id="bCol" value="${/^#[0-9a-f]{6}$/i.test(B.c)?B.c:'#8a2350'}"></label></div></div>`;
- bPop.innerHTML=h;bPop.hidden=false;const chip=$('#opts [data-brush].on'),o=$('#opts').getBoundingClientRect(),w=bPop.offsetWidth,l=chip?chip.getBoundingClientRect().left:8;
- bPop.style.top=(o.bottom+6)+'px';bPop.style.left=Math.max(8,Math.min(innerWidth-w-8,l))+'px';bPop.style.maxHeight=Math.max(200,innerHeight-o.bottom-18)+'px'}
-function bChanged(full){savePref();const sc=$('#opts').scrollLeft;buildOpts();$('#opts').scrollLeft=sc;if(full)bPopShow();else{const v=$('#bPv');if(v)v.innerHTML=bPv()}}
+ bPop.innerHTML=h;bPop.hidden=false;const R=$('#tools').getBoundingClientRect(),a=$('#tools [data-brush].on')||$('#rCol'),ar=a?a.getBoundingClientRect():R,w=bPop.offsetWidth;
+ bPop.style.maxHeight=Math.max(200,innerHeight-R.top-12)+'px';const hh=bPop.offsetHeight,top=Math.max(R.top+6,Math.min(innerHeight-hh-10,ar.top+ar.height/2-60));
+ bPop.style.top=top+'px';bPop.style.left=Math.min(innerWidth-w-8,R.right+8)+'px';bPop.style.maxHeight=(innerHeight-top-10)+'px'}
+function bChanged(full){savePref();buildTools();if(full)bPopShow();else{const v=$('#bPv');if(v)v.innerHTML=bPv()}}
 bPop.addEventListener('input',e=>{const t=e.target,B=curB();if(t.dataset.k){const k=t.dataset.k;B[k]=+t.value;const v=$('#bv_'+k);if(v)v.textContent=bFmt(k,B[k]);const pv=$('#bPv');if(pv)pv.innerHTML=bPv()}
  if(t.id==='bCol'){B.c=t.value;const pv=$('#bPv');if(pv)pv.innerHTML=bPv()}});
 bPop.addEventListener('change',e=>{const t=e.target,B=curB();if(t.id==='bCol'){B.c=t.value;P.pal=(P.pal||[]).filter(c=>c!==t.value);if(!COLORS.includes(t.value))P.pal.push(t.value);if(P.pal.length>14)P.pal.shift();return bChanged(1)}if(t.dataset.k)bChanged(0)});
@@ -958,7 +988,7 @@ bPop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(d.b==='delcol'){P.pal=(P.pal||[]).filter(c=>c!==B.c);B.c=COLORS[0];return bChanged(1)}
  if(d.ds!==undefined){B.ds=d.ds;return bChanged(1)}
  if(d.bc){B.c=d.bc;return bChanged(1)}});
-addEventListener('pointerdown',e=>{if(!bPop.hidden&&!e.target.closest('#bPop,#opts [data-brush]'))bPopClose()},true);
+addEventListener('pointerdown',e=>{if(!bPop.hidden&&!e.target.closest('#bPop,#tools [data-brush],#rCol'))bPopClose()},true);
 addEventListener('resize',()=>{if(!bPop.hidden)bPopShow()});
 function textTarget(){const o=byId(selId)||byId(editId);return o&&o.t==='txt'?o:null}
 function styleTarget(ch){const o=byId(selId)||byId(editId);if(!o)return;if(o.t!=='txt'&&!('c' in ch))return;snapshot();Object.assign(o,ch);
@@ -1048,7 +1078,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v17'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v18'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -1068,8 +1098,8 @@ function syncTbar(o){natSync();{const sb=$('#tbScr');sb.hidden=!HASTOUCH;sb.clas
  for(const k of ['para','list','style','font','color','head'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
 function placeTbar(){const o=tObj();if(!o||$('#ed').hidden||grp.length){tbar.hidden=true;closePop();return}
  /* the text panel always sits in the options strip under the tools, whatever the keyboard or the Pencil does */
- tbar.hidden=false;syncTbar(o);const r=$('#opts').getBoundingClientRect();tbar.classList.add('dock','wide');tbar.classList.remove('up');
- tbar.style.left='0';tbar.style.bottom='';tbar.style.top=r.top+'px';tbar.querySelector('.tbrow').style.minHeight=r.height+'px';fitRow(o);fitPop()}
+ tbar.hidden=false;syncTbar(o);const r=vp.getBoundingClientRect();tbar.classList.add('dock','wide');tbar.classList.remove('up');
+ tbar.style.left=r.left+'px';tbar.style.bottom='';tbar.style.top=r.top+'px';tbar.querySelector('.tbrow').style.minHeight='52px';fitRow(o);fitPop()}
 /* the whole panel has to fit the screen width: buttons narrow step by step, and on very small screens the smallest headings go */
 let fitKey='';function fitRow(o){const row=tbar.querySelector('.tbrow'),key=innerWidth+'|'+o.font+'|'+String(Math.round(o.fs)).length+'|'+HASTOUCH;if(key===fitKey)return;fitKey=key;
  const fits=()=>row.scrollWidth<=row.clientWidth+.5;tbar.classList.remove('tight','drop1','drop2');tbar.style.setProperty('--bw','33px');if(fits())return;
@@ -1184,7 +1214,7 @@ function rulPlace(){const on=!!P.rul?.on&&!!page;ruler.hidden=!on;if(!on)return;
  const g=rulGeo();if(Math.round(g.L)!==rulL){rulL=Math.round(g.L);rulTicks(g.L)}
  ruler.style.width=g.L+'px';ruler.style.transform=`translate(${g.cx-g.L/2}px,${g.cy-RH/2}px) rotate(${P.rul.a}deg)`;
  let d=((P.rul.a%180)+180)%180;if(d>90)d=180-d;$('#rulDeg').textContent=Math.round(d)+'°'}
-function rulToggle(){P.rul=P.rul||{x:.5,y:.42,a:0};P.rul.on=!P.rul.on;savePref();rulPlace();const b=$('#rulBtn');b.classList.toggle('on',P.rul.on);b.setAttribute('aria-pressed',String(P.rul.on));
+function rulToggle(){P.rul=P.rul||{x:.5,y:.42,a:0};P.rul.on=!P.rul.on;savePref();rulPlace();buildTools();
  if(P.rul.on&&!P.rulTip){P.rulTip=1;savePref();toast('Один палець — рухати лінійку, два — повертати. Ведіть Pencil уздовж краю — лінія буде рівна',5000)}}
 function rgBase(){const r=vp.getBoundingClientRect(),v=[...RG.values()];rg={x:P.rul.x,y:P.rul.y,a:P.rul.a,W:r.width,H:r.height,m:{x:v.reduce((s,q)=>s+q.x,0)/v.length,y:v.reduce((s,q)=>s+q.y,0)/v.length},
  ang:v.length>1?Math.atan2(v[1].y-v[0].y,v[1].x-v[0].x)*180/Math.PI:0,moved:rg?.moved||0}}
