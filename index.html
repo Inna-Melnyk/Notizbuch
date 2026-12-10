@@ -400,6 +400,7 @@ body.popopen #objs{pointer-events:none}
 .ohint{flex:none;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;font-weight:700;white-space:nowrap;padding:0 6px}
 #oPop{position:fixed;z-index:45;width:min(300px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 22px 50px -16px rgba(40,10,25,.5)}
 #oPop[hidden],#oTip[hidden]{display:none}
+#oPop.narrow{padding:8px 10px}
 #oPop .bpal{gap:10px}#oPop .bpal .sw{width:30px;height:30px}
 .ofl{display:grid;gap:2px}
 .ofl button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);text-align:left;padding:4px 12px;font-size:21px}
@@ -726,8 +727,8 @@ function shapeSVG(o,ww,hh){
   case 'star':{const a=[];for(let i=0;i<10;i++){const r=i%2?.42:1,t=-Math.PI/2+i*Math.PI/5;a.push([w/2+Math.cos(t)*iw/2*r,h/2+Math.sin(t)*ih/2*r+(ih*.04)])}b=pts(a);break}
   case 'heart':b=scaled('M50 94C18 70 2 52 2 30 2 13 14 2 29 2c10 0 17 6 21 14C54 8 61 2 71 2c15 0 27 11 27 28 0 22-16 40-48 64z');break;
   case 'bubble':b=scaled('M8 4h84q6 0 6 6v52q0 6-6 6H42L20 96l5-28H8q-6 0-6-6V10q0-6 6-6z');break;
-  case 'line':b=`<line x1="${pd}" y1="${h/2}" x2="${w-pd}" y2="${h/2}" ${st}/>`;break;
-  case 'arrow':{const hl=sw*2.6+10;b=`<line x1="${pd}" y1="${h/2}" x2="${w-pd-1}" y2="${h/2}" ${st}/><path d="M${f1(w-pd-hl)} ${f1(h/2-hl*.75)}L${f1(w-pd)} ${h/2}L${f1(w-pd-hl)} ${f1(h/2+hl*.75)}" fill="none" ${st}/>`;break}
+  case 'line':b=`<line x1="0" y1="${h/2}" x2="${f1(w)}" y2="${h/2}" ${st}/>`;break;
+  case 'arrow':{const hl=sw*2.6+10;b=`<line x1="0" y1="${h/2}" x2="${w-pd-1}" y2="${h/2}" ${st}/><path d="M${f1(w-pd-hl)} ${f1(h/2-hl*.75)}L${f1(w-pd)} ${h/2}L${f1(w-pd-hl)} ${f1(h/2+hl*.75)}" fill="none" ${st}/>`;break}
  }
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f1(w)} ${f1(h)}">${b}</svg>`}
 function parseRows(t){return String(t).split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const m=l.match(/^(.*?)[\s:=–—-]*(-?\d+(?:[.,]\d+)?)\s*%?$/);return m?[m[1].trim()||('#'+(i+1)),parseFloat(m[2].replace(',','.'))]:null}).filter(Boolean).slice(0,12)}
@@ -1009,7 +1010,7 @@ const FLI={none:'<rect x="4" y="4" width="16" height="16" rx="3"/>',soft:'<rect 
 const CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 const oB=(a,on,inner,n,cl='')=>`<button class="ob ${cl}${on?' on':''}" ${a} aria-label="${n}" ${on===null?'':`aria-pressed="${!!on}"`} data-tip="${n}">${inner}</button>`;
 const oCol=k=>`<button class="ob ocol" data-opop="${k}" aria-label="Колір" data-tip="Колір"><span class="odot" style="background:${P.color}"></span></button>`;
-const oCS=mx=>{const z=Math.min(P.size,mx);return'<span class="sep"></span>'+oCol('cs')+`<button class="ob osz" data-opop="cs" aria-label="Товщина ${z}" data-tip="Товщина"><i style="height:${Math.max(2,Math.min(8,z/1.5))}px"></i>${z}</button>`};
+const oCS=mx=>{const z=Math.min(P.size,mx);return'<span class="sep"></span>'+oCol('col')+`<button class="ob osz" data-opop="sz" aria-label="Товщина ${z}" data-tip="Товщина"><i style="height:${Math.max(2,Math.min(8,z/1.5))}px"></i>${z}</button>`};
 const recName=()=>P.recFont==='print'?'Друковані':P.recFont==='auto'?'Мій почерк':((FONTS.find(x=>x[0]===P.recFont)||[0,P.recFont])[1]);
 function buildOpts(){
  const t=P.tool;let h='';
@@ -1046,12 +1047,11 @@ $('#opts').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-ti
 ['pointerup','pointercancel','pointerleave'].forEach(k=>$('#opts').addEventListener(k,()=>{clearTimeout(lpT);if(!oTip.hidden){clearTimeout(tipT);tipT=setTimeout(()=>{oTip.hidden=true},700)}}));
 function oPopClose(){oPop.hidden=true;oKind=''}
 function oPopShow(k){oKind=k;let h='';
- if(k==='cs'||k==='col'){
-  h=`<div class="bl">Колір</div><div class="bpal">${palRow(P.color,'data-oc',`<input type="color" id="oCol" value="${/^#[0-9a-f]{6}$/i.test(P.color)?P.color:'#8a2350'}">`)}</div>`;
-  if(k==='cs'){const mx=P.tool==='ul'?12:16,z=Math.min(P.size,mx);h+=`<div class="brow"><div class="bl">Товщина<span class="bstep"><button data-oz="-" aria-label="Тонше">−</button><span id="oZ">${z}</span><button data-oz="+" aria-label="Товще">+</button></span></div><input type="range" id="oSz" min="1" max="${mx}" step="0.5" value="${z}" aria-label="Товщина"></div>`}}
+ if(k==='col')h=`<div class="bpal">${palRow(P.color,'data-oc',`<input type="color" id="oCol" value="${/^#[0-9a-f]{6}$/i.test(P.color)?P.color:'#8a2350'}">`)}</div>`;
+ else if(k==='sz'){const mx=P.tool==='ul'?12:16,z=Math.min(P.size,mx);h=`<div class="brow" style="margin:0"><div class="bl">Товщина<span class="bstep"><button data-oz="-" aria-label="Тонше">−</button><span id="oZ">${z}</span><button data-oz="+" aria-label="Товще">+</button></span></div><input type="range" id="oSz" min="1" max="${mx}" step="0.5" value="${z}" aria-label="Товщина"></div>`}
  else{const L=k==='font'?FONTS:[['print','Друковані'],['auto','Під мій почерк'],...FONTS.slice(1)],cur=k==='font'?P.font:P.recFont;
   h=`<div class="ofl">${L.map(f=>`<button class="${cur===f[0]?'on':''}" data-of="${f[0]}" style="font-family:'${f[0]}',Nunito,sans-serif">${f[1]}</button>`).join('')}</div>`}
- oPop.innerHTML=h;oPop.hidden=false;const a=$(`#opts [data-opop="${k}"]`);if(!a)return;const r=a.getBoundingClientRect(),w=oPop.offsetWidth,top=r.bottom+8;
+ oPop.innerHTML=h;oPop.classList.toggle('narrow',k==='col'||k==='sz');oPop.hidden=false;const a=$(`#opts [data-opop="${k}"]`);if(!a)return;const r=a.getBoundingClientRect(),w=oPop.offsetWidth,top=r.bottom+8;
  oPop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left-6))+'px';oPop.style.top=top+'px';oPop.style.maxHeight=(innerHeight-top-10)+'px'}
 oPop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.oc){P.color=d.oc;styleTarget({c:d.oc})}
@@ -1480,7 +1480,7 @@ function startTool(e){
   const dots=()=>{live.innerHTML=EP.map(e=>`<circle cx="${e[0]}" cy="${e[1]}" r="${(e===s0||e===tgt?6:4.5)/vs}" style="fill:${e===s0||e===tgt?'var(--chrome)':'#fff'};stroke:var(--chrome)" stroke-width="${1.5/vs}"/>`).join('')};
   const snapEnd=q=>{tgt=near(q,s0);if(tgt)return{x:tgt[0],y:tgt[1]};const L=Math.hypot(q.x-a.x,q.y-a.y),an=Math.atan2(q.y-a.y,q.x-a.x),k=Math.round(an/(Math.PI/4))*(Math.PI/4);return Math.abs(an-k)<.06?{x:a.x+Math.cos(k)*L,y:a.y+Math.sin(k)*L}:q};
   if(ln)dots();const o={t:'sh',id:uid(),k:P.shape,c:P.color,z:Math.min(P.size,16),f:P.fill,x:a.x,y:a.y,w:1,h:1,r:0};let el=null;
-  const geo=q=>{if(o.k==='line'||o.k==='arrow'){q=snapEnd(q);if(EP.length)dots();const L=Math.max(10,Math.hypot(q.x-a.x,q.y-a.y));o.w=L;o.h=o.z*6+26;o.r=f1(Math.atan2(q.y-a.y,q.x-a.x)*180/Math.PI);o.x=(a.x+q.x)/2-L/2;o.y=(a.y+q.y)/2-o.h/2}else{o.x=Math.min(a.x,q.x);o.y=Math.min(a.y,q.y);o.w=Math.max(8,Math.abs(q.x-a.x));o.h=Math.max(8,Math.abs(q.y-a.y))}};
+  const geo=q=>{if(o.k==='line'||o.k==='arrow'){q=snapEnd(q);if(EP.length)dots();const L=Math.max(10,Math.hypot(q.x-a.x,q.y-a.y));o.w=L;o.h=o.z*6+26;o.r=Math.round(Math.atan2(q.y-a.y,q.x-a.x)*180/Math.PI*1e4)/1e4;o.x=(a.x+q.x)/2-L/2;o.y=(a.y+q.y)/2-o.h/2}else{o.x=Math.min(a.x,q.x);o.y=Math.min(a.y,q.y);o.w=Math.max(8,Math.abs(q.x-a.x));o.h=Math.max(8,Math.abs(q.y-a.y))}};
   op={id,move(ev){geo(pt(ev));const n=objEl(o);if(el)el.replaceWith(n);else objs.appendChild(n);el=n},
    up(ev){el?.remove();live.innerHTML='';const q=pt(ev);if(Math.hypot(q.x-a.x,q.y-a.y)<8)return;geo(q);live.innerHTML='';snapshot();data.items.push(o);renderObjs();dirty()},cancel(){el?.remove();live.innerHTML=''}};return}
  if(t==='erase'){let snap=false;const m=P.erm||'stroke',ok=s=>s.t==='s'&&(!P.erHl||s.b==='hl'),OH=P.erHl?[]:objHits();
