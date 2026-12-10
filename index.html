@@ -181,6 +181,7 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 .chip svg.pv{width:56px;height:24px}.chip.pc{padding-left:0;overflow:hidden}.chip svg.pn{width:70px;height:24px;flex:none}.chip svg.i{width:18px;height:18px;color:var(--mute)}
 #bPop{position:fixed;z-index:45;width:min(340px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 22px 50px -16px rgba(40,10,25,.5)}
 #bPop[hidden]{display:none}
+.bseg.wsty button{height:36px;font-size:13px;font-weight:800;color:var(--ink)}
 .bph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bph b{font-size:17px}
 .bph button,.blink{border:1px solid var(--line);background:var(--bg);border-radius:999px;height:32px;padding:0 12px;font-size:13px;font-weight:700;color:var(--ink)}
 .bpv{display:block;width:100%;height:68px;background:#fff;border:1px solid var(--line);border-radius:12px}
@@ -222,8 +223,9 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 .ppk button.on{color:var(--ink)}.ppk button.on .ppw{box-shadow:0 0 0 2.5px var(--accent),0 6px 12px -8px rgba(40,10,25,.5)}
 .pp-dots{background-image:radial-gradient(circle,var(--pd) 2.2px,transparent 2.8px);background-size:40px 40px;background-position:20px 20px}
 .lay{position:absolute;left:0;top:0;overflow:visible}
-.ink,.live{pointer-events:none}
-.ink{z-index:2}.objs{z-index:1}.live{z-index:4}
+.ink,.live,.wash{pointer-events:none}
+.wash .wc{mix-blend-mode:multiply}
+.ink{z-index:2}.objs{z-index:1}.live{z-index:4}.wash{z-index:0}
 .obj{position:absolute;transform-origin:50% 50%;pointer-events:none}
 .tool-sel .obj,.tool-text .o-txt{pointer-events:auto}
 .obj svg{display:block;width:100%;height:100%;overflow:visible}
@@ -527,6 +529,7 @@ body:has(#tbar:not([hidden])) #opts{visibility:hidden}
   <div class="opts" id="opts"></div>
   <div id="vp">
     <div id="pg" class="paper">
+      <svg class="lay wash" id="wash"></svg>
       <div class="lay objs" id="objs"></div>
       <svg class="lay ink" id="ink"></svg>
       <div id="sel" hidden><div class="h h-rot" aria-label="Повернути"></div><div class="h h-mov" aria-label="Перемістити"></div><div class="h h-res ed" data-hd="n" aria-label="Розтягнути"></div><div class="h h-res ed" data-hd="e" aria-label="Розтягнути"></div><div class="h h-res" data-hd="se" aria-label="Пропорційний розмір"></div><div class="h h-res ed" data-hd="s" aria-label="Розтягнути"></div><div class="h h-res ed" data-hd="w" aria-label="Розтягнути"></div></div>
@@ -630,15 +633,19 @@ const FONTS=[['Inter','Друковані'],['Caveat','Caveat'],['Marck Script',
 const FGRP=[['Рукописні',['Caveat','Marck Script','Bad Script','Neucha','Great Vibes','Comforter Brush','Pattaya','Underdog','Marmelad','Pangolin','Shantell Sans']],['Декоративні',['Amatic SC','Pacifico','Lobster','Yeseva One','Playfair Display','Poiret One','Rubik Doodle Shadow','Press Start 2P','Ruslan Display','Oswald']],['Звичайні',['Inter','Comfortaa','Lora','Kurale','Gabriela','Philosopher','Montserrat','Merriweather']]];
 function fontList(mk,skip){return FGRP.map(g=>{const L=g[1].filter(f=>f!==skip);return L.length?`<div class="fgh">${g[0]}</div>`+L.map(f=>mk(f,(FONTS.find(x=>x[0]===f)||[0,f])[1])).join(''):''}).join('')}
 const FONTSET=new Set(FONTS.map(f=>f[0]));
-const BRUSHES=[['flow','Плавна ручка'],['cal','Перо'],['pen','Авторучка'],['ball','Кулькова'],['liner','Лінер'],['pencil','Олівець'],['hl','Виділювач'],['neon','Неон'],['spray','Спрей']];
+const BRUSHES=[['flow','Плавна ручка'],['cal','Перо'],['pen','Авторучка'],['ball','Кулькова'],['liner','Лінер'],['pencil','Олівець'],['hl','Виділювач'],['wc','Акварель'],['neon','Неон'],['spray','Спрей']];
 const PEN_I={"flow":"<rect x=\"-6\" y=\"7\" width=\"54\" height=\"16\" rx=\"3\" fill=\"#35303a\"/><rect x=\"-6\" y=\"9.500\" width=\"50\" height=\"2.500\" rx=\"1.200\" fill=\"#fff\" opacity=\".2\"/><rect x=\"38\" y=\"7\" width=\"5\" height=\"16\" fill=\"{c}\"/><path d=\"M48 7h5l7 3.500v9L53 23h-5z\" fill=\"#b9b3b8\"/><path d=\"M60 10.500c9 0 20 2 27.500 4.500C80 17.500 69 19.500 60 19.500z\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\".6\"/><path d=\"M61 11.500c8 .2 16 1.300 23 3-8-.8-15-1-23-.6z\" fill=\"#fff\" opacity=\".3\"/>","cal":"<path d=\"M-6 11.500h26c10 0 16-3.500 28-3.500v14c-12 0-18-3.500-28-3.500H-6z\" fill=\"#b9783f\"/><path d=\"M-6 13h26c10 0 16-3 27-3.200\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.500\" opacity=\".28\"/><rect x=\"47\" y=\"7.500\" width=\"6\" height=\"15\" rx=\"1.500\" fill=\"#8f8a8d\"/><path d=\"M53 10.500l22-6v21l-22-6z\" fill=\"#dedadc\" stroke=\"#8f8a8d\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M59 15h16\" stroke=\"#8f8a8d\" stroke-width=\"1\"/><circle cx=\"59\" cy=\"15\" r=\"1.300\" fill=\"#8f8a8d\"/><rect x=\"75\" y=\"4\" width=\"4.500\" height=\"22\" rx=\"1\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\".6\"/>","pen":"<rect x=\"-6\" y=\"7\" width=\"52\" height=\"16\" rx=\"3\" fill=\"#1f2a44\"/><rect x=\"-6\" y=\"9.500\" width=\"34\" height=\"2.500\" rx=\"1.200\" fill=\"#fff\" opacity=\".22\"/><rect x=\"30\" y=\"7\" width=\"2.500\" height=\"16\" fill=\"#e2c064\"/><rect x=\"32.500\" y=\"7\" width=\"8\" height=\"16\" fill=\"{c}\"/><rect x=\"40.500\" y=\"7\" width=\"2.500\" height=\"16\" fill=\"#e2c064\"/><path d=\"M46 8.500h7l3 1.500v10l-3 1.500h-7z\" fill=\"#2c2730\"/><path d=\"M56 9.500c10 .6 22 3 30.500 5.500C78 17.500 66 19.900 56 20.500c1.600-3.600 1.600-7.400 0-11z\" fill=\"#e2c064\" stroke=\"#a8863a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><circle cx=\"65\" cy=\"15\" r=\"1.600\" fill=\"#5a4416\"/><path d=\"M66 15h19.500\" stroke=\"#5a4416\" stroke-width=\"1\"/>","ball":"<rect x=\"-6\" y=\"9\" width=\"50\" height=\"12\" rx=\"2.500\" fill=\"#f4f1f3\" stroke=\"#cfc6cb\"/><rect x=\"-6\" y=\"4.500\" width=\"36\" height=\"3.600\" rx=\"1.800\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".2\" stroke-width=\".6\"/><rect x=\"41\" y=\"8.500\" width=\"15\" height=\"13\" rx=\"2.500\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".2\" stroke-width=\".6\"/><path d=\"M45 10v10M48.500 10v10M52 10v10\" stroke=\"#fff\" stroke-width=\"1\" opacity=\".35\"/><path d=\"M56 10l17 3.400v3.200L56 20z\" fill=\"#b9b3b8\"/><path d=\"M73 13.600h4.500v2.800H73z\" fill=\"#8f8a8d\"/><circle cx=\"78.500\" cy=\"15\" r=\"1.900\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\".5\"/>","liner":"<rect x=\"-6\" y=\"8\" width=\"48\" height=\"14\" rx=\"2.500\" fill=\"#efeaed\" stroke=\"#cfc6cb\"/><rect x=\"8\" y=\"8\" width=\"18\" height=\"14\" fill=\"{c}\"/><path d=\"M12 15h10\" stroke=\"#fff\" stroke-width=\"1.400\" opacity=\".6\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"7.500\" width=\"9\" height=\"15\" rx=\"1.500\" fill=\"#3a3438\"/><path d=\"M49 9.500h8v11h-8z\" fill=\"#b9b3b8\"/><path d=\"M57 12h6v6h-6z\" fill=\"#a39da1\"/><path d=\"M63 13.800h13v2.400H63z\" fill=\"#8f8a8d\"/><path d=\"M76 14.300h7v1.400h-7z\" fill=\"{c}\"/>","pencil":"<path d=\"M-6 8h54v14H-6z\" fill=\"#f2c14e\"/><path d=\"M-6 12.600h54M-6 17.400h54\" stroke=\"#d39a22\" stroke-width=\"1\"/><path d=\"M48 8c2 1 2 3.600 0 4.600 2 1 2 3.800 0 4.800 2 1 2 3.600 0 4.600l23-5.200v-3.600z\" fill=\"#ecc9a0\"/><path d=\"M69 12.700L82 15l-13 2.300z\" fill=\"{c}\"/>","hl":"<rect x=\"-6\" y=\"4\" width=\"52\" height=\"22\" rx=\"4\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".18\" stroke-width=\".6\"/><rect x=\"-6\" y=\"6.500\" width=\"48\" height=\"3.500\" rx=\"1.700\" fill=\"#fff\" opacity=\".4\"/><rect x=\"10\" y=\"12\" width=\"22\" height=\"8\" rx=\"2\" fill=\"#fff\" opacity=\".55\"/><path d=\"M46 6h9l4 3v12l-4 3h-9z\" fill=\"#3a3438\"/><path d=\"M59 9.500h9l11 8v4H59z\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".22\" stroke-width=\".6\" stroke-linejoin=\"round\"/>","neon":"<rect x=\"-6\" y=\"6\" width=\"52\" height=\"18\" rx=\"4\" fill=\"#2a2a2e\"/><path d=\"M4 15h8l3-5 5 10 4-8 2 3h10\" fill=\"none\" stroke=\"{c}\" stroke-width=\"1.800\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M46 8h8l3 2.500v9L54 22h-8z\" fill=\"#55505a\"/><path d=\"M57 10.500h12a4.500 4.500 0 010 9H57z\" fill=\"{c}\"/><path d=\"M77 9l3-2M79 15h4M77 21l3 2\" stroke=\"{c}\" stroke-width=\"1.600\" stroke-linecap=\"round\"/>","spray":"<rect x=\"-6\" y=\"4\" width=\"50\" height=\"22\" rx=\"4\" fill=\"#d9d4d7\" stroke=\"#b9b3b8\"/><rect x=\"8\" y=\"4\" width=\"22\" height=\"22\" fill=\"{c}\"/><path d=\"M44 7h7v16h-7z\" fill=\"#8f8a8d\"/><path d=\"M51 11h8v8h-8z\" fill=\"#3a3438\"/><g fill=\"{c}\"><circle cx=\"65\" cy=\"15\" r=\"1.500\"/><circle cx=\"70\" cy=\"10.500\" r=\"1.300\"/><circle cx=\"70\" cy=\"19.500\" r=\"1.300\"/><circle cx=\"75\" cy=\"15\" r=\"1.300\"/><circle cx=\"77\" cy=\"7.500\" r=\"1.100\"/><circle cx=\"77\" cy=\"22.500\" r=\"1.100\"/><circle cx=\"82\" cy=\"12\" r=\"1\"/><circle cx=\"82\" cy=\"18.500\" r=\"1\"/></g>"};
+PEN_I.wc='<rect x="-6" y="7" width="46" height="16" rx="3.500" fill="#eef3f5" stroke="#aebbc2" stroke-width=".8"/><rect x="-6" y="14" width="44" height="8" rx="2.500" fill="{c}" opacity=".35"/><rect x="-6" y="9" width="42" height="2.200" rx="1.100" fill="#fff" opacity=".9"/><path d="M27 7.400v15.200M30.500 7.400v15.200M34 7.400v15.200" stroke="#aebbc2" stroke-width=".8"/><path d="M40 8.500h9l3.500 2.500v8L49 21.500h-9z" fill="#eef3f5" stroke="#aebbc2" stroke-width=".8" stroke-linejoin="round"/><path d="M52.500 11h6v8h-6z" fill="#2f2a30"/><path d="M58.500 10.800c8 .6 16.500 2.400 24 4.200-7.500 1.800-16 3.600-24 4.200z" fill="{c}" stroke="#000" stroke-opacity=".2" stroke-width=".6"/><path d="M60 12.300c6 .5 12 1.500 17 2.500" stroke="#fff" stroke-width="1" opacity=".45" fill="none"/>';
 const ER_I='<rect x="-6" y="6" width="62" height="18" rx="3" fill="#f1ebe4" stroke="#000" stroke-opacity=".18" stroke-width=".6"/><rect x="-6" y="8.5" width="58" height="3" rx="1.5" fill="#fff" opacity=".75"/><rect x="52" y="6" width="5" height="18" fill="#cfc4b8"/><path d="M57 6h15a5 5 0 015 5v8a5 5 0 01-5 5H57z" fill="#ef9dab" stroke="#000" stroke-opacity=".18" stroke-width=".6"/><rect x="59" y="8.5" width="14" height="3" rx="1.5" fill="#fff" opacity=".45"/>',
  RUL_I='<rect x="-6" y="8" width="92" height="15" rx="1.5" fill="#f5ecdc" stroke="#000" stroke-opacity=".22" stroke-width=".6"/><path d="M2 8v6M6 8v3.5M10 8v3.5M14 8v3.5M18 8v3.5M22 8v6M26 8v3.5M30 8v3.5M34 8v3.5M38 8v3.5M42 8v6M46 8v3.5M50 8v3.5M54 8v3.5M58 8v3.5M62 8v6M66 8v3.5M70 8v3.5M74 8v3.5M78 8v3.5M82 8v6" stroke="#5b4a36" stroke-width=".8"/>';
 const penIc=b=>`<svg class="pn" viewBox="0 0 88 30" aria-hidden="true">${PEN_I[b].replaceAll('{c}',esc(bOf(b).c))}</svg>`;
 /* every brush keeps its own colour and settings: z width, o concentration, st stabilising, tp tip sharpness, pr pressure, an nib angle, ct contrast, ds line style, ln straight line */
-const BDEF={flow:{c:'#1d1a1c',z:7,o:1,st:4,tp:.8,pr:.6,ct:.8},pen:{c:'#1d1a1c',z:4,o:1,st:3,tp:.45,pr:.8},cal:{c:'#1d1a1c',z:7,o:1,st:3,an:45,ct:1},ball:{c:'#3b5bdb',z:2,o:1,st:2},liner:{c:'#1d1a1c',z:2.5,o:1,st:3,ln:0,ds:''},pencil:{c:'#5b5560',z:3,o:1,st:2,pr:.6},hl:{c:'#f2b23a',z:4,o:.4,st:3,ln:0,ds:''},neon:{c:'#e8475f',z:4,o:1,st:3},spray:{c:'#3b5bdb',z:5,o:1}};
-const BFLD={flow:['st','tp','pr','ct','z','o'],pen:['st','tp','pr','z','o'],cal:['st','an','ct','z','o'],ball:['st','z','o'],liner:['st','z','o','ln','ds'],pencil:['st','pr','z','o'],hl:['st','z','o','ln','ds'],neon:['st','z','o'],spray:['z','o']};
-const BLAB={st:['Стабілізація',0,8,1],tp:['Гострота кінчика',0,1,.01],pr:['Чутливість до натиску',0,1,.01],z:['Товщина',.5,24,.5],o:['Насиченість',.05,1,.01],an:['Кут пера',0,175,5],ct:['Контраст штриха',0,1,.01]};
+const BDEF={flow:{c:'#1d1a1c',z:7,o:1,st:4,tp:.8,pr:.6,ct:.8},pen:{c:'#1d1a1c',z:4,o:1,st:3,tp:.45,pr:.8},cal:{c:'#1d1a1c',z:7,o:1,st:3,an:45,ct:1},ball:{c:'#3b5bdb',z:2,o:1,st:2},liner:{c:'#1d1a1c',z:2.5,o:1,st:3,ln:0,ds:''},pencil:{c:'#5b5560',z:3,o:1,st:2,pr:.6},hl:{c:'#f2b23a',z:4,o:.4,st:3,ln:0,ds:''},neon:{c:'#e8475f',z:4,o:1,st:3},spray:{c:'#3b5bdb',z:5,o:1},
+ wc:{c:'#3b7bd6',z:28,o:.6,st:2,pr:.5,m:'stroke',rg:.55,ed:.6,bl:.5,gr:.35,sf:.2,mx:0,c2:'#e9cf4a'}};
+/* watercolour looks: rg ragged edges, ed dark rim, bl blooms, gr paper grain, sf soft edges */
+const WCSTY=[['cls','Класика',{rg:.55,ed:.6,bl:.5,gr:.35,sf:.2}],['cloud','Хмарка',{rg:.35,ed:0,bl:.35,gr:.15,sf:.85}],['wet','Мокра',{rg:.7,ed:.85,bl:.9,gr:.2,sf:.45}],['dry','Суха',{rg:.9,ed:.25,bl:.2,gr:.9,sf:0}]];
+const BFLD={flow:['st','tp','pr','ct','z','o'],pen:['st','tp','pr','z','o'],cal:['st','an','ct','z','o'],ball:['st','z','o'],liner:['st','z','o','ln','ds'],pencil:['st','pr','z','o'],hl:['st','z','o','ln','ds'],neon:['st','z','o'],spray:['z','o'],wc:[]};
+const BLAB={rg:['Рвані краї',0,1,.01],ed:['Темний обідок',0,1,.01],bl:['Розводи',0,1,.01],gr:['Зерно паперу',0,1,.01],sf:['М\'якість країв',0,1,.01],st:['Стабілізація',0,8,1],tp:['Гострота кінчика',0,1,.01],pr:['Чутливість до натиску',0,1,.01],z:['Товщина',.5,24,.5],o:['Насиченість',.05,1,.01],an:['Кут пера',0,175,5],ct:['Контраст штриха',0,1,.01]};
 const ULS=[['line','Пряма'],['double','Подвійна'],['wavy','Хвиля'],['zig','Зигзаг'],['dash','Штрихи'],['dot','Крапки'],['mark','Маркер']];
 const SHAPES=[['ell','Коло'],['rect','Квадрат'],['rrect','Заокруглений'],['tri','Трикутник'],['dia','Ромб'],['star','Зірка'],['heart','Серце'],['bubble','Репліка'],['line','Лінія'],['arrow','Стрілка']];
 const FILLS=[['none','Контур'],['soft','Напівпрозора'],['solid','Заливка']];
@@ -721,6 +728,7 @@ function strokeSVG(s,col){
   case 'pencil':if(s.pr!=null)return`<path d="${outline(p,Math.max(1.4,z*.75),'pencil',{pr:s.pr,tp:.25})}" fill="${c}" opacity="${f2(.8*(s.o??1))}" filter="url(#fPnc)"/>`;return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${Math.max(1.4,z*.75)}" stroke-linecap="round" stroke-linejoin="round" opacity=".8" filter="url(#fPnc)"/>`;
   case 'dash':return`<path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z}" stroke-linecap="round" stroke-dasharray="${z*2.6} ${z*2.4}"/>`;
   case 'neon':return`<g filter="url(#fGlow)"${op}><path d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${z*1.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${smooth(p)}" fill="none" stroke="#fff" stroke-width="${Math.max(1,z*.45)}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></g>`;
+  case 'wc':return wcSVG(s,c);
   case 'spray':{const r=rng(s.id);let o='';for(const q of p)for(let k=0;k<5;k++){const a=r()*6.283,rr=Math.sqrt(r())*z*2;o+=`<circle cx="${f1(q[0]+Math.cos(a)*rr)}" cy="${f1(q[1]+Math.sin(a)*rr)}" r="${f1((.4+r()*.7)*Math.max(.8,z/5))}"/>`}return`<g fill="${c}" opacity="${f2(.85*(s.o??1))}">${o}</g>`}
   case 'u':{const a=p[0],b=p[p.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),deg=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
    let at=`stroke="${c}" stroke-width="${z}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
@@ -728,7 +736,30 @@ function strokeSVG(s,col){
    if(s.st==='mark')at=`stroke="${c}" stroke-width="${z*5}" fill="none" stroke-linecap="butt" opacity=".35" style="mix-blend-mode:multiply"`;
    return`<g transform="translate(${f1(a[0])} ${f1(a[1])}) rotate(${f1(deg)})"><path d="${ulD(L,s.st,z)}" ${at}/></g>`}
  }return''}
-function sbb(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of s.p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}const m=s.z*(s.b==='hl'||s.st==='mark'?3:1.5)+4;return{x:x0-m,y:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
+/* watercolour: the shape is pushed out of shape by low noise (ragged edges), pigment gathers at the rim, blooms come from the same noise, a fine noise gives the paper grain.
+   Each stroke gets its own filter, sized to the stroke and seeded from its id, so no two washes look alike. While drawing, a light plain preview is shown. */
+function wcSVG(s,c){
+ const p=s.p,z=s.z,blob=s.m==='blob',id=String(s.id).replace(/[^\w-]/g,''),rg=s.rg??.55,ed=s.ed??.6,bl=s.bl??.5,gr=s.gr??.35,sf=s.sf??.2,A=(s.o??.6)/.6;
+ const d=blob?smooth(p)+'Z':outline(p,z,'pen',{pr:s.pr??.5,tp:.2});
+ const b=sbb(s);let paint=c,defs='';
+ if(s.c2){let a=p[0],e=p[p.length-1];if(Math.hypot(e[0]-a[0],e[1]-a[1])<Math.hypot(b.w,b.h)*.3){a=[b.x,b.y];e=[b.x+b.w,b.y+b.h]}
+  defs+=`<linearGradient id="wg${id}" gradientUnits="userSpaceOnUse" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}"><stop offset=".08" stop-color="${c}"/><stop offset=".92" stop-color="${esc(s.c2)}"/></linearGradient>`;paint=`url(#wg${id})`}
+ const shape=blob?`<path d="${d}" fill="${paint}" stroke="${paint}" stroke-width="${z}" stroke-linejoin="round" stroke-linecap="round"/>`:`<path d="${d}" fill="${paint}"/>`;
+ if(s.lv)return`${defs?`<defs>${defs}</defs>`:''}<g opacity="${f2(Math.min(.8,.32*A+.08))}">${shape}</g>`;
+ const r=rng(s.id),sd=1+Math.floor(r()*900),sd2=1+Math.floor(r()*900),f3=v=>Math.round(v*1000)/1000;
+ defs+=`<filter id="wf${id}" filterUnits="userSpaceOnUse" x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" color-interpolation-filters="sRGB">`
+  +`<feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="4" seed="${sd}" result="n"/>`
+  +`<feDisplacementMap in="SourceGraphic" in2="n" scale="${f1(4+rg*36)}" xChannelSelector="R" yChannelSelector="G" result="d"/>`
+  +`<feGaussianBlur in="d" stdDeviation="${f2(.7+sf*7)}" result="sw"/><feGaussianBlur in="d" stdDeviation="${f2(3.5+sf*5)}" result="bb"/>`
+  +`<feComposite in="sw" in2="bb" operator="out" result="eg"/>`
+  +`<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 -1.05" result="ba"/><feComposite in="sw" in2="ba" operator="in" result="bi"/>`
+  +`<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="${sd2}" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${f3(-gr*1.2)} ${f3(1+gr*.3)}" result="ga"/>`
+  +`<feComponentTransfer in="sw" result="bd"><feFuncA type="linear" slope="${f3(.36*A)}"/></feComponentTransfer>`
+  +`<feComponentTransfer in="bi" result="b2"><feFuncA type="linear" slope="${f3(.55*bl*A)}"/></feComponentTransfer>`
+  +`<feComponentTransfer in="eg" result="e2"><feFuncA type="linear" slope="${f3(1.5*ed*A)}"/></feComponentTransfer>`
+  +`<feMerge result="m"><feMergeNode in="bd"/><feMergeNode in="b2"/><feMergeNode in="e2"/></feMerge><feComposite in="m" in2="ga" operator="in"/></filter>`;
+ return`<g class="wc"><defs>${defs}</defs><g filter="url(#wf${id})">${shape}</g></g>`}
+function sbb(s){if(s.b==='wc'){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of s.p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}const m=s.z*.8+8+(s.rg??.55)*24+(s.sf??.2)*18;return{x:x0-m,y:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of s.p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}const m=s.z*(s.b==='hl'||s.st==='mark'?3:1.5)+4;return{x:x0-m,y:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
 function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((px-a[0])*dx+(py-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
 /* shapes and text boxes for the eraser: outline points of a shape in page coordinates, the four corners of a text box */
 function objHits(){const out=[];for(const o of data.items){if(o.t!=='sh'&&o.t!=='txt')continue;const el=objs.querySelector(`.obj[data-id="${o.id}"]`),h=o.t==='txt'&&el?el.offsetHeight:o.h;
@@ -740,13 +771,13 @@ function hitObj(h,x,y,r){if(h.o.t==='txt'){if(inPoly(x,y,h.box))return true;for(
  const lim=r+(h.o.z||3)/2+3;for(const q of h.pts)if(Math.hypot(q[0]-x,q[1]-y)<=lim)return true;return !!h.fill&&inPoly(x,y,h.pts)}
 /* ends of the straight lines and arrows on the page: a new line that starts or ends next to one is joined to it */
 function lineEnds(){const E=[];for(const o of data.items)if(o.t==='sh'&&(o.k==='line'||o.k==='arrow')){const cx=o.x+o.w/2,cy=o.y+o.h/2,a=(o.r||0)*Math.PI/180,dx=Math.cos(a)*o.w/2,dy=Math.sin(a)*o.w/2;E.push([cx-dx,cy-dy],[cx+dx,cy+dy])}return E}
-function cutStroke(s,x,y,r){const b=sbb(s),lim=r+s.z*(s.b==='hl'?2:.5);if(x<b.x-lim||y<b.y-lim||x>b.x+b.w+lim||y>b.y+b.h+lim)return null;
+function cutStroke(s,x,y,r){if(s.b==='wc')return hitStroke(s,x,y,r)?[]:null;const b=sbb(s),lim=r+s.z*(s.b==='hl'?2:.5);if(x<b.x-lim||y<b.y-lim||x>b.x+b.w+lim||y>b.y+b.h+lim)return null;
  const P0=s.p,st=Math.max(1.5,lim/3),q=[P0[0]];
  for(let i=1;i<P0.length;i++){const a=P0[i-1],c=P0[i];if(segD(x,y,a,c)<lim+st){const n=Math.ceil(Math.hypot(c[0]-a[0],c[1]-a[1])/st);for(let k=1;k<n;k++){const t=k/n,m=[f1(a[0]+(c[0]-a[0])*t),f1(a[1]+(c[1]-a[1])*t)];if(a.length>2)m.push(Math.round((a[2]+(c[2]-a[2])*t)*100)/100);q.push(m)}}q.push(c)}
  const out=q.map(p=>Math.hypot(p[0]-x,p[1]-y)>=lim);if(out.every(Boolean))return null;
  const parts=[];let run=[];q.forEach((p,i)=>{if(out[i])run.push(p);else{if(run.length>1)parts.push(run);run=[]}});if(run.length>1)parts.push(run);
  return parts.map(p=>({...s,id:uid(),p}))}
-function hitStroke(s,x,y,r){const b=sbb(s);if(x<b.x-r||y<b.y-r||x>b.x+b.w+r||y>b.y+b.h+r)return false;const lim=r+s.z*(s.b==='hl'?2:.6);if(s.p.length===1)return Math.hypot(x-s.p[0][0],y-s.p[0][1])<lim;for(let i=1;i<s.p.length;i++)if(segD(x,y,s.p[i-1],s.p[i])<lim)return true;return false}
+function hitStroke(s,x,y,r){const b=sbb(s);if(x<b.x-r||y<b.y-r||x>b.x+b.w+r||y>b.y+b.h+r)return false;if(s.b==='wc'&&s.m==='blob'&&s.p.length>2&&inPoly(x,y,s.p))return true;const lim=r+s.z*(s.b==='hl'?2:.6);if(s.p.length===1)return Math.hypot(x-s.p[0][0],y-s.p[0][1])<lim;for(let i=1;i<s.p.length;i++)if(segD(x,y,s.p[i-1],s.p[i])<lim)return true;return false}
 
 /* ---------- shapes & charts ---------- */
 function shapeSVG(o,ww,hh){
@@ -821,11 +852,13 @@ function clean(html){const tp=document.createElement('template');tp.innerHTML=St
  return out.children.length?out.innerHTML:'<div><br></div>'}
 const textHTML=t=>String(t).split('\n').map(l=>`<div>${esc(l)||'<br>'}</div>`).join('')
 function place(el,o){el.style.left=o.x+'px';el.style.top=o.y+'px';el.style.width=o.w+'px';el.style.height=o.t==='txt'?'auto':o.h+'px';el.style.transform=`rotate(${o.r||0}deg)`}
-function inkHTML(items){return items.filter(i=>i.t==='s').map(s=>strokeSVG(s)).join('')}
+function inkHTML(items){return items.filter(i=>i.t==='s'&&i.b!=='wc').map(s=>strokeSVG(s)).join('')}
+/* watercolour lies on its own layer under text, pictures and stickers */
+function washHTML(items){return items.filter(i=>i.t==='s'&&i.b==='wc').map(s=>strokeSVG(s)).join('')}
 function miniPage(m,d,w){
  const el=document.createElement('div');paperCls(el,m);const h=d?.h||H0;el.style.width=W+'px';el.style.height=h+'px';el.style.transform=`scale(${w/W})`;
  const ob=document.createElement('div');ob.className='lay objs';(d?.items||[]).filter(i=>i.t!=='s').forEach(o=>ob.appendChild(objEl(o)));
- el.appendChild(ob);el.insertAdjacentHTML('beforeend',`<svg class="lay ink" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${inkHTML(d?.items||[])}</svg>`);return el}
+ {const wh=washHTML(d?.items||[]);if(wh)el.insertAdjacentHTML('beforeend',`<svg class="lay wash" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${wh}</svg>`)}el.appendChild(ob);el.insertAdjacentHTML('beforeend',`<svg class="lay ink" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${inkHTML(d?.items||[])}</svg>`);return el}
 
 /* ---------- dialogs & toast ---------- */
 function fitDlg(){const d=$('#dlg'),v=window.visualViewport;if(!v||d.hidden)return;
@@ -976,7 +1009,7 @@ $('#pages').addEventListener('click',async e=>{
 function renum(){sortList(pagesOf(nb.id),'own').forEach((p,i)=>p.order=i)}
 
 /* ---------- editor ---------- */
-const vp=$('#vp'),pg=$('#pg'),ink=$('#ink'),objs=$('#objs'),live=$('#live'),selEl=$('#sel');
+const vp=$('#vp'),pg=$('#pg'),ink=$('#ink'),wash=$('#wash'),objs=$('#objs'),live=$('#live'),selEl=$('#sel');
 const byId=id=>data.items.find(i=>i.id===id);
 async function openPage(id){
  flush();page=S.pages.find(p=>p.id===id);if(!page)return;nb=S.nbs.find(n=>n.id===page.nb)||nb;if(P.last!==id){P.last=id;savePref()}
@@ -987,8 +1020,8 @@ $('#pPrev').onclick=()=>{const l=sortList(pagesOf(page.nb),'own');const i=l.find
 $('#pNext').onclick=()=>{const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);if(i<l.length-1)openPage(l[i+1].id);else{addPage(nb);toast('Додано нову сторінку')}};
 $('#edBack').onclick=()=>{document.activeElement?.blur?.();flush();page=null;data=null;show('nbv');renderNb()};
 $('#edTitle').addEventListener('input',e=>{page.title=e.target.value||'Без назви';dirty()});
-function renderAll(){const h=data.h;pg.style.width=W+'px';pg.style.height=h+'px';for(const s of [ink,live]){s.setAttribute('width',W);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${W} ${h}`)}renderInk();renderObjs()}
-function renderInk(){ink.innerHTML=inkHTML(data.items)}
+function renderAll(){const h=data.h;pg.style.width=W+'px';pg.style.height=h+'px';for(const s of [wash,ink,live]){s.setAttribute('width',W);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${W} ${h}`)}renderInk();renderObjs()}
+function renderInk(){ink.innerHTML=inkHTML(data.items);wash.innerHTML=washHTML(data.items)}
 function renderObjs(){objs.innerHTML='';for(const o of data.items)if(o.t!=='s')objs.appendChild(objEl(o));syncEditable();measure();drawSel()}
 function measure(){for(const el of objs.querySelectorAll('.o-txt')){const o=byId(el.dataset.id);if(o)o.h=el.offsetHeight}}
 function elOf(id){return objs.querySelector(`[data-id="${id}"]`)}
@@ -1040,7 +1073,7 @@ $('#tools').addEventListener('click',e=>{if(e.target.closest('#rulBtn')){rulTogg
  P.tool=t;savePref();if(t!=='sel'&&t!=='text'){selId=null;grp=[];drawSel()}document.activeElement?.blur?.();buildTools();syncEditable();placeTbar()});
 function bOf(b){P.bs=P.bs||{};if(!BDEF[b])b='pen';const B=P.bs[b]||(P.bs[b]={}),D=BDEF[b];for(const k in D)if(!(k in B))B[k]=D[k];return B}
 const curB=()=>bOf(P.brush),curCol=()=>P.tool==='brush'?curB().c:P.color;
-function bAttr(b,B){const o={o:B.o};for(const k of ['pr','tp','an','ct'])if(k in BDEF[b])o[k]=B[k];if(B.ds)o.ds=B.ds;if(b==='cal')o.v=2;return o}
+function bAttr(b,B){const o={o:B.o};if(b==='wc'){Object.assign(o,{m:B.m,pr:B.pr,rg:B.rg,ed:B.ed,bl:B.bl,gr:B.gr,sf:B.sf});if(B.mx)o.c2=B.c2;return o}for(const k of ['pr','tp','an','ct'])if(k in BDEF[b])o[k]=B[k];if(B.ds)o.ds=B.ds;if(b==='cal')o.v=2;return o}
 const I_SET='<path d="M4 7h9m5 0h2M4 17h3m5 0h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/>';
 const ERM=[['stroke','Цілий штрих','<path d="M3 15c3-7 6 5 9-1s6 4 9-2"/><path d="M7 5l10 14M17 5L7 19" stroke-width="1.6" opacity=".55"/>'],['px','Точна','<path d="M2 12h5.5M16.5 12H22"/><circle cx="12" cy="12" r="4.5" stroke-dasharray="2 2"/>'],['lasso','Ласо','<path d="M12 4c5 0 8 2.5 8 6s-4 6-8 6-8-2-8-5.5S7 4 12 4z" stroke-dasharray="3 2.5"/><path d="M7 15c-1 2-1 4 1 5"/>']];
 const pvUl=st=>`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b:'u',st,c:P.color,z:2.2,p:[[4,12],[52,12]]})}</svg>`;
@@ -1127,23 +1160,35 @@ function ePopShow(){const m=P.erm||'stroke';
  h+=`<div class="brow"><div class="bl">Стирати лише маркер<button class="btog ${P.erHl?'on':''}" data-et="hl" role="switch" aria-checked="${!!P.erHl}" aria-label="Стирати лише маркер"></button></div><div class="bhint">Прибирає тільки виділювач, написане ручкою під ним лишається.</div></div>`;
  if(m==='px')h+=`<div class="brow"><div class="bl">Ширина від натиску<button class="btog ${P.erPr?'on':''}" data-et="pr" role="switch" aria-checked="${!!P.erPr}" aria-label="Ширина від натиску"></button></div><div class="bhint">Сильніше тиснете Pencil — гумка ширша.</div></div>`;
  bPop.innerHTML=h;bPop.hidden=false;popPlace()}
-const bFmt=(k,v)=>k==='st'?String(v):k==='z'?(+v).toFixed(1):k==='an'?v+'°':Math.round(v*100)+'%';
-function bPv(){const b=P.brush,B=curB(),pts=[];if(b==='hl'||b==='liner'||b==='spray'||b==='neon'){for(let i=0;i<=40;i++)pts.push([16+i*6.7,34+Math.sin(i/40*Math.PI*2)*17,.2+.7*Math.sin(i/40*Math.PI)])}else for(let t=-.5;t<=19.9;t+=.11){const A=40*(1-.4*(1-Math.sin(t/2))/2),y=A*(1-Math.cos(t))/2;pts.push([f1(22+12.2*t+15*Math.sin(t)+.28*y),f1(56-y),f2(.5+.3*Math.sin(t))])}return strokeSVG({id:'bpv',b,...bAttr(b,B),c:B.c,z:B.z,p:pts})}
+const bFmt=(k,v)=>k==='st'?String(v):k==='z'?(P.brush==='wc'?String(v):(+v).toFixed(1)):k==='an'?v+'°':Math.round(v*100)+'%';
+function bPv(){const b=P.brush,B=curB(),pts=[];if(b==='wc'){if(B.m==='blob'){for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;pts.push([f1(150+Math.cos(a)*(92+9*Math.sin(a*3))),f1(34+Math.sin(a)*(15+3*Math.cos(a*2))),.5])}}else for(let i=0;i<=40;i++)pts.push([f1(30+i*6),f1(36+Math.sin(i/40*Math.PI*2)*10),f2(.25+.6*Math.sin(i/40*Math.PI))]);return strokeSVG({id:'bpv',b,...bAttr(b,B),c:B.c,z:Math.min(B.z,B.m==='blob'?20:34),p:pts})}if(b==='hl'||b==='liner'||b==='spray'||b==='neon'){for(let i=0;i<=40;i++)pts.push([16+i*6.7,34+Math.sin(i/40*Math.PI*2)*17,.2+.7*Math.sin(i/40*Math.PI)])}else for(let t=-.5;t<=19.9;t+=.11){const A=40*(1-.4*(1-Math.sin(t/2))/2),y=A*(1-Math.cos(t))/2;pts.push([f1(22+12.2*t+15*Math.sin(t)+.28*y),f1(56-y),f2(.5+.3*Math.sin(t))])}return strokeSVG({id:'bpv',b,...bAttr(b,B),c:B.c,z:B.z,p:pts})}
 function bPopShow(){const b=P.brush,B=curB(),nm=(BRUSHES.find(x=>x[0]===b)||[0,''])[1];let h=`<div class="bph"><b>${nm}</b><button data-b="reset">Скинути</button></div><svg class="bpv" id="bPv" viewBox="0 0 300 68">${bPv()}</svg>`;
+ if(b==='wc'){bPop.innerHTML=h+wcPop(B);bPop.hidden=false;popPlace();return}
  for(const k of BFLD[b]){
   if(k==='ds'){h+=`<div class="brow"><div class="bl">Лінія</div><div class="bseg">${[['','M6 12c8-9 14 9 22 0s14 9 22 0',''],['dot','M6 12c8-9 14 9 22 0s14 9 22 0','0 5'],['dash','M6 12c8-9 14 9 22 0s14 9 22 0','7 5']].map(q=>`<button class="${(B.ds||'')===q[0]?'on':''}" data-ds="${q[0]}" aria-label="${q[0]==='dot'?'Крапки':q[0]==='dash'?'Штрихи':'Суцільна'}"><svg viewBox="0 0 56 24" width="56" height="24"><path d="${q[1]}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" ${q[2]?`stroke-dasharray="${q[2]}"`:''}/></svg></button>`).join('')}</div></div>`;continue}
   if(k==='ln'){h+=`<div class="brow"><div class="bl">Пряма лінія<button class="btog ${B.ln?'on':''}" data-b="ln" role="switch" aria-checked="${!!B.ln}" aria-label="Пряма лінія"></button></div></div>`;continue}
   const L=BLAB[k];h+=`<div class="brow"><div class="bl">${L[0]}<span class="bstep">${k==='z'?'<button data-b="z-" aria-label="Тонше">−</button>':''}<span id="bv_${k}">${bFmt(k,B[k])}</span>${k==='z'?'<button data-b="z+" aria-label="Товще">+</button>':''}</span></div><input type="range" data-k="${k}" min="${L[1]}" max="${L[2]}" step="${L[3]}" value="${B[k]}" aria-label="${L[0]}"></div>`}
  h+=`<div class="brow"><div class="bl">Колір${(P.pal||[]).includes(B.c)?'<button class="blink" data-b="delcol">Прибрати цей колір</button>':''}</div><div class="bpal">${palRow(B.c,'data-bc',`<input type="color" id="bCol" value="${/^#[0-9a-f]{6}$/i.test(B.c)?B.c:'#8a2350'}">`)}</div></div>`;
  bPop.innerHTML=h;bPop.hidden=false;popPlace()}
+const bSl=(k,B,mn,mx,st,lab)=>`<div class="brow"><div class="bl">${lab}<span class="bstep">${k==='z'?'<button data-b="z-" aria-label="Тонше">−</button>':''}<span id="bv_${k}">${k==='z'?B.z:bFmt(k,B[k])}</span>${k==='z'?'<button data-b="z+" aria-label="Товще">+</button>':''}</span></div><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${B[k]}" aria-label="${lab}"></div>`;
+const WCM=[['stroke','Мазок','<path d="M3 15c4-6 8 2 12-3s4-4 6-3" stroke-width="4" opacity=".55"/>','Широкий прозорий мазок: від натиску Pencil товщає, на перетинах темніє.'],['blob','Пляма','<path d="M6 8c3-4 10-4 13 0s2 9-3 10-12 1-12-4 0-4 2-6z" fill="currentColor" fill-opacity=".35"/>','Обведіть місце або просто зафарбуйте його: вийде суцільна пляма-фон.']];
+function wcPop(B){const sty=WCSTY.find(q=>Object.entries(q[2]).every(([k,v])=>Math.abs(B[k]-v)<.005));
+ let h=`<div class="brow"><div class="bl">Що малює</div><div class="bseg lab">${WCM.map(x=>`<button class="${B.m===x[0]?'on':''}" data-wm="${x[0]}" aria-pressed="${B.m===x[0]}"><svg class="i" viewBox="0 0 24 24">${x[2]}</svg>${x[1]}</button>`).join('')}</div><div class="bhint">${WCM.find(x=>x[0]===B.m)[3]}</div></div>`;
+ h+=`<div class="brow"><div class="bl">Стиль</div><div class="bseg wsty">${WCSTY.map(q=>`<button class="${sty===q?'on':''}" data-ws="${q[0]}" aria-pressed="${sty===q}">${q[1]}</button>`).join('')}</div></div>`;
+ h+=bSl('z',B,4,80,1,'Товщина')+bSl('o',B,.1,1,.01,'Насиченість фарби');if(B.m!=='blob')h+=bSl('pr',B,0,1,.01,'Чутливість до натиску');
+ for(const k of ['rg','sf','ed','bl','gr'])h+=bSl(k,B,0,1,.01,BLAB[k][0]);
+ h+=`<div class="brow"><div class="bl">Колір${(P.pal||[]).includes(B.c)?'<button class="blink" data-b="delcol">Прибрати цей колір</button>':''}</div><div class="bpal">${palRow(B.c,'data-bc',`<input type="color" id="bCol" value="${/^#[0-9a-f]{6}$/i.test(B.c)?B.c:'#8a2350'}">`)}</div></div>`;
+ h+=`<div class="brow"><div class="bl">Перелив у другий колір<button class="btog ${B.mx?'on':''}" data-b="mx" role="switch" aria-checked="${!!B.mx}" aria-label="Перелив у другий колір"></button></div>`+(B.mx?`<div class="bpal">${palRow(B.c2,'data-bc2',`<input type="color" id="bCol2" value="${/^#[0-9a-f]{6}$/i.test(B.c2)?B.c2:'#e9cf4a'}">`)}</div><div class="bhint">Фарба плавно перетікає з першого кольору в другий уздовж мазка.</div>`:'')+`</div>`;
+ return h}
 function bChanged(full){savePref();buildTools();if(full)bPopShow();else{const v=$('#bPv');if(v)v.innerHTML=bPv()}}
 bPop.addEventListener('input',e=>{const t=e.target;if(t.dataset.er){P.er=+t.value;$('#ev_er').textContent=P.er;$('#ePv').innerHTML=ePv();savePref();return}const B=curB();if(t.dataset.k){const k=t.dataset.k;B[k]=+t.value;const v=$('#bv_'+k);if(v)v.textContent=bFmt(k,B[k]);const pv=$('#bPv');if(pv)pv.innerHTML=bPv()}
- if(t.id==='bCol'){B.c=t.value;const pv=$('#bPv');if(pv)pv.innerHTML=bPv()}});
-bPop.addEventListener('change',e=>{const t=e.target,B=curB();if(t.id==='bCol'){B.c=t.value;addPal(t.value);return bChanged(1)}if(t.dataset.k)bChanged(0)});
+ if(t.id==='bCol'||t.id==='bCol2'){B[t.id==='bCol'?'c':'c2']=t.value;const pv=$('#bPv');if(pv)pv.innerHTML=bPv()}});
+bPop.addEventListener('change',e=>{const t=e.target,B=curB();if(t.id==='bCol'||t.id==='bCol2'){B[t.id==='bCol'?'c':'c2']=t.value;addPal(t.value);return bChanged(1)}if(t.dataset.k&&P.brush==='wc'){savePref();buildTools();return}if(t.dataset.k)bChanged(0)});
 bPop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.em){P.erm=d.em;savePref();return ePopShow()}if(d.et){if(d.et==='hl')P.erHl=!P.erHl;else P.erPr=!P.erPr;savePref();return ePopShow()}const B=curB();
  if(d.b==='reset'){P.bs[P.brush]={...BDEF[P.brush],c:B.c};return bChanged(1)}
- if(d.b==='z-'||d.b==='z+'){B.z=Math.max(.5,Math.min(24,Math.round((B.z+(d.b==='z+'?.5:-.5))*2)/2));return bChanged(1)}
+ if(d.b==='z-'||d.b==='z+'){if(P.brush==='wc')B.z=Math.max(4,Math.min(80,B.z+(d.b==='z+'?2:-2)));else B.z=Math.max(.5,Math.min(24,Math.round((B.z+(d.b==='z+'?.5:-.5))*2)/2));return bChanged(1)}
+ if(d.wm){B.m=d.wm;return bChanged(1)}if(d.ws){Object.assign(B,WCSTY.find(q=>q[0]===d.ws)[2]);return bChanged(1)}if(d.b==='mx'){B.mx=B.mx?0:1;return bChanged(1)}if(d.bc2){B.c2=d.bc2;return bChanged(1)}
  if(d.b==='ln'){B.ln=B.ln?0:1;return bChanged(1)}
  if(d.b==='delcol'){P.pal=(P.pal||[]).filter(c=>c!==B.c);B.c=COLORS[0];return bChanged(1)}
  if(d.ds!==undefined){B.ds=d.ds;return bChanged(1)}
@@ -1248,7 +1293,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v25'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v26'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -1522,7 +1567,7 @@ function startTool(e){
    up(){live.innerHTML='';if(L.length<4)return;const ids=lassoPick(L);if(!ids.length)return toast('У ласо нічого не потрапило');setGrp(ids)},cancel(){live.innerHTML=''}};
   return}
  if(t==='brush'){
-  const B=curB(),s={t:'s',id:uid(),b:P.brush,c:B.c,z:B.z,...bAttr(P.brush,B),p:[]},k=1-Math.min(8,B.st||0)*.1,canHold=P.brush==='liner';let line=(P.brush==='hl'||P.brush==='liner')&&!!B.ln,fx=null,fy=0,raw=null,hold=0,hx=-1e9,hy=0;
+  const B=curB(),s={t:'s',id:uid(),b:P.brush,c:B.c,z:B.z,...bAttr(P.brush,B),p:[]};if(s.b==='wc')s.lv=1;const k=1-Math.min(8,B.st||0)*.1,canHold=P.brush==='liner';let line=(P.brush==='hl'||P.brush==='liner')&&!!B.ln,fx=null,fy=0,raw=null,hold=0,hx=-1e9,hy=0;
   const straight=()=>{if(line||!raw||s.p.length<3)return;const a=s.p[0];if(Math.hypot(raw[0]-a[0],raw[1]-a[1])<24/vs)return;line=true;let ex=raw[0],ey=raw[1];const ang=Math.abs(Math.atan2(ey-a[1],ex-a[0])*180/Math.PI);if(ang<6||ang>174)ey=a[1];else if(Math.abs(ang-90)<6)ex=a[0];s.p=[[a[0],a[1],.5],[f1(ex),f1(ey),.5]];draw()};
   const snp=rulSnap(e,B.z);
   const add=ev=>{const q=pt(snp?snp(ev):ev),pr=ev.pointerType==='pen'?(ev.pressure||.5):.5;raw=[q.x,q.y,pr];if(canHold&&!line&&Math.hypot(q.x-hx,q.y-hy)>5/vs){hx=q.x;hy=q.y;clearTimeout(hold);hold=setTimeout(straight,600)}if(fx==null){fx=q.x;fy=q.y}else{fx+=(q.x-fx)*k;fy+=(q.y-fy)*k}
@@ -1531,7 +1576,7 @@ function startTool(e){
   const fin=()=>{if(line||!raw||k>=1)return;const l=s.p[s.p.length-1];if(l&&Math.hypot(raw[0]-l[0],raw[1]-l[1])>.8/vs){s.p.push([f1((raw[0]+l[0])/2),f1((raw[1]+l[1])/2),l[2]]);s.p.push([f1(raw[0]),f1(raw[1]),l[2]])}};
   add(e);const draw=()=>{raf=0;live.innerHTML=strokeSVG(s)};draw();
   op={id,move(ev){const list=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];for(const c of (list.length?list:[ev]))add(c);if(!raf)raf=requestAnimationFrame(draw)},
-   up(){clearTimeout(hold);cancelAnimationFrame(raf);raf=0;live.innerHTML='';fin();snapshot();data.items.push(s);ink.insertAdjacentHTML('beforeend',strokeSVG(s));dirty()},cancel(){clearTimeout(hold);cancelAnimationFrame(raf);raf=0}};return}
+   up(){clearTimeout(hold);cancelAnimationFrame(raf);raf=0;live.innerHTML='';fin();snapshot();delete s.lv;data.items.push(s);(s.b==='wc'?wash:ink).insertAdjacentHTML('beforeend',strokeSVG(s));dirty()},cancel(){clearTimeout(hold);cancelAnimationFrame(raf);raf=0}};return}
  if(t==='ul'){const s={t:'s',id:uid(),b:'u',st:P.ul,c:P.color,z:Math.min(P.size,12),p:[[f1(p.x),f1(p.y)],[f1(p.x),f1(p.y)]]};
   op={id,move(ev){const q=pt(ev);let ex=q.x,ey=q.y;const ang=Math.atan2(ey-p.y,ex-p.x)*180/Math.PI;if(Math.abs(ang)<7||Math.abs(Math.abs(ang)-180)<7)ey=p.y;s.p[1]=[f1(ex),f1(ey)];live.innerHTML=strokeSVG(s)},
    up(){live.innerHTML='';const a=s.p[0],b=s.p[1];if(Math.hypot(b[0]-a[0],b[1]-a[1])<6)return;snapshot();data.items.push(s);renderInk();dirty()}};return}
@@ -1576,7 +1621,7 @@ async function rasterize(strokes,b){
  const cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
  return new Promise(r=>cv.toBlob(r,'image/png'))}
 async function recognize(b){
- const inside=data.items.filter(s=>{if(s.t!=='s')return false;const bb=sbb(s),cx=bb.x+bb.w/2,cy=bb.y+bb.h/2;return cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h});
+ const inside=data.items.filter(s=>{if(s.t!=='s'||s.b==='wc')return false;const bb=sbb(s),cx=bb.x+bb.w/2,cy=bb.y+bb.h/2;return cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h});
  if(!inside.length)return toast('У рамці немає рукописних штрихів');return recStrokes(inside)}
 async function recStrokes(inside){
  if(!inside.length)return toast('Серед виділеного немає рукопису');
