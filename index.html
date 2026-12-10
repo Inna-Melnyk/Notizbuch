@@ -184,6 +184,9 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 .opts input[type=range]{flex:none;width:120px;accent-color:var(--accent)}
 .opts select{flex:none;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .opts .hint{flex:none;color:var(--mute);font-size:14px;white-space:nowrap}
+.opts svg.em{width:20px;height:20px;color:currentColor}.chip.on svg.em{color:var(--chrome)}
+.erdot{flex:none;width:36px;height:36px;display:grid;place-items:center}.erdot::after{content:'';width:var(--d);height:var(--d);border-radius:50%;border:1.5px solid var(--chrome);background:color-mix(in srgb,var(--chrome) 10%,transparent)}
+.hlsw{width:18px;height:12px;border-radius:3px;background:#ffd84a;opacity:.8;flex:none}
 #vp,#vp *{-webkit-user-select:none}#vp .o-txt .t{-webkit-user-select:text}
 #vp{position:relative;flex:1;overflow:hidden;background:var(--desk);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pg,.mini{position:absolute;left:0;top:0;transform-origin:0 0;background-color:var(--pc);box-shadow:0 18px 40px -18px rgba(40,10,25,.55),0 2px 6px rgba(40,10,25,.18)}
@@ -519,7 +522,7 @@ const PCOLS=[['white','Біла','#fff'],['warm','Тепла','#fbf5e8'],['rose'
 const PAL=['#8a2350','#f2b23a','#2f6f8f','#e07a3f','#5b4a9e','#3c9a5a','#d95d7a','#7d6670','#3b5bdb'];
 
 let S={nbs:[],pages:[],stickers:[],q:''};
-let P={nbSort:'upd',pgSort:'own',tool:'brush',brush:'pen',color:'#1d1a1c',size:4,ul:'wavy',shape:'ell',fill:'none',font:'Caveat',fs:30,er:22,recFont:'print',finger:true,scrib:false};
+let P={nbSort:'upd',pgSort:'own',tool:'brush',brush:'pen',color:'#1d1a1c',size:4,ul:'wavy',shape:'ell',fill:'none',font:'Caveat',fs:30,er:22,erm:'stroke',erHl:false,erPr:false,recFont:'print',finger:true,scrib:false};
 let nb=null,page=null,data=null,hist=[],fut=[],selId=null,grp=[],gFrame=null,gXf='',editId=null,penSeen=false;
 let vx=0,vy=0,vs=1;
 
@@ -601,6 +604,12 @@ function strokeSVG(s,col){
  }return''}
 function sbb(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of s.p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}const m=s.z*(s.b==='hl'||s.st==='mark'?3:1.5)+4;return{x:x0-m,y:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
 function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((px-a[0])*dx+(py-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
+function cutStroke(s,x,y,r){const b=sbb(s),lim=r+s.z*(s.b==='hl'?2:.5);if(x<b.x-lim||y<b.y-lim||x>b.x+b.w+lim||y>b.y+b.h+lim)return null;
+ const P0=s.p,st=Math.max(1.5,lim/3),q=[P0[0]];
+ for(let i=1;i<P0.length;i++){const a=P0[i-1],c=P0[i];if(segD(x,y,a,c)<lim+st){const n=Math.ceil(Math.hypot(c[0]-a[0],c[1]-a[1])/st);for(let k=1;k<n;k++){const t=k/n,m=[f1(a[0]+(c[0]-a[0])*t),f1(a[1]+(c[1]-a[1])*t)];if(a.length>2)m.push(Math.round((a[2]+(c[2]-a[2])*t)*100)/100);q.push(m)}}q.push(c)}
+ const out=q.map(p=>Math.hypot(p[0]-x,p[1]-y)>=lim);if(out.every(Boolean))return null;
+ const parts=[];let run=[];q.forEach((p,i)=>{if(out[i])run.push(p);else{if(run.length>1)parts.push(run);run=[]}});if(run.length>1)parts.push(run);
+ return parts.map(p=>({...s,id:uid(),p}))}
 function hitStroke(s,x,y,r){const b=sbb(s);if(x<b.x-r||y<b.y-r||x>b.x+b.w+r||y>b.y+b.h+r)return false;const lim=r+s.z*(s.b==='hl'?2:.6);if(s.p.length===1)return Math.hypot(x-s.p[0][0],y-s.p[0][1])<lim;for(let i=1;i<s.p.length;i++)if(segD(x,y,s.p[i-1],s.p[i])<lim)return true;return false}
 
 /* ---------- shapes & charts ---------- */
@@ -884,6 +893,7 @@ function bOf(b){P.bs=P.bs||{};if(!BDEF[b])b='pen';const B=P.bs[b]||(P.bs[b]={}),
 const curB=()=>bOf(P.brush),curCol=()=>P.tool==='brush'?curB().c:P.color;
 function bAttr(b,B){const o={o:B.o};for(const k of ['pr','tp','an','ct'])if(k in BDEF[b])o[k]=B[k];if(B.ds)o.ds=B.ds;if(b==='cal')o.v=2;return o}
 const I_SET='<path d="M4 7h9m5 0h2M4 17h3m5 0h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/>';
+const ERM=[['stroke','Цілий штрих','<path d="M3 15c3-7 6 5 9-1s6 4 9-2"/><path d="M7 5l10 14M17 5L7 19" stroke-width="1.6" opacity=".55"/>'],['px','Точна','<path d="M2 12h5.5M16.5 12H22"/><circle cx="12" cy="12" r="4.5" stroke-dasharray="2 2"/>'],['lasso','Ласо','<path d="M12 4c5 0 8 2.5 8 6s-4 6-8 6-8-2-8-5.5S7 4 12 4z" stroke-dasharray="3 2.5"/><path d="M7 15c-1 2-1 4 1 5"/>']];
 const pvUl=st=>`<svg class="pv" viewBox="0 0 56 24">${strokeSVG({id:'pv',b:'u',st,c:P.color,z:2.2,p:[[4,12],[52,12]]})}</svg>`;
 const pvSh=k=>`<svg class="pv" viewBox="0 0 56 24" style="width:30px">${shapeSVG({k,c:P.color,z:2,f:P.fill},28,24).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
 function colorRow(){const cc=curCol();return COLORS.concat((P.pal||[]).filter(c=>!COLORS.includes(c))).map(c=>`<button class="sw ${cc===c?'on':''}" style="--c:${c}" data-col="${c}" aria-label="Колір ${c}"></button>`).join('')+`<input type="color" id="colPick" value="${/^#[0-9a-f]{6}$/i.test(cc)?cc:'#8a2350'}" aria-label="Свій колір">`}
@@ -895,17 +905,20 @@ function buildOpts(){
  if(t==='ul')h=ULS.map(b=>`<button class="chip ${P.ul===b[0]?'on':''}" data-ulst="${b[0]}">${pvUl(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<span class="sep"></span><input type="range" min="1" max="12" step="0.5" value="${Math.min(P.size,12)}" id="sz" aria-label="Товщина">`;
  if(t==='shape')h=SHAPES.map(b=>`<button class="chip ${P.shape===b[0]?'on':''}" data-shape="${b[0]}">${pvSh(b[0])}${b[1]}</button>`).join('')+'<span class="sep"></span>'+FILLS.map(f=>`<button class="chip ${P.fill===f[0]?'on':''}" data-fill="${f[0]}">${f[1]}</button>`).join('')+'<span class="sep"></span>'+colorRow()+`<input type="range" min="1" max="16" step="0.5" value="${Math.min(P.size,16)}" id="sz" aria-label="Товщина">`;
  if(t==='text')h='<span class="hint">Порожнє місце — новий текст. Торкніться тексту — виділити й тягнути, ще раз — писати. Шрифт, колір, списки й рамка — на панелі тексту.</span>';
- if(t==='erase')h=`<span class="hint">Стирає цілі штрихи.</span><input type="range" min="8" max="80" value="${P.er}" id="erSz" aria-label="Розмір гумки">`;
+ if(t==='erase'){const m=P.erm||'stroke';h=ERM.map(x=>`<button class="chip ${m===x[0]?'on':''}" data-erm="${x[0]}" aria-pressed="${m===x[0]}"><svg class="i em" viewBox="0 0 24 24">${x[2]}</svg>${x[1]}</button>`).join('')+'<span class="sep"></span>'
+  +(m==='lasso'?'<span class="hint">Обведіть, що стерти</span>':`<span class="erdot" id="erDot" style="--d:${Math.min(34,Math.max(6,P.er*.42))}px" aria-hidden="true"></span><input type="range" min="8" max="80" value="${P.er}" id="erSz" aria-label="Розмір гумки">`)
+  +'<span class="sep"></span>'+`<button class="chip ${P.erHl?'on':''}" data-erhl="1" aria-pressed="${!!P.erHl}"><span class="hlsw" aria-hidden="true"></span>Лише виділювач</button>`
+  +(m==='px'?`<button class="chip ${P.erPr?'on':''}" data-erpr="1" aria-pressed="${!!P.erPr}"><svg class="i em" viewBox="0 0 24 24"><path d="M4 18c4 0 5-12 8-12s4 12 8 12"/></svg>Натиск</button>`:'')}
  if(t==='sel')h='<span class="hint">Торкніться стікера, тексту, фігури чи діаграми, щоб виділити. Рукопис і кілька об\'єктів обводьте ласо</span>';
  if(t==='rec')h=`<span class="hint">Обведіть рамкою рукопис →</span><select id="recFont" aria-label="Шрифт результату"><option value="print" ${P.recFont==='print'?'selected':''}>Друкованими</option><option value="auto" ${P.recFont==='auto'?'selected':''}>Підібрати під мій почерк</option>${FONTS.slice(1).map(f=>`<option value="${f[0]}" ${P.recFont===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select>`;
  $('#opts').innerHTML=h}
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.brush){if(d.brush===P.brush){bPopToggle();return}P.brush=d.brush;if(!bPop.hidden)setTimeout(bPopShow,0)}if(d.ulst)P.ul=d.ulst;if(d.shape)P.shape=d.shape;if(d.fill)P.fill=d.fill;
+ if(d.brush){if(d.brush===P.brush){bPopToggle();return}P.brush=d.brush;if(!bPop.hidden)setTimeout(bPopShow,0)}if(d.ulst)P.ul=d.ulst;if(d.erm)P.erm=d.erm;if(d.erhl)P.erHl=!P.erHl;if(d.erpr)P.erPr=!P.erPr;if(d.shape)P.shape=d.shape;if(d.fill)P.fill=d.fill;
  if(d.col){if(P.tool==='brush')curB().c=d.col;else{P.color=d.col;styleTarget({c:d.col})}if(!bPop.hidden)setTimeout(bPopShow,0)}
  if(b.id==='boldB'){const o=textTarget();if(o)styleTarget({bold:!o.bold})}
  savePref();const sc=$('#opts').scrollLeft;buildOpts();$('#opts').scrollLeft=sc});
 $('#opts').addEventListener('input',e=>{const t=e.target;
- if(t.id==='sz'){if(P.tool==='brush')curB().z=+t.value;else P.size=+t.value}if(t.id==='erSz')P.er=+t.value;
+ if(t.id==='sz'){if(P.tool==='brush')curB().z=+t.value;else P.size=+t.value}if(t.id==='erSz'){P.er=+t.value;$('#erDot')?.style.setProperty('--d',Math.min(34,Math.max(6,P.er*.42))+'px')}
  if(t.id==='colPick'){if(P.tool==='brush')curB().c=t.value;else{P.color=t.value;styleTarget({c:t.value})}}
  savePref()});
 $('#opts').addEventListener('change',e=>{const t=e.target;
@@ -1027,7 +1040,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v14'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v15'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -1147,6 +1160,7 @@ tbar.addEventListener('input',e=>{if(e.target.id!=='lhR')return;const o=tObj();i
 
 /* pointer input */
 const touches=new Map();let op=null,pinch=null,raf=0;
+function coal(ev){const l=ev.getCoalescedEvents?.();return l&&l.length?l:[ev]}
 function pt(e){const r=pg.getBoundingClientRect();return{x:(e.clientX-r.left)/vs,y:(e.clientY-r.top)/vs}}
 function vpXY(x,y){const r=vp.getBoundingClientRect();return{x:x-r.left,y:y-r.top}}
 function startPan(e){const sx=e.clientX,sy=e.clientY,x0=vx,y0=vy;op={id:e.pointerId,move(e){vx=x0+e.clientX-sx;vy=y0+e.clientY-sy;applyView()},up(){}}}
@@ -1258,7 +1272,7 @@ function startTool(e){
    op={id,move(e){const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;if(moved){vx=x0+dx;vy=y0+dy;applyView()}},up(ev){if(ev&&ev.type==='pointercancel')return;if(!moved&&!had){if(penOff(ev))return penNo();newText(p,ev)}}};return}
   if(e.pointerType==='touch'&&!P.finger){const sx=e.clientX,sy=e.clientY,x0=vx,y0=vy;op={id,move(e){vx=x0+e.clientX-sx;vy=y0+e.clientY-sy;applyView()},up(){}};return}
   const L=[[p.x,p.y]];
-  op={id,move(ev){for(const c of (ev.getCoalescedEvents?.()||[ev])){const q=pt(c),l=L[L.length-1];if(Math.hypot(q.x-l[0],q.y-l[1])>3/vs)L.push([f1(q.x),f1(q.y)])}
+  op={id,move(ev){for(const c of coal(ev)){const q=pt(c),l=L[L.length-1];if(Math.hypot(q.x-l[0],q.y-l[1])>3/vs)L.push([f1(q.x),f1(q.y)])}
     live.innerHTML=`<path d="M${L.map(q=>q[0]+' '+q[1]).join('L')}Z" fill="rgba(242,178,58,.12)" stroke="#8a2350" stroke-width="${2/vs}" stroke-dasharray="${8/vs} ${6/vs}" stroke-linejoin="round"/>`},
    up(){live.innerHTML='';if(L.length<4)return;const ids=lassoPick(L);if(!ids.length)return toast('У ласо нічого не потрапило');setGrp(ids)},cancel(){live.innerHTML=''}};
   return}
@@ -1279,10 +1293,21 @@ function startTool(e){
   const geo=q=>{if(o.k==='line'||o.k==='arrow'){const L=Math.max(10,Math.hypot(q.x-p.x,q.y-p.y));o.w=L;o.h=o.z*6+26;o.r=f1(Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI);o.x=(p.x+q.x)/2-L/2;o.y=(p.y+q.y)/2-o.h/2}else{o.x=Math.min(p.x,q.x);o.y=Math.min(p.y,q.y);o.w=Math.max(8,Math.abs(q.x-p.x));o.h=Math.max(8,Math.abs(q.y-p.y))}};
   op={id,move(ev){geo(pt(ev));const n=objEl(o);if(el)el.replaceWith(n);else objs.appendChild(n);el=n},
    up(ev){el?.remove();const q=pt(ev);if(Math.hypot(q.x-p.x,q.y-p.y)<8)return;geo(q);snapshot();data.items.push(o);renderObjs();dirty()},cancel(){el?.remove()}};return}
- if(t==='erase'){let snap=false;const r=P.er/2;
-  const er=ev=>{const q=pt(ev);live.innerHTML=`<circle cx="${q.x}" cy="${q.y}" r="${r}" fill="rgba(138,35,80,.1)" stroke="#8a2350" stroke-width="${1.5/vs}"/>`;
-   const before=data.items.length;const keep=data.items.filter(s=>!(s.t==='s'&&hitStroke(s,q.x,q.y,r)));if(keep.length!==before){if(!snap){snapshot();snap=true}data.items=keep;renderInk()}};
-  er(e);op={id,move:er,up(){live.innerHTML='';if(snap)dirty()}};return}
+ if(t==='erase'){let snap=false;const m=P.erm||'stroke',ok=s=>s.t==='s'&&(!P.erHl||s.b==='hl');
+  if(m==='lasso'){const L=[[p.x,p.y]];
+   op={id,move(ev){for(const c of coal(ev)){const q=pt(c),l=L[L.length-1];if(Math.hypot(q.x-l[0],q.y-l[1])>3/vs)L.push([f1(q.x),f1(q.y)])}
+     live.innerHTML=`<path d="M${L.map(q=>q[0]+' '+q[1]).join('L')}Z" fill="rgba(138,35,80,.08)" style="stroke:var(--chrome)" stroke-width="${2/vs}" stroke-dasharray="${8/vs} ${6/vs}" stroke-linejoin="round"/>`},
+    up(){live.innerHTML='';if(L.length<4)return;const gone=new Set(data.items.filter(s=>ok(s)&&fracInside(s,L)>=.5).map(s=>s.id));if(!gone.size)return toast(P.erHl?'У ласо немає виділювача':'У ласо нічого не потрапило');
+     snapshot();data.items=data.items.filter(s=>!gone.has(s.id));renderInk();dirty()},cancel(){live.innerHTML=''}};return}
+  let lp=null,raf2=0;
+  const er=ev=>{const q=pt(ev),r=P.er/2*(m==='px'&&P.erPr&&ev.pointerType==='pen'?.35+(ev.pressure||.5)*1.3:1);live.innerHTML=`<circle cx="${q.x}" cy="${q.y}" r="${r}" fill="rgba(138,35,80,.08)" style="stroke:var(--chrome)" stroke-width="${1.5/vs}"/>`;
+   const pts=[];if(lp){const d=Math.hypot(q.x-lp.x,q.y-lp.y),n=Math.min(40,Math.ceil(d/Math.max(2,r*.6)));for(let k=1;k<=n;k++)pts.push({x:lp.x+(q.x-lp.x)*k/n,y:lp.y+(q.y-lp.y)*k/n})}else pts.push(q);lp=q;
+   let ch=false;
+   for(const c of pts){
+    if(m==='px'){const nx=[];for(const s of data.items){const cut=ok(s)?cutStroke(s,c.x,c.y,r):null;if(cut){ch=true;if(!snap){snapshot();snap=true}nx.push(...cut)}else nx.push(s)}if(ch)data.items=nx}
+    else{const before=data.items.length;const keep=data.items.filter(s=>!(ok(s)&&hitStroke(s,c.x,c.y,r)));if(keep.length!==before){if(!snap){snapshot();snap=true}data.items=keep;ch=true}}}
+   if(ch&&!raf2)raf2=requestAnimationFrame(()=>{raf2=0;renderInk()})};
+  er(e);op={id,move(ev){const l=ev.getCoalescedEvents?.();er(l&&l.length?l[l.length-1]:ev)},up(){cancelAnimationFrame(raf2);raf2=0;live.innerHTML='';if(snap){renderInk();dirty()}},cancel(){cancelAnimationFrame(raf2);raf2=0;live.innerHTML='';if(snap)renderInk()}};return}
  if(t==='rec'){let q=p;const box=()=>({x:Math.min(p.x,q.x),y:Math.min(p.y,q.y),w:Math.abs(q.x-p.x),h:Math.abs(q.y-p.y)});
   op={id,move(ev){q=pt(ev);const b=box();live.innerHTML=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="rgba(242,178,58,.12)" stroke="#f2b23a" stroke-width="${2/vs}" stroke-dasharray="${8/vs} ${6/vs}"/>`},
    up(){live.innerHTML='';const b=box();if(b.w<20||b.h<14)return toast('Обведіть рукописний текст рамкою');recognize(b)}};return}
