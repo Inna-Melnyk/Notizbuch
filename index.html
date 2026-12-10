@@ -783,14 +783,14 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.id==='pxIn'?'PROXY':t.id==='pxKk'?'PW
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v9'),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v10'),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
 /* After Pencil handwriting iPadOS keeps the keyboard folded for ordinary text, however focus gets there; measured on a real iPad, only e-mail and
    password fields still get the full keyboard. So while that state lasts, the keyboard belongs to a hidden e-mail field and every key is carried
    over into the text box by hand: the box itself is not focused, the caret is drawn by the app. */
-const PXS='​';let px=null,pxEl=null,pxCar=null,pxPre=false,pxRaf=0,pxBackT=0,forcePx=false;
+let PXS='\u200b';let px=null,pxEl=null,pxCar=null,pxPre=false,pxRaf=0,pxBackT=0,forcePx=false;
 function pxT(){const el=px&&elOf(px.id);return el?el.querySelector('.t'):null}
 function pxLines(t){if(!t.firstChild||[...t.childNodes].some(n=>n.nodeType!==1||n.tagName!=='DIV')){const d=document.createElement('div');while(t.firstChild)d.appendChild(t.firstChild);if(!d.firstChild)d.appendChild(document.createElement('br'));t.appendChild(d)}return [...t.children]}
 function pxPos(d,off){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let n,pos=0;while(n=w.nextNode()){const L=n.nodeValue.length;if(L&&off<=pos+L)return{n,o:off-pos};pos+=L}return null}
@@ -817,8 +817,13 @@ function pxShow(){if(!px){if(pxCar)pxCar.hidden=true;return}if(editId!==px.id||!
  if(!r||r.bottom<v.top||r.top>v.bottom||r.left<v.left||r.left>v.right)pxCar.hidden=true;else{pxCar.hidden=false;pxCar.style.left=Math.round(r.left-1)+'px';pxCar.style.top=r.top+'px';pxCar.style.height=r.height+'px';pxCar.style.background=(byId(px.id)||{}).c||'#8a2350'}
  if(!pxRaf)pxRaf=requestAnimationFrame(()=>{pxRaf=0;if(px)pxShow()})}
 function pxAfter(){if(!px)return;const o=byId(px.id),ob=elOf(px.id);if(!o||!ob)return;syncHTML(o);o.h=ob.offsetHeight;drawSel();dirty();if(pxCar){pxCar.style.animation='none';pxCar.offsetWidth;pxCar.style.animation=''}if(!typed){typed=true;setTimeout(placeTbar,0)}pxShow();ensureCaret()}
-function pxMake(){pxEl=document.createElement('input');pxEl.type='email';pxEl.autocomplete='off';pxEl.setAttribute('autocorrect','off');pxEl.setAttribute('aria-hidden','true');pxEl.tabIndex=-1;pxEl.id='pxIn';
- pxEl.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;z-index:-1';document.body.appendChild(pxEl);
+/* On the real iPad a bare e-mail field kept the keyboard while the first hidden one here lost it, and it is not known which detail decides (size,
+   opacity, attributes, content). The variants go from the least to the most visible; the first one that keeps the keyboard is remembered. */
+const PXH='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;z-index:-1',PXB='position:fixed;left:8px;top:150px;width:60px;height:22px;font-size:16px;background:#fff;color:#000;border:1px solid #888;z-index:98;overflow:hidden;opacity:';
+const PXV=[{css:PXH,z:1},{css:PXH,z:0},{css:PXB+'.01;pointer-events:none',z:1},{css:PXB+'.4',z:1},{css:PXB+'.4',z:0}];let pxVi=0,pxVok=false,pxPw=false;
+try{const m=/^v2:(\d)$/.exec(localStorage.getItem('nbPxVar')||'');if(m&&PXV[+m[1]]){pxVi=+m[1];pxVok=true}}catch(_){}
+function pxMake(){if(pxEl){pxSw=true;pxEl.remove();pxSw=false}const V=PXV[pxVi];PXS=V.z?'\u200b':'';pxEl=document.createElement('input');pxEl.setAttribute('type','email');pxEl.id='pxIn';
+ pxEl.style.cssText=V.css;document.body.appendChild(pxEl);
  pxEl.addEventListener('beforeinput',e=>{if(!px)return;const ty=e.inputType||'';if(e.isComposing||ty==='insertCompositionText'||!e.cancelable)return;const br=ty==='insertLineBreak'||ty==='insertParagraph',del=/^delete/.test(ty);
   if(!br&&!del&&!(ty.startsWith('insert')&&e.data!=null))return;e.preventDefault();pxPre=true;setTimeout(()=>pxPre=false,0);
   if(br)pxEnter();else if(del){if(/Backward/.test(ty)&&Date.now()-pxBackT>25)pxBack()}else pxIns(e.data);pxAfter()});
@@ -834,13 +839,15 @@ function pxMake(){pxEl=document.createElement('input');pxEl.type='email';pxEl.au
 /* the e-mail field keeps a full keyboard but does not bring a folded one back; a password field does. So the keyboard is called up through
    a hidden password field and handed to the e-mail field (which also allows every keyboard language) as soon as it is on screen. */
 let pxKk=null,pxKT=0,pxSw=false;function pxFocus(el){pxSw=true;refocusing=true;try{el.focus({preventScroll:true})}catch(_){}refocusing=false;pxSw=false}
-function pxKick(){if(!pxKk){pxKk=document.createElement('input');pxKk.type='password';pxKk.autocomplete='off';pxKk.setAttribute('aria-hidden','true');pxKk.tabIndex=-1;pxKk.id='pxKk';pxKk.style.cssText=pxEl.style.cssText;document.body.appendChild(pxKk);
+function pxKick(){if(!pxKk){pxKk=document.createElement('input');pxKk.type='password';pxKk.autocomplete='off';pxKk.setAttribute('aria-hidden','true');pxKk.tabIndex=-1;pxKk.id='pxKk';pxKk.style.cssText=PXH;document.body.appendChild(pxKk);
   pxKk.addEventListener('input',()=>{const v=pxKk.value;pxKk.value='';if(px&&v){pxIns(v);pxAfter()}});pxKk.addEventListener('keydown',e=>{if(!px)return;if(e.key==='Enter'){e.preventDefault();pxEnter();pxAfter()}else if(e.key==='Backspace'){e.preventDefault();pxBack();pxAfter()}});
   pxKk.addEventListener('blur',()=>{if(px&&!pxSw){dbg('KICK blur');pxEnd(true)}})}
  pxKk.value='';const t0=pxKT=Date.now();dbg('KICK start kb='+kbH());pxFocus(pxKk);
- const poll=()=>{if(pxKT!==t0)return;if(!px){if(document.activeElement===pxKk)pxKk.blur();return}if(document.activeElement!==pxKk)return;const up=kbOpen();if(up||Date.now()-t0>3000){dbg(up?'KICK keyboard after '+(Date.now()-t0)+'ms':'KICK timeout');pxKT=0;return setTimeout(()=>{if(px&&document.activeElement===pxKk){pxEl.value=PXS;pxFocus(pxEl);dbg('PROXY holds, kb='+kbH())}},up?150:0)}setTimeout(poll,50)};setTimeout(poll,50)}
+ const poll=()=>{if(pxKT!==t0)return;if(!px){if(document.activeElement===pxKk)pxKk.blur();return}if(document.activeElement!==pxKk)return;const up=kbOpen();if(up||Date.now()-t0>3000){dbg(up?'KICK keyboard after '+(Date.now()-t0)+'ms':'KICK timeout');pxKT=0;if(!up){if(px&&document.activeElement===pxKk){pxEl.value=PXS;pxFocus(pxEl)}return}if(pxPw)return dbg('keys go through the password field');return setTimeout(()=>{if(!px||document.activeElement!==pxKk)return;pxEl.value=PXS;pxFocus(pxEl);const vi=pxVi;dbg('PROXY v'+vi+' takes over, kb='+kbH());
+   setTimeout(()=>{if(!px||document.activeElement!==pxEl||vi!==pxVi)return;if(kbOpen()){dbg('PROXY v'+vi+' HOLDS');if(!pxVok){pxVok=true;try{localStorage.setItem('nbPxVar','v2:'+vi)}catch(_){}}return}
+    if(pxVok)return dbg('PROXY v'+vi+' lost the keyboard');if(pxVi+1<PXV.length){pxVi++;dbg('PROXY v'+vi+' fails, trying v'+pxVi);pxKick();pxMake()}else{pxPw=true;dbg('no e-mail field keeps the keyboard');pxKick()}},750)},150)}setTimeout(poll,50)};setTimeout(poll,50)}
 function pxStart(id,x,y,pos){const o=byId(id);if(!o||o.t!=='txt')return;if(px&&px.id!==id)pxEnd();if(!pxEl)pxMake();const fresh=!px;pxEl.value=PXS;const A=document.activeElement;
- if(TOP&&!kbOpen()){if(A!==pxKk||Date.now()-pxKT>3200)pxKick()}else if(A!==pxEl&&A!==pxKk)pxFocus(pxEl)
+ if(TOP&&!kbOpen()){if(A!==pxKk||Date.now()-pxKT>3200)pxKick()}else if(A!==pxEl&&A!==pxKk)pxFocus(pxPw&&pxKk?pxKk:pxEl)
  if(fresh){px={id,li:0,off:0};editId=id;if(selId!==id)select(id);snapshot();typed=false;editVia='touch';focusT=Date.now();P.font=o.font;P.fs=o.fs}
  editId=id;syncEditable();if(pos){px.li=pos[0];px.off=pos[1];pxCur()}else pxAt(x,y);dbg('PROXY '+(fresh?'start':'caret')+' focus='+(document.activeElement&&document.activeElement.id));pxShow();placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
 function pxEnd(fromBlur){if(!px)return;const id=px.id,o=byId(id),t=pxT();px=null;if(t)t.classList.remove('pxed');pxShow();{const a=document.activeElement;if(!fromBlur&&(a===pxEl||a===pxKk))a.blur()}if(editId===id)editId=null;closePop();
