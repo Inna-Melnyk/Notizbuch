@@ -243,6 +243,14 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 .t.l-check>div::before{content:"";position:absolute;left:.1em;top:.28em;width:.72em;height:.72em;border:.09em solid currentColor;border-radius:.16em;box-sizing:border-box}
 .t.l-check>div[data-done]::before{content:"✓";background:currentColor;color:#fff;font-size:.72em;width:1em;height:1em;line-height:1em;text-align:center;top:.4em;font-weight:800}
 .t.l-check>div[data-done]{text-decoration:line-through;opacity:.55}
+.t[class*=" l-"]>div{padding-left:1.3em}
+.t.l-circle>div::before,.t.l-diamond>div::before,.t.l-arrow>div::before,.t.l-star>div::before,.t.l-tick>div::before,.t.l-heart>div::before{position:absolute;left:.15em;transform:scale(.72);transform-origin:50% 55%}
+.t.l-circle>div::before{content:"○"}.t.l-diamond>div::before{content:"◆"}.t.l-arrow>div::before{content:"➤"}.t.l-star>div::before{content:"★"}.t.l-tick>div::before{content:"✓";transform:none}.t.l-heart>div::before{content:"♥"}
+.t.l-num2,.t.l-num3,.t.l-alpha,.t.l-ualpha,.t.l-roman,.t.l-lroman{counter-reset:li}
+.t.l-num2>div,.t.l-num3>div,.t.l-alpha>div,.t.l-ualpha>div,.t.l-roman>div,.t.l-lroman>div{counter-increment:li}
+.t.l-num2>div::before,.t.l-num3>div::before,.t.l-alpha>div::before,.t.l-ualpha>div::before,.t.l-roman>div::before,.t.l-lroman>div::before{position:absolute;left:0}
+.t.l-num2>div::before{content:counter(li) ")"}.t.l-num3>div::before{content:"(" counter(li) ")"}.t.l-alpha>div::before{content:counter(li,lower-alpha) "."}.t.l-ualpha>div::before{content:counter(li,upper-alpha) "."}.t.l-roman>div::before{content:counter(li,upper-roman) "."}.t.l-lroman>div::before{content:counter(li,lower-roman) "."}
+.t.l-num3>div,.t.l-lroman>div{padding-left:1.9em}.t.l-roman>div{padding-left:2.4em}
 #sel .h-mov{left:50%;top:0;width:calc(26px*var(--k,1));height:calc(12px*var(--k,1));margin:calc(-6px*var(--k,1)) 0 0 calc(-13px*var(--k,1));border-radius:calc(6px*var(--k,1));display:none}
 #sel .h-mov::after{content:"";position:absolute;left:25%;right:25%;top:32%;bottom:32%;border-top:calc(1px*var(--k,1)) solid #8a2350;border-bottom:calc(1px*var(--k,1)) solid #8a2350}
 #sel.is-txt .h-mov{display:block}#sel.is-txt .h-res[data-hd=n]{display:none}
@@ -258,7 +266,7 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 #tbar.wide .tbrow{width:100%;justify-content:safe center;border-radius:0;padding:4px 8px;box-sizing:border-box}#tbar.wide .fsbox{padding:0 6px}
 #tbar.wide .tbi{min-width:var(--bw,33px);padding:0 3px}
 #tbar.tight .tbi{padding:0 1px}#tbar.tight .tbrow{padding:4px 3px}#tbar.tight .tbrow .sep{margin:0}#tbar.tight .fsbox{padding:0 3px;margin:0 1px}#tbar.tight .tbfont{max-width:62px;margin:0 2px;padding:0 5px}#tbar.tight .tbi.done{margin-left:1px}
-#tbar.drop1 [data-v="28"],#tbar.drop2 [data-v="28"],#tbar.drop2 [data-v="36"]{display:none!important}
+#tbar.drop1 [data-v="42"],#tbar.drop2 [data-v="42"],#tbar.drop2 [data-v="48"]{display:none!important}
 #tbar.dock .tbrow{border-radius:0;padding:3px 8px;box-shadow:0 6px 14px -10px rgba(0,0,0,.5)}#tbar.dock #tbPop{margin-top:2px}
 #tbar.dock.up .tbrow{border-radius:14px 14px 0 0}
 #tbar.dock #tbPop{max-height:min(34vh,300px)}
@@ -432,7 +440,16 @@ body:has(#tbar:not([hidden])) #opts{visibility:hidden}
 #tbar.def [data-x=dup],#tbar.def [data-x=del],#tbar.def [data-x=done]{display:none!important}#tbar.def .pstep:has([data-tog=ad]){display:none}
 .fsv{border:0;background:none;color:inherit;font-family:inherit;padding:0 4px;height:100%;cursor:pointer}
 .fsl .pf{display:flex;align-items:center;gap:12px;min-height:40px;min-width:150px}.fsl b{min-width:34px;font-size:15px;font-weight:800}.fsl span{line-height:1}.fsl i{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;color:var(--mute)}
-.fgh{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:10px 12px 4px}.fgh:first-child{padding-top:2px}
+.fgh{position:sticky;top:0;z-index:1;background:var(--soft);color:var(--chrome);font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:6px 12px;margin:8px 0 2px;border-radius:8px}.fgh:first-child{margin-top:0}
+#tbPop.fontp{width:min(250px,calc(100vw - 16px))}.fontp .plist,.ofl{gap:0}.fontp .pf,.ofl button{min-height:36px;font-size:19px;padding:2px 12px;line-height:1.15}
+.tbi svg.cv{width:8px;height:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-left:1px;opacity:.7}.tbi.tbl{padding:0 3px}.tbi.act{background:var(--soft);color:var(--chrome)}
+.lgrid{display:grid;grid-template-columns:repeat(3,64px);gap:6px}
+.lst{height:50px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 8px}
+.lst.on{border-color:var(--chrome);box-shadow:0 0 0 2px var(--chrome) inset;color:var(--chrome)}
+.lst .r{display:flex;align-items:center;gap:4px;height:12px}.lst b{font-size:11px;font-weight:800;min-width:18px;line-height:1;text-align:left}.lst i{flex:1;height:3px;border-radius:2px;background:currentColor;opacity:.3}
+.lst .bx{display:block;width:10px;height:10px;margin-right:8px;border:1.5px solid currentColor;border-radius:2px;box-sizing:border-box}
+.lst.none{grid-column:span 3;height:36px;align-items:center;font-size:13px;font-weight:800}
+#tbPop.tiny .lgrid+p.small{display:block;max-width:204px;font-size:12px;margin:8px 2px 0}
 .bpal,#oPop .bpal{display:flex;flex-wrap:nowrap;gap:6px;justify-content:space-between;padding:6px 4px}
 .bpal .sw,#oPop .bpal .sw{flex:0 1 32px;width:auto;height:auto;aspect-ratio:1}
 #tbPop .pgrid{flex-wrap:nowrap;justify-content:space-between;overflow:visible;padding:6px 4px}#tbPop .pgrid .sw{flex:0 1 28px;width:auto;height:auto;aspect-ratio:1}
@@ -536,11 +553,11 @@ body:has(#tbar:not([hidden])) #opts{visibility:hidden}
     <button class="tbi xw" data-x="fs-" aria-label="Менший шрифт">−</button><span class="fsbox"><button class="fsv" data-x="fsz" id="tbFs" aria-label="Розмір шрифту: вибрати зі списку">30</button><span class="fsar"><button data-x="fs+" aria-label="Більший шрифт"><svg viewBox="0 0 10 6"><path d="M1 5l4-4 4 4"/></svg></button><button data-x="fs-" aria-label="Менший шрифт"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button></span></span>
     <button class="tbi xw" data-x="fs+" aria-label="Більший шрифт">+</button>
     <button class="tbi tbfont" data-x="font" aria-label="Шрифт"><span id="tbFont">Aa</span></button>
-    <button class="tbi nw" data-x="head" aria-label="Заголовки" style="font-weight:800;font-size:15px">H1</button><button class="tbi xw" data-x="h" data-v="60" style="font-weight:800;font-size:16px">H1</button><button class="tbi xw" data-x="h" data-v="46" style="font-weight:800;font-size:15px">H2</button><button class="tbi xw" data-x="h" data-v="36" style="font-weight:800;font-size:14px">H3</button><button class="tbi xw" data-x="h" data-v="28" style="font-weight:800;font-size:13px">H4</button>
+    <button class="tbi nw" data-x="head" aria-label="Заголовки" style="font-weight:800;font-size:15px">H1</button><button class="tbi xw" data-x="h" data-v="72" style="font-weight:800;font-size:16px">H1</button><button class="tbi xw" data-x="h" data-v="60" style="font-weight:800;font-size:15px">H2</button><button class="tbi xw" data-x="h" data-v="48" style="font-weight:800;font-size:14px">H3</button><button class="tbi xw" data-x="h" data-v="42" style="font-weight:800;font-size:13px">H4</button>
     <span class="sep"></span>
     <button class="tbi" data-x="b" aria-label="Жирний"><b>B</b></button><button class="tbi" data-x="i" aria-label="Курсив"><i style="font-family:Georgia,serif">I</i></button><button class="tbi" data-x="u" aria-label="Підкреслений"><u>U</u></button>
     <span class="sep"></span>
-    <button class="tbi nw" data-x="list" aria-label="Список"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi xw" data-list="bullet" aria-label="Крапки"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi xw" data-list="num" aria-label="Номери"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h1.5v4M4 9h3M10 7h10M10 12h10M10 17h10M4 14.5c.5-.7 2.6-.8 2.5.6-.1 1-2.5 1.7-2.5 2.9h2.6"/></svg></button><button class="tbi xw" data-list="check" aria-label="Чекбокси"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="5" rx="1"/><rect x="3" y="14" width="5" height="5" rx="1"/><path d="M4 16.5l1 1 2-2.2M11 6.5h9M11 16.5h9"/></svg></button><span class="sep xw"></span><button class="tbi xw" data-al="left" aria-label="Ліворуч"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg></button><button class="tbi xw" data-al="center" aria-label="По центру"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M5 18h14"/></svg></button><button class="tbi xw" data-al="right" aria-label="Праворуч"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M6 18h14"/></svg></button><button class="tbi" data-x="para" aria-label="Інтервал і висота"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button><button class="tbi" data-x="style" aria-label="Фон і рамка"><span class="tbsty" id="tbSty"></span></button><span class="sep"></span><button class="tbi" data-x="dup" aria-label="Копія"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button><button class="tbi" data-x="del" aria-label="Видалити" style="color:#c0392b"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    <button class="tbi nw" data-x="list" aria-label="Список"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button><button class="tbi xw tbl" data-x="lb" aria-label="Маркери списку"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg><svg class="cv" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button><button class="tbi xw tbl" data-x="ln" aria-label="Нумерація"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h1.5v4M4 9h3M10 7h10M10 12h10M10 17h10M4 14.5c.5-.7 2.6-.8 2.5.6-.1 1-2.5 1.7-2.5 2.9h2.6"/></svg><svg class="cv" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button><span class="sep xw"></span><button class="tbi xw" data-al="left" aria-label="Ліворуч"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg></button><button class="tbi xw" data-al="center" aria-label="По центру"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M5 18h14"/></svg></button><button class="tbi xw" data-al="right" aria-label="Праворуч"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M6 18h14"/></svg></button><button class="tbi" data-x="para" aria-label="Інтервал і висота"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg></button><button class="tbi" data-x="style" aria-label="Фон і рамка"><span class="tbsty" id="tbSty"></span></button><span class="sep"></span><button class="tbi" data-x="dup" aria-label="Копія"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button><button class="tbi" data-x="del" aria-label="Видалити" style="color:#c0392b"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
     <button class="tbi" id="tbScr" data-x="scrib" aria-label="Pencil пише в текст"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>
     <button class="tbi done" data-x="done" aria-label="Готово"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
@@ -618,7 +635,7 @@ const PCOLS=[['white','Біла','#fff'],['warm','Тепла','#fbf5e8'],['rose'
 const PAL=['#8a2350','#f2b23a','#2f6f8f','#e07a3f','#5b4a9e','#3c9a5a','#d95d7a','#7d6670','#3b5bdb'];
 
 let S={nbs:[],pages:[],stickers:[],q:''};
-let P={nbSort:'upd',pgSort:'own',tool:'brush',brush:'pen',color:'#1d1a1c',size:4,ul:'wavy',shape:'ell',fill:'none',font:'Caveat',fs:30,er:22,erm:'stroke',erHl:false,erPr:false,recFont:'print',finger:true,scrib:false};
+let P={nbSort:'upd',pgSort:'own',tool:'brush',brush:'pen',color:'#1d1a1c',size:4,ul:'wavy',shape:'ell',fill:'none',font:'Caveat',fs:36,er:22,erm:'stroke',erHl:false,erPr:false,recFont:'print',finger:true,scrib:false};
 let nb=null,page=null,data=null,hist=[],fut=[],selId=null,grp=[],gFrame=null,gXf='',editId=null,penSeen=false;
 let vx=0,vy=0,vs=1;
 
@@ -1179,12 +1196,16 @@ document.addEventListener('keydown',e=>{if(!page||$('#ed').hidden)return;const i
 /* ---------- text panel ---------- */
 const tbar=$('#tbar'),tbPop=$('#tbPop');let ccKind='',ccSel=null,ccId=null,ccSnap=false,ccOpen=false,lastPT='touch',editVia='touch',typed=false,refocusing=false,relaunchT=0,focusT=0,pendEdit=null,penDown=0,penT=0;
 const HASTOUCH=navigator.maxTouchPoints>0,TOP=(()=>{try{return window.top===window}catch(_){return false}})();let tbKind='',tbTab='pre';
-const FSZ=[[12],[14],[16],[18],[20],[24],[28,'H4'],[30],[36,'H3'],[40],[46,'H2'],[50],[60,'H1'],[72],[96],[120]];
+/* sizes are shown in points, as in a word processor: 12 pt is ordinary text, 1 pt = 3 px of the page */
+const PT=3,fsPt=v=>String(Math.round(v/PT*2)/2).replace('.',',');
+const FSZ=[[8],[9],[10],[11],[12],[14,'H4'],[16,'H3'],[18],[20,'H2'],[22],[24,'H1'],[26],[28],[36],[48],[72]];
 const TCOL=['#1d1a1c','#5b5560','#8a2350','#d63a3a','#e8475f','#f08a24','#f2b23a','#3c9a5a','#2f6f8f','#3b5bdb','#7b4fc9','#ffffff'];
 const BGS=['','#ffffff','#fff4b8','#ffe0c7','#ffd6e2','#d6ecff','#dff5e3','#ecdcff'];const BDS=['#1d1a1c','#8a2350','#e8475f','#f2b23a','#3c9a5a','#3b5bdb','#7b4fc9'];
 const PRESETS=[['Без фону',{bg:'',bd:'',bw:0,rad:0,sh:0,pad:0,bs:'solid',bsd:''}],['Картка',{bg:'#ffffff',bd:'',bw:0,rad:14,sh:1,pad:16,bs:'solid',bsd:''}],['Нотатка',{bg:'#fff4b8',bd:'',bw:0,rad:4,sh:1,pad:16,bs:'solid',bsd:''}],['Рамка',{bg:'',bd:'#8a2350',bw:3,rad:18,sh:0,pad:14,bs:'solid',bsd:''}],['Маркер',{bg:'#f2b23a59',bd:'',bw:0,rad:6,sh:0,pad:6,bs:'solid',bsd:''}],['Підкреслення',{bg:'',bd:'#e8475f',bw:3,rad:0,sh:0,pad:4,bs:'solid',bsd:'b'}],['Цитата',{bg:'#f6eef2',bd:'#8a2350',bw:4,rad:4,sh:0,pad:12,bs:'solid',bsd:'l'}],['Пунктир',{bg:'#ffffff',bd:'#2f6f8f',bw:2,rad:12,sh:0,pad:14,bs:'dashed',bsd:''}]];
 const STLIM={bw:[0,12,1],rad:[0,40,2],pad:[0,40,2]};const hex6=c=>/^#[0-9a-f]{6}/i.test(c||'')?c.slice(0,7):'#8a2350';
-const LISTS=[['','Без списку'],['bullet','•  Крапки'],['dash','–  Риски'],['num','1.  Номери'],['check','☐  Чекбокси']];
+const LB=[['bullet','•','•','Крапка'],['circle','○','○','Коло'],['diamond','◆','◆','Ромб'],['dash','–','–','Риска'],['arrow','➤','➤','Стрілка'],['star','★','★','Зірка'],['tick','✓','✓','Галочка'],['heart','♥','♥','Серце'],['check','','','Чекбокс']];
+const LN=[['num','1.','2.','1. 2.'],['num2','1)','2)','1) 2)'],['num3','(1)','(2)','(1) (2)'],['alpha','a.','b.','a. b.'],['ualpha','A.','B.','A. B.'],['roman','I.','II.','I. II.'],['lroman','i.','ii.','i. ii.']];
+const lsGrid=(L,o)=>`<div class="lgrid">${L.map(l=>`<button class="lst ${(o.list||'')===l[0]?'on':''}" data-list="${l[0]}" aria-label="${l[3]}">${[l[1],l[2]].map(m=>`<span class="r">${l[0]==='check'?'<s class="bx"></s>':`<b>${m}</b>`}<i></i></span>`).join('')}</button>`).join('')}<button class="lst none ${o.list?'':'on'}" data-list="" aria-label="Без списку">Без списку</button></div>`;
 function tObj(){if(!data)return null;const o=byId(editId)||byId(selId);return o&&o.t==='txt'?o:null}
 /* with the text tool and no text chosen, the text panel edits the look of the next new text */
 function tDef(){const d=P.tdef||(P.tdef={});Object.assign(d,{id:'def',t:'txt',isDef:1,font:P.font,fs:P.fs,c:P.color});return d}
@@ -1204,7 +1225,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v21'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v22'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -1217,11 +1238,11 @@ function kbH(){const v=window.visualViewport;return v?Math.max(0,Math.round(wind
 /* inside the Claude app the page is not told about the on-screen keyboard, so on a touch screen its height is estimated from the screen size */
 function kbEff(){const m=kbH();if(TOP)return m>KBMIN?m:0;if(m>60)return m;if(!(navigator.maxTouchPoints>0))return 0;const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
  const est=Math.round(sh*(land?.47:.29))-Math.max(0,sh-innerHeight-(screenTop||0)>0?0:0);return Math.min(innerHeight*.6,est)}
-function syncTbar(o){natSync();{const sb=$('#tbScr');sb.hidden=!HASTOUCH;sb.classList.toggle('on',!!P.scrib)}$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed #a8939d');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=Math.round(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
+function syncTbar(o){natSync();tbar.querySelector('[data-x=lb]')?.classList.toggle('act',LB.some(l=>l[0]===o.list));tbar.querySelector('[data-x=ln]')?.classList.toggle('act',LN.some(l=>l[0]===o.list));{const sb=$('#tbScr');sb.hidden=!HASTOUCH;sb.classList.toggle('on',!!P.scrib)}$('#tbCol').style.background=o.c;const sy=$('#tbSty');sy.style.background=o.bg||'transparent';sy.style.border=o.bd&&o.bw?`2px ${o.bs==='dashed'||o.bs==='dotted'?o.bs:'solid'} ${o.bd}`:(o.bg?'0':'1.5px dashed #a8939d');sy.style.borderRadius=o.rad?'7px':'4px';$('#tbFs').textContent=fsPt(o.fs);const f=$('#tbFont');f.textContent=(FONTS.find(x=>x[0]===o.font)||[0,'Aa'])[1];f.style.fontFamily=`'${o.font}',Nunito,sans-serif`;
  for(const [k,q] of [['b','bold'],['i','ital'],['u','und'],['s','strk']])tbar.querySelector(`[data-x="${k}"]`)?.classList.toggle('on',!!o[q]);
- tbar.querySelectorAll('[data-x="fs-"]').forEach(b=>b.style.visibility=o.fs<=8?'hidden':'');tbar.querySelectorAll('[data-x="fs+"]').forEach(b=>b.style.visibility=o.fs>=200?'hidden':'');
+ tbar.querySelectorAll('[data-x="fs-"]').forEach(b=>b.style.visibility=o.fs<=PT?'hidden':'');tbar.querySelectorAll('[data-x="fs+"]').forEach(b=>b.style.visibility=o.fs>=100*PT?'hidden':'');
  tbar.querySelectorAll('.tbrow [data-v]').forEach(b=>b.classList.toggle('on',Math.round(o.fs)===+b.dataset.v));tbar.querySelectorAll('.tbrow [data-al]').forEach(b=>b.classList.toggle('on',(o.al||'left')===b.dataset.al));tbar.querySelectorAll('.tbrow [data-list]').forEach(b=>b.classList.toggle('on',(o.list||'')===b.dataset.list));
- for(const k of ['para','list','style','font','color','head','fsz'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
+ for(const k of ['para','list','style','font','color','head','fsz','lb','ln'])tbar.querySelector(`[data-x="${k}"]`).classList.toggle('on',tbKind===k)}
 function placeTbar(){const o=tTarget();if(!o||$('#ed').hidden||grp.length){tbar.hidden=true;closePop();return}
  /* the text panel always sits in the options strip under the tools, whatever the keyboard or the Pencil does */
  tbar.hidden=false;tbar.classList.toggle('def',!!o.isDef);syncTbar(o);const r=vp.getBoundingClientRect();tbar.classList.add('dock','wide');tbar.classList.remove('up');
@@ -1243,13 +1264,15 @@ function ensureCaret(){const o=tObj();if(!isEditing(o))return;const g=getSelecti
  let d=0;if(cr.bottom>hi)d=cr.bottom-hi;else if(cr.top<lo)d=cr.top-lo;if(Math.abs(d)>2){vy-=d;applyView()}}
 function boxCSS(q){let c='';if(q.bg)c+=`background:${q.bg};`;if(q.bd&&q.bw)c+=q.bsd?(q.bsd==='b'?`border-bottom:${q.bw}px solid ${q.bd};`:`border-left:${q.bw}px solid ${q.bd};`):`border:${q.bw}px ${q.bs||'solid'} ${q.bd};`;if(q.rad)c+=`border-radius:${q.rad}px;`;if(q.sh)c+='box-shadow:0 4px 10px -4px rgba(40,10,25,.45);';c+=`padding:${Math.min(q.pad||2,8)}px ${Math.min(q.pad||4,10)}px;`;return c}
 function openPop(kind,o,keep){if(tbKind===kind&&!keep)return closePop(),syncTbar(o);tbKind=kind;let h='';
- if(kind==='head')h=`<div class="plist">${[[60,'H1',26],[46,'H2',22],[36,'H3',19],[28,'H4',17],[20,'Текст',16]].map(q=>`<button class="pf ${Math.round(o.fs)===q[0]?'on':''}" data-x="h" data-v="${q[0]}" style="font-weight:800;font-size:${q[2]}px">${q[1]}</button>`).join('')}</div>`;
+ if(kind==='head')h=`<div class="plist">${[[72,'H1',26],[60,'H2',22],[48,'H3',19],[42,'H4',17],[36,'Текст',16]].map(q=>`<button class="pf ${Math.round(o.fs)===q[0]?'on':''}" data-x="h" data-v="${q[0]}" style="font-weight:800;font-size:${q[2]}px">${q[1]}</button>`).join('')}</div>`;
  if(kind==='color')h=`<div class="pgrid">${palRow(o.c,'data-col',`<input type="color" data-cc="col" value="${hex6(o.c)}">`)}</div><p class="small">Виділіть слова, щоб пофарбувати лише їх. Без виділення фарбується весь текст.</p>`;
  if(kind==='font')h=`<div class="plist">${fontList((f,n)=>`<button class="pf ${o.font===f?'on':''}" data-font="${f}" style="font-family:'${f}',Nunito,sans-serif">${n}</button>`)}</div>`;
- if(kind==='fsz')h=`<div class="plist fsl">${FSZ.map(v=>`<button class="pf ${Math.round(o.fs)===v[0]?'on':''}" data-x="h" data-v="${v[0]}"><b>${v[0]}</b><span style="font-family:'${o.font}',Nunito,sans-serif;font-size:${Math.min(v[0],30)}px">Аа</span>${v[1]?`<i>${v[1]}</i>`:''}</button>`).join('')}</div>`;
+ if(kind==='fsz')h=`<div class="plist fsl">${FSZ.map(v=>`<button class="pf ${Math.round(o.fs)===v[0]*PT?'on':''}" data-x="h" data-v="${v[0]*PT}"><b>${v[0]}</b><span style="font-family:'${o.font}',Nunito,sans-serif;font-size:${Math.min(v[0]*1.6,32)}px">Аа</span>${v[1]?`<i>${v[1]}</i>`:''}</button>`).join('')}</div>`;
  if(kind==='para')h=`<div class="prow">${[['left','Ліворуч','M4 6h16M4 12h10M4 18h14'],['center','По центру','M4 6h16M7 12h10M5 18h14'],['right','Праворуч','M4 6h16M10 12h10M6 18h14']].map(a=>`<button class="tbi ${(o.al||'left')===a[0]?'on':''}" data-al="${a[0]}" aria-label="${a[1]}">${ic('<path d="'+a[2]+'"/>')}</button>`).join('')}</div><div class="pstep" style="border:0"><span>Інтервал</span><button class="tbi ${(o.lh||1.3)<=.9?'lim':''}" data-lh="-1" aria-label="Менше">−</button><b id="lhV">${(o.lh||1.3).toFixed(1)}</b><button class="tbi ${(o.lh||1.3)>=2.6?'lim':''}" data-lh="1" aria-label="Більше">+</button></div>
   <div class="pstep"><span>Адаптивна висота</span><button class="tog ${o.mh?'':'on'}" data-tog="ad" aria-label="Адаптивна висота"></button></div>`;
- if(kind==='list')h=`<div class="plist">${LISTS.map(l=>`<button class="pf ${(o.list||'')===l[0]?'on':''}" data-list="${l[0]}" style="font-size:17px">${l[1]}</button>`).join('')}</div><p class="small">Enter продовжує список. Галочку в чекбоксі ставить дотик до квадратика.</p>`;
+ if(kind==='lb')h=lsGrid(LB,o)+'<p class="small">Enter продовжує список. Галочку в квадратику ставить дотик до нього.</p>';
+ if(kind==='ln')h=lsGrid(LN,o);
+ if(kind==='list')h=`<label class="plab">Маркери</label>${lsGrid(LB,o)}<label class="plab">Нумерація</label>${lsGrid(LN,o)}`+`<p class="small">Enter продовжує список. Галочку в чекбоксі ставить дотик до квадратика.</p>`;
  if(kind==='style'){const tabs=`<div class="ptabs"><button class="${tbTab==='pre'?'on':''}" data-tab="pre">Готові</button><button class="${tbTab==='adv'?'on':''}" data-tab="adv">Детально</button></div>`;
   const step=(lab,k,v)=>{const n=o[k]||0,[lo,hi]=STLIM[k];return `<div class="pstep"><span>${lab}</span><button class="tbi ${n<=lo?'lim':''}" data-st="${k}" data-d="-1" aria-label="Менше">−</button><b>${v}</b><button class="tbi ${n>=hi?'lim':''}" data-st="${k}" data-d="1" aria-label="Більше">+</button></div>`};
   h=tabs+'<!--B-->'+(tbTab==='pre'?`<div class="pres">${PRESETS.map((q,i)=>`<button data-pre="${i}" aria-label="${q[0]}"><span class="tile"><span style="${boxCSS(q[1])}">Aa</span></span></button>`).join('')}</div>`
@@ -1258,10 +1281,8 @@ function openPop(kind,o,keep){if(tbKind===kind&&!keep)return closePop(),syncTbar
     ${step('Товщина рамки','bw',(o.bw||0)+' px')}${step('Заокруглення','rad',(o.rad||0)+' px')}${step('Відступ','pad',(o.pad||0)+' px')}
     <div class="pstep"><span>Тінь</span><button class="tog ${o.sh?'on':''}" data-tog="sh" aria-label="Тінь"></button></div><label class="plab">Лінія рамки</label><div class="chips">${[['solid','Суцільна'],['dashed','Пунктир'],['dotted','Крапки'],['double','Подвійна']].map(q=>`<button class="${(o.bs||'solid')===q[0]?'on':''}" data-bs="${q[0]}" aria-label="${q[1]}"><i style="width:30px;height:0;border-top:3px ${q[0]} currentColor;${q[0]==='double'?'border-top-width:6px':''}"></i></button>`).join('')}</div>
     <label class="plab">Де рамка</label><div class="chips">${[['','Навколо','border:2px solid currentColor'],['b','Знизу','border-bottom:2px solid currentColor'],['l','Ліворуч','border-left:3px solid currentColor'],['tb','Зверху й знизу','border-top:2px solid currentColor;border-bottom:2px solid currentColor']].map(q=>`<button class="${(o.bsd||'')===q[0]?'on':''}" data-bsd="${q[0]}" aria-label="${q[1]}"><i style="width:24px;height:16px;${q[2]};background:rgba(138,35,80,.1)"></i></button>`).join('')}</div>`)}
- tbPop.innerHTML=h.includes('<!--B-->')?h.replace('<!--B-->','<div class="pbody">')+'</div>':'<div class="pbody">'+h+'</div>';tbPop.hidden=false;document.body.classList.add('popopen');const mini=kind==='head'||kind==='fsz';tbPop.classList.toggle('tiny',mini);tbPop.style.marginLeft='';
- tbPop.style.alignSelf='';if(!mini){const x=tEl(o);if(x){const r=x.el.getBoundingClientRect(),tr=tbar.getBoundingClientRect(),pw=tbPop.offsetWidth,lf=r.left-tr.left,rt=tr.right-r.right;
-  tbPop.style.alignSelf='flex-start';tbPop.style.marginLeft=(rt>=lf?Math.max(8,tr.width-pw-8):8)+'px'}}
- if(mini){tbPop.style.alignSelf='';const bt=tbar.querySelector(`[data-x="${kind}"]`).getBoundingClientRect(),tr=tbar.getBoundingClientRect(),pw=tbPop.offsetWidth;tbPop.style.marginLeft=Math.max(4,Math.min(tr.width-pw-4,bt.left+bt.width/2-pw/2-tr.left))+'px'}
+ tbPop.innerHTML=h.includes('<!--B-->')?h.replace('<!--B-->','<div class="pbody">')+'</div>':'<div class="pbody">'+h+'</div>';tbPop.hidden=false;document.body.classList.add('popopen');const mini=['head','fsz','lb','ln'].includes(kind);tbPop.classList.toggle('tiny',mini);tbPop.style.marginLeft='';
+ tbPop.style.alignSelf='flex-start';tbPop.classList.toggle('fontp',kind==='font');{const bt=[...tbar.querySelectorAll(`.tbrow [data-x="${kind}"]`)].find(b=>b.offsetWidth),tr=tbar.getBoundingClientRect(),pw=tbPop.offsetWidth;let x=8;if(bt){const r=bt.getBoundingClientRect();x=mini?r.left+r.width/2-pw/2-tr.left:r.left-tr.left-6}tbPop.style.marginLeft=Math.max(4,Math.min(tr.width-pw-4,x))+'px'}
  syncTbar(o);fitPop()}
 function fmt(o,k){const cmd={b:'bold',i:'italic',u:'underline',s:'strikeThrough'}[k];snapshot();
  if(hasSel(o)){try{document.execCommand('styleWithCSS',false,false)}catch(_){}document.execCommand(cmd);syncHTML(o);dirty();return}
@@ -1272,10 +1293,10 @@ tbar.addEventListener('pointerup',e=>{if(e.pointerType!=='pen'||e.target.closest
 tbar.addEventListener('click',e=>{if(Date.now()-penTap<700)return;tbClick(e)});
 function tbClick(e){const o=tTarget();noSnap=!!(o&&o.isDef);try{tbClick0(e)}finally{noSnap=false}}
 function tbClick0(e){const o=tTarget();const b=e.target.closest('button');if(!o||!b)return;const d=b.dataset;
- if(!b.closest('#tbPop')&&!['color','font','para','list','style','head','fsz'].includes(d.x)&&tbKind){closePop();syncTbar(o)}
+ if(!b.closest('#tbPop')&&!['color','font','para','list','style','head','fsz','lb','ln'].includes(d.x)&&tbKind){closePop();syncTbar(o)}
  if(d.x){const x=d.x;
-  if(['color','font','para','list','style','head','fsz'].includes(x))return openPop(x,o);
-  if(x==='fs-'||x==='fs+'){snapshot();o.fs=Math.max(8,Math.min(200,Math.round(o.fs)+(x==='fs+'?2:-2)));P.fs=o.fs;restyle(o);return}
+  if(['color','font','para','list','style','head','fsz','lb','ln'].includes(x))return openPop(x,o);
+  if(x==='fs-'||x==='fs+'){snapshot();o.fs=Math.max(1,Math.min(100,Math.round(o.fs/PT)+(x==='fs+'?1:-1)))*PT;P.fs=o.fs;restyle(o);return}
   if(x==='h'){snapshot();o.fs=+d.v;P.fs=o.fs;restyle(o);return closePop(),syncTbar(o)}
   if(x==='scrib'){P.scrib=!P.scrib;savePref();syncTbar(o);toast(P.scrib?'Pencil пише в текст: рукопис стає друкованим':'Pencil у текст вимкнено: текст — з клавіатури');return}
   if('biu'.includes(x))return fmt(o,x);
@@ -1286,7 +1307,7 @@ function tbClick0(e){const o=tTarget();const b=e.target.closest('button');if(!o|
   else{o.c=d.col;P.color=d.col;const x=tEl(o);if(x){x.t.querySelectorAll('span,font').forEach(n=>{n.style.color='';n.removeAttribute('color')});syncHTML(o)}restyle(o)}return openPop('color',o,1)}
  if(d.font){snapshot();o.font=d.font;P.font=o.font;restyle(o);return openPop('font',o,1)}
  if(d.al){snapshot();o.al=d.al==='left'?'':d.al;restyle(o);return tbKind==='para'&&openPop('para',o,1)}
- if(d.list!==undefined){snapshot();o.list=(b.closest('.tbrow')&&o.list===d.list)?'':d.list;restyle(o);return tbKind==='list'&&openPop('list',o,1)}
+ if(d.list!==undefined){snapshot();o.list=(b.closest('.tbrow')&&o.list===d.list)?'':d.list;restyle(o);if(tbKind==='lb'||tbKind==='ln'){closePop();syncTbar(o);return}return tbKind==='list'&&openPop('list',o,1)}
  if(d.tab){tbTab=d.tab;return openPop('style',o,1)}
  if(d.pre){snapshot();Object.assign(o,PRESETS[+d.pre][1]);restyle(o);return}
  if(d.bg!==undefined){snapshot();o.bg=d.bg;if(d.bg&&!o.pad)o.pad=12;restyle(o);return openPop('style',o,1)}
