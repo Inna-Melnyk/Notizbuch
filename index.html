@@ -699,7 +699,7 @@ function textTarget(){const o=byId(selId)||byId(editId);return o&&o.t==='txt'?o:
 function styleTarget(ch){const o=byId(selId)||byId(editId);if(!o)return;if(o.t!=='txt'&&!('c' in ch))return;snapshot();Object.assign(o,ch);
  if(o.t==='txt'){const el=elOf(o.id);if(el){styleText(el.querySelector('.t'),o);o.h=el.offsetHeight}drawSel()}else reObj(o);dirty()}
 function syncEditable(){const arm=armOK();for(const el of objs.querySelectorAll('.o-txt .t')){const id=el.parentNode.dataset.id;el.contentEditable=!(px&&px.id===id)&&(id===editId||(arm&&id===selId)||document.activeElement===el)?'true':'false'}}
-function armOK(){return HASTOUCH&&lastPT==='touch'&&!penRecent()&&!grp.length&&(P.tool==='sel'||P.tool==='text')}
+function armOK(){return HASTOUCH&&lastPT==='touch'&&!penRecent()&&!noScr()&&!grp.length&&(P.tool==='sel'||P.tool==='text')}
 
 /* selection */
 function select(id){selId=id;grp=[];syncEditable();if(id){const o=byId(id);if(o?.t==='txt'){P.font=o.font;P.fs=o.fs}}drawSel()}
@@ -838,8 +838,10 @@ function pxStart(id,x,y,pos){const o=byId(id);if(!o||o.t!=='txt')return;if(px&&p
 function pxEnd(fromBlur){if(!px)return;const id=px.id,o=byId(id),t=pxT();px=null;if(t)t.classList.remove('pxed');pxShow();if(!fromBlur&&document.activeElement===pxEl)pxEl.blur();if(editId===id)editId=null;closePop();
  if(o&&t){syncHTML(o);if(!o.text.trim()&&!ccOpen){data.items.splice(data.items.indexOf(o),1);if(selId===id)selId=null;grp=[];setTimeout(renderObjs)}else t.innerHTML=clean(o.html)}syncEditable();dirty();setTimeout(placeTbar,40)}
 /* where a finger starts typing: the text box itself, or the hidden field while iPadOS is still in its Pencil state */
+/* Pencil input switched off: iPadOS offers handwriting for every editable text whatever the page does, so the text box is never made editable then */
+function noScr(){return HASTOUCH&&!P.scrib&&(penSeen||penLately())}
 function penLately(){return !!penT&&Date.now()-penT<900000}
-function beginEdit(id,x,y){const viaPx=(px&&px.id===id)||(TOP&&HASTOUCH&&(penRecent()||(forcePx&&penLately())));forcePx=false;if(viaPx)return pxStart(id,x,y);dbg('edit in text');editAt(id,x,y)}
+function beginEdit(id,x,y){const viaPx=(px&&px.id===id)||noScr()||(TOP&&HASTOUCH&&(penRecent()||(forcePx&&penLately())));forcePx=false;if(viaPx)return pxStart(id,x,y);dbg('edit in text');editAt(id,x,y)}
 /* safety net: a finger put the caret into the text itself, yet a second later there is no keyboard although the Pencil was used not long ago */
 function pxWatch(id){if(!TOP||!HASTOUCH)return;setTimeout(()=>{const o=byId(id);if(!o||px||editId!==id||editVia!=='touch'||kbOpen()||!penLately())return;const a=document.activeElement;if(!a||!a.classList.contains('t')||a.closest('.obj')?.dataset.id!==id)return;
   dbg('PROXY takeover');const g=getSelection(),r=g.rangeCount?g.getRangeAt(0):null;px={id,li:0,off:0};const ok=pxFromRange(r);const pos=ok?[px.li,px.off]:null;px=null;pxStart(id,null,null,pos)},900)}
@@ -908,7 +910,7 @@ function tbClick(e){const o=tObj();const b=e.target.closest('button');if(!o||!b)
   if(['color','font','para','list','style','head'].includes(x))return openPop(x,o);
   if(x==='fs-'||x==='fs+'){snapshot();o.fs=Math.max(8,Math.min(200,Math.round(o.fs)+(x==='fs+'?2:-2)));P.fs=o.fs;restyle(o);return}
   if(x==='h'){snapshot();o.fs=+d.v;P.fs=o.fs;restyle(o);return closePop(),syncTbar(o)}
-  if(x==='scrib'){P.scrib=!P.scrib;savePref();syncTbar(o);toast(P.scrib?'Pencil пише в текст: рукопис стає друкованим':'Pencil у текст вимкнено: текст — з клавіатури');return}
+  if(x==='scrib'){P.scrib=!P.scrib;savePref();syncTbar(o);if(noScr()&&!px&&isEditing(o)){px={id:o.id,li:0,off:0};const g=getSelection(),ok=pxFromRange(g.rangeCount?g.getRangeAt(0):null),pos=ok?[px.li,px.off]:null;px=null;pxStart(o.id,null,null,pos)}syncEditable();toast(P.scrib?'Pencil пише в текст: рукопис стає друкованим':'Pencil у текст вимкнено: текст — з клавіатури');return}
   if('biu'.includes(x))return fmt(o,x);
   if(x==='dup'){snapshot();if(isEditing(o))syncHTML(o);const c=JSON.parse(JSON.stringify(o));c.id=uid();c.x=Math.min(W-c.w-8,c.x+30);c.y+=30;closePop();endEdit();data.items.push(c);renderObjs();select(c.id);dirty();return}
   if(x==='del'){snapshot();closePop();const i=data.items.indexOf(o);if(i>=0)data.items.splice(i,1);selId=null;editId=null;const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();renderObjs();dirty();return}
