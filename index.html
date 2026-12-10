@@ -125,10 +125,12 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 .cseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--lbg);border:1px solid var(--hair)}
 .cseg button{flex:1;height:40px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:800;font-size:13px}
 .cseg button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--accent)}
-.csw{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.csw button,.csw label{width:38px;height:38px;border-radius:50%;padding:0;margin:0;border:3px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--line);position:relative;display:grid;place-items:center}
+.csw{display:flex;gap:8px;flex-wrap:nowrap;margin-top:12px}
+.csw button,.csw label{flex:0 1 38px;min-width:0;aspect-ratio:1;height:auto;border-radius:50%;padding:0;margin:0;border:3px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--line);position:relative;display:grid;place-items:center}
 .csw button.on{box-shadow:0 0 0 2px var(--accent)}
-.csw label{border:1.5px dashed var(--mute);box-shadow:none;background:transparent;color:var(--ink);font-size:20px;font-weight:600;letter-spacing:0;text-transform:none;overflow:hidden}
+.csw label{background:conic-gradient(#e0405a,#f2b23a,#e9de55,#4fb36f,#2f8fd0,#5b4a9e,#c04a9c,#e0405a);overflow:hidden}
+.box .ced .csw label{margin:0;letter-spacing:0}.csw label.on{box-shadow:0 0 0 2px var(--accent)}
+.csw label.on::after{content:'';width:44%;height:44%;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff;pointer-events:none}
 .csw label input,.cfile input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .cpics{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;align-items:flex-end}
 .cpics button{width:72px;padding:0;border:0;background:transparent;border-radius:4px 8px 8px 4px}
@@ -190,7 +192,15 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 .paper[data-pc=rose]{--pc:#fff4f6;--pl:#efcdd7;--mg:#e59cb0;--pd:#dbb1bf}
 .paper[data-pc=dark]{--pc:#24282d;--pl:#3b444e;--mg:#71404f;--pd:#566170}
 .pp-lines{background-image:linear-gradient(90deg,transparent 86px,var(--mg) 86px,var(--mg) 88px,transparent 88px),linear-gradient(transparent 46px,var(--pl) 46px,var(--pl) 48px);background-size:100% 100%,100% 48px;background-repeat:no-repeat,repeat;background-position:0 0,0 72px}
-.pp-grid{background-image:linear-gradient(var(--pl) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--pl) 1.5px,transparent 1.5px);background-size:40px 40px;background-position:-1px -1px}
+.pp-grid,.pp-grid-s,.pp-grid-l{background-image:linear-gradient(var(--pl) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--pl) 1.5px,transparent 1.5px);background-size:40px 40px;background-position:-1px -1px}
+.pp-grid-s{background-size:26px 26px}.pp-grid-l{background-size:60px 60px}
+.pp-dash{background-image:linear-gradient(90deg,transparent 86px,var(--mg) 86px,var(--mg) 88px,transparent 88px),linear-gradient(90deg,var(--pc) 8px,transparent 8px),linear-gradient(transparent 46px,var(--pl) 46px,var(--pl) 48px);background-size:100% 100%,16px 100%,100% 48px;background-repeat:no-repeat,repeat,repeat;background-position:0 0,0 0,0 72px}
+/* paper picker with small real samples */
+.ppk{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:12px 6px}
+.ppk button{padding:0;margin:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;line-height:1.15;font-weight:800;color:var(--mute);text-align:center}
+.ppk .ppw{width:56px;height:72px;border-radius:5px;overflow:hidden;position:relative;display:block;box-shadow:0 0 0 1px var(--line),0 6px 12px -8px rgba(40,10,25,.5)}
+.ppk .ppw .paper{position:absolute;left:0;top:0;width:160px;height:206px;transform:scale(.35);transform-origin:0 0;background-color:var(--pc)}
+.ppk button.on{color:var(--ink)}.ppk button.on .ppw{box-shadow:0 0 0 2.5px var(--accent),0 6px 12px -8px rgba(40,10,25,.5)}
 .pp-dots{background-image:radial-gradient(circle,var(--pd) 2.2px,transparent 2.8px);background-size:40px 40px;background-position:20px 20px}
 .lay{position:absolute;left:0;top:0;overflow:visible}
 .ink,.live{pointer-events:none}
@@ -311,7 +321,7 @@ body.popopen #objs{pointer-events:none}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(30,10,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .box{background:var(--card);border-radius:20px;width:min(560px,100%);max-height:calc(100% - 20px);display:flex;flex-direction:column;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
-.box .bd{padding:22px 22px 8px;overflow:auto}
+.box .bd{padding:22px 22px 8px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .box h2{margin:0 0 12px;font-size:24px;line-height:1.1}
 .box .ft{display:flex;gap:8px;justify-content:flex-end;padding:12px 22px 20px;flex-wrap:wrap}
 .box label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
@@ -503,7 +513,8 @@ const BLAB={st:['Стабілізація',0,8,1],tp:['Гострота кінч
 const ULS=[['line','Пряма'],['double','Подвійна'],['wavy','Хвиля'],['zig','Зигзаг'],['dash','Штрихи'],['dot','Крапки'],['mark','Маркер']];
 const SHAPES=[['ell','Коло'],['rect','Квадрат'],['rrect','Заокруглений'],['tri','Трикутник'],['dia','Ромб'],['star','Зірка'],['heart','Серце'],['bubble','Репліка'],['line','Лінія'],['arrow','Стрілка']];
 const FILLS=[['none','Контур'],['soft','Напівпрозора'],['solid','Заливка']];
-const PAPERS=[['lines','Лінійка'],['grid','Клітинка'],['dots','Крапки'],['blank','Чиста']];
+const PAPERS=[['blank','Чиста'],['lines','Лінійка'],['dash','Пунктир'],['dots','Крапки'],['grid-s','Дрібна клітинка'],['grid','Клітинка'],['grid-l','Велика клітинка']];
+const ppPick=(cur,pc,at)=>`<div class="ppk">${PAPERS.map(p=>`<button type="button" class="${cur===p[0]?'on':''}" ${at}="${p[0]}" aria-pressed="${cur===p[0]}"><span class="ppw"><span class="paper${p[0]!=='blank'?' pp-'+p[0]:''}" data-pc="${pc||'white'}"></span></span>${p[1]}</button>`).join('')}</div>`;
 const PCOLS=[['white','Біла','#fff'],['warm','Тепла','#fbf5e8'],['rose','Рожева','#fff4f6'],['dark','Темна','#24282d']];
 const PAL=['#8a2350','#f2b23a','#2f6f8f','#e07a3f','#5b4a9e','#3c9a5a','#d95d7a','#7d6670','#3b5bdb'];
 
@@ -672,8 +683,13 @@ function miniPage(m,d,w){
  el.appendChild(ob);el.insertAdjacentHTML('beforeend',`<svg class="lay ink" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${inkHTML(d?.items||[])}</svg>`);return el}
 
 /* ---------- dialogs & toast ---------- */
+function fitDlg(){const d=$('#dlg'),v=window.visualViewport;if(!v||d.hidden)return;
+ const full=v.height>=window.innerHeight-1&&v.offsetTop<1;d.style.top=full?'':v.offsetTop+'px';d.style.height=full?'':v.height+'px';d.style.bottom=full?'':'auto'}
+window.visualViewport?.addEventListener('resize',fitDlg);window.visualViewport?.addEventListener('scroll',fitDlg);
+/* a drag inside a dialog scrolls only its own content, never the page behind it */
+$('#dlg').addEventListener('touchmove',e=>{for(let el=e.target;el&&el.id!=='dlg';el=el.parentElement){if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))return}e.preventDefault()},{passive:false});
 function dlg(html,btns){return new Promise(res=>{const d=$('#dlg');$('#dlgBody').innerHTML=html;const f=$('#dlgBtns');
- f.innerHTML=btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${esc(b.t)}</button>`).join('');d.hidden=false;
+ f.innerHTML=btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${esc(b.t)}</button>`).join('');d.hidden=false;fitDlg();$('#dlgBody').scrollTop=0;
  const first=$('#dlgBody').querySelector('input[type=text],textarea');if(first)setTimeout(()=>first.focus(),50);
  const end=v=>{d.hidden=true;f.onclick=null;d.onclick=null;$('#dlgBody').onclick=null;res(v)};
  f.onclick=e=>{const b=e.target.closest('button');if(b)end(btns[+b.dataset.i].v)};
@@ -697,7 +713,7 @@ window.addEventListener('pagehide',flush);
 function show(id){for(const v of ['lib','nbv','ed'])$('#'+v).hidden=v!==id}
 const pagesOf=id=>S.pages.filter(p=>p.nb===id);
 function sortList(a,mode){const b=a.slice();if(mode==='upd')b.sort((x,y)=>y.updated-x.updated);else if(mode==='new')b.sort((x,y)=>y.created-x.created);else if(mode==='name')b.sort((x,y)=>(x.name||x.title).localeCompare(y.name||y.title,'uk'));else b.sort((x,y)=>x.order-y.order);return b}
-const ACCENTS=['#8a2350','#27365e','#2f6b57','#b5563c','#2a2a2e','#a9853b'],CCOL=['#7a1f45','#27365e','#2f5a48','#2c2a2e','#b5563c','#a9853b','#5b4a9e','#2f6f8f','#d9a4b0','#e9dfcc'];
+const ACCENTS=['#8a2350','#27365e','#2f6b57','#b5563c','#2a2a2e','#a9853b'],CCOL=['#7a1f45','#27365e','#2f5a48','#2c2a2e','#b5563c','#a9853b','#5b4a9e','#d9a4b0','#e9dfcc'];
 const FOILS={gold:'#ead9ae',silver:'#dfe0e6'},PICS=[['dusk','Захід сонця'],['leaf','Гілка'],['marble','Мармур'],['sea','Море']],CV={};
 const isHex=c=>/^#[0-9a-f]{6}$/i.test(c||''),lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255};
 function applyAccent(){const a=isHex(P.accent)?P.accent:'#8a2350',r=document.documentElement.style;r.setProperty('--accent',a);r.setProperty('--chrome',`light-dark(${a},color-mix(in srgb,${a} 45%,#000))`);r.setProperty('--onc',lum(a)>.62?'#2a1a22':'#fff');r.setProperty('--bg',`light-dark(color-mix(in srgb,${a} 5%,#fff),color-mix(in srgb,${a} 12%,#151214))`);r.setProperty('--line',`light-dark(color-mix(in srgb,${a} 16%,#fff),color-mix(in srgb,${a} 30%,#2c2a2b))`);r.setProperty('--soft',`light-dark(color-mix(in srgb,${a} 11%,#fff),color-mix(in srgb,${a} 30%,#211c1e))`);r.setProperty('--desk',`light-dark(color-mix(in srgb,${a} 13%,#f3f0f0),color-mix(in srgb,${a} 8%,#0f0d0e))`);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=a}
@@ -745,27 +761,28 @@ $('#shelf').addEventListener('click',async e=>{
  const m=e.target.closest('[data-menu]');if(m)nbMenu(S.nbs.find(n=>n.id===m.dataset.menu))});
 /* name, caption, category and look of a notebook; resolves to the chosen values or null */
 async function nbEdit(n,isNew){
- const E={name:n.name||'',sub:n.sub||'',cat:n.cat||'',look:n.look||'c',color:isHex(n.color)?n.color:CCOL[0],pic:n.pic||'dusk',img:n.look==='img'?CV[n.id]||'':'',foil:n.foil||'gold'};
+ const E={name:n.name||'',sub:n.sub||'',cat:n.cat||'',look:n.look||'c',color:isHex(n.color)?n.color:CCOL[0],pic:n.pic||'dusk',img:n.look==='img'?CV[n.id]||'':'',foil:n.foil||'gold',paper:n.paper||'lines'};
  const pr=dlg(`<div class="ced"><div class="cpv" id="ePv"></div><div class="cfm"><h2>${isNew?'Новий записник':'Обкладинка записника'}</h2>
 <div class="c2"><div><label for="fN">Назва</label><input type="text" id="fN" maxlength="40" value="${esc(E.name)}"></div><div><label for="fS">Підпис</label><input type="text" id="fS" maxlength="24" value="${esc(E.sub)}" placeholder="необов'язково"></div></div>
 <div class="cl">Категорія</div><div class="cpl" id="eCat"></div><div class="cl">Вигляд</div><div class="cseg" id="eLook"><button data-look="c">Колір</button><button data-look="pic">Малюнок</button><button data-look="img">Своє фото</button></div><div id="eBody"></div>
-<div id="eFoilW"><div class="cl">Напис</div><div class="cpl" id="eFoil"></div></div>${isNew?`<label for="fP">Папір нових сторінок</label><select id="fP">${PAPERS.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select>`:''}</div></div>`,[{t:'Скасувати',v:null},{t:isNew?'Створити':'Зберегти',v:'ok',cls:'pri'}]);
+<div id="eFoilW"><div class="cl">Напис</div><div class="cpl" id="eFoil"></div></div>${isNew?`<div class="cl">Папір нових сторінок</div><div id="eP"></div>`:''}</div></div>`,[{t:'Скасувати',v:null},{t:isNew?'Створити':'Зберегти',v:'ok',cls:'pri'}]);
  const root=$('#dlgBody .ced'),pv=()=>{root.querySelector('#ePv').innerHTML=coverHTML({...E,id:'',name:E.name.trim()||'Записник'},'ep',{tag:'div'})};
  const draw=()=>{pv();
   root.querySelector('#eCat').innerHTML=[['','Без категорії'],...(P.cats||[]).map(c=>[c,c])].map(c=>`<button class="${E.cat===c[0]?'on':''}" data-ecat="${esc(c[0])}" aria-pressed="${E.cat===c[0]}">${esc(c[1])}</button>`).join('');
   root.querySelectorAll('#eLook button').forEach(b=>{b.classList.toggle('on',b.dataset.look===E.look);b.setAttribute('aria-pressed',String(b.dataset.look===E.look))});
-  const cols=CCOL.includes(E.color)?CCOL:CCOL.concat([E.color]);
-  root.querySelector('#eBody').innerHTML=E.look==='c'?`<div class="csw">${cols.map(c=>`<button class="${E.color===c?'on':''}" style="--c:${c}" data-ec="${c}" aria-label="Колір обкладинки ${c}"></button>`).join('')}<label aria-label="Свій колір">+<input type="color" id="eCol" value="${E.color}"></label></div>`
+  const own=!CCOL.includes(E.color);
+  root.querySelector('#eBody').innerHTML=E.look==='c'?`<div class="csw">${CCOL.map(c=>`<button class="${E.color===c?'on':''}" style="--c:${c}" data-ec="${c}" aria-label="Колір обкладинки ${c}"></button>`).join('')}<label class="${own?'on':''}" style="--c:${E.color}" aria-label="Свій колір"><input type="color" id="eCol" value="${E.color}"></label></div>`
    :E.look==='pic'?`<div class="cpics">${PICS.map((p,i)=>`<button class="${E.pic===p[0]?'on':''}" data-epic="${p[0]}" aria-label="${p[1]}">${coverHTML({name:'',look:'pic',pic:p[0]},'ek'+i,{tag:'div',rib:false}).replace('<span class="plate"><b style="font-size:15cqw"></b></span>','')}</button>`).join('')}</div>`
    :`<div class="cpics"><label class="cfile">${ic(I.photo)}${E.img?'Інше фото':'Обрати з галереї'}<input type="file" id="eFile" accept="image/*"></label>${E.img?'':'<span class="small" style="max-width:260px;color:var(--mute);font-size:13px">Фото обріжеться під обкладинку, назва стане на світлу табличку.</span>'}</div>`;
   root.querySelector('#eFoilW').hidden=E.look!=='c';
+  if(isNew)root.querySelector('#eP').innerHTML=ppPick(E.paper,'white','data-np');
   root.querySelector('#eFoil').innerHTML=[['gold','Золото',FOILS.gold],['silver','Срібло',FOILS.silver],['label','Етикетка','#fbf7ef']].map(x=>`<button class="${E.foil===x[0]?'on':''}" data-efoil="${x[0]}" aria-pressed="${E.foil===x[0]}"><i style="--c:${x[2]}"></i>${x[1]}</button>`).join('')};
  draw();
  root.addEventListener('input',e=>{const t=e.target;if(t.id==='fN'){E.name=t.value;pv()}if(t.id==='fS'){E.sub=t.value;pv()}if(t.id==='eCol'){E.color=t.value;pv()}});
  root.addEventListener('change',async e=>{const t=e.target;if(t.id==='eCol'){E.color=t.value;draw()}
   if(t.id==='eFile'&&t.files[0]){try{E.img=await readPhoto(t.files[0],700);draw()}catch(_){toast('Не вдалося відкрити це фото (спробуйте JPEG або PNG)')}}});
- root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('ecat' in d)E.cat=d.ecat;else if(d.look)E.look=d.look;else if(d.ec)E.color=d.ec;else if(d.epic)E.pic=d.epic;else if(d.efoil)E.foil=d.efoil;else return;draw()});
- const v=await pr;if(v!=='ok')return null;E.name=E.name.trim()||(n.name||'Записник');E.sub=E.sub.trim();if(E.look==='img'&&!E.img)E.look='c';E.paper=val('#fP');return E}
+ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('ecat' in d)E.cat=d.ecat;else if(d.look)E.look=d.look;else if(d.ec)E.color=d.ec;else if(d.epic)E.pic=d.epic;else if(d.efoil)E.foil=d.efoil;else if(d.np)E.paper=d.np;else return;draw()});
+ const v=await pr;if(v!=='ok')return null;E.name=E.name.trim()||(n.name||'Записник');E.sub=E.sub.trim();if(E.look==='img'&&!E.img)E.look='c';return E}
 function nbApply(n,E){const had=n.look==='img';Object.assign(n,{name:E.name,sub:E.sub,cat:E.cat,look:E.look,color:E.color,pic:E.pic,foil:E.foil});
  if(E.look==='img'){CV[n.id]=E.img;Store.set('cv:'+n.id,E.img)}else if(had){delete CV[n.id];Store.del('cv:'+n.id)}}
 async function newNb(){
@@ -851,9 +868,9 @@ $('#finger').onclick=()=>{P.finger=!P.finger;savePref();syncFinger();toast(P.fin
 
 /* paper */
 $('#paperBtn').onclick=async()=>{
- const v=await dlg(`<h2>Папір</h2><label>Розлінування</label><div class="swrow">${PAPERS.map(p=>`<button class="chip ${page.paper===p[0]?'on':''}" data-pp="${p[0]}">${p[1]}</button>`).join('')}</div><label>Колір паперу</label><div class="swrow">${PCOLS.map(p=>`<button class="chip ${(page.pc||'white')===p[0]?'on':''}" data-pc="${p[0]}"><span class="sw" style="--c:${p[2]};width:22px;height:22px"></span>${p[1]}</button>`).join('')}</div><label>Довжина сторінки</label><button class="btn" data-v="grow">${ic(I.grow)}Подовжити сторінку вниз</button><p class="small">Зараз ${data.h} пікселів. Довгу сторінку зручно гортати й зумити.</p>`,[{t:'Готово',v:null,cls:'pri'}]);
+ const v=await dlg(`<h2>Папір</h2><label>Розлінування</label>${ppPick(page.paper||'blank',page.pc,'data-pp')}<label>Колір паперу</label><div class="swrow">${PCOLS.map(p=>`<button class="chip ${(page.pc||'white')===p[0]?'on':''}" data-pc="${p[0]}"><span class="sw" style="--c:${p[2]};width:22px;height:22px"></span>${p[1]}</button>`).join('')}</div><label>Довжина сторінки</label><button class="btn" data-v="grow">${ic(I.grow)}Подовжити сторінку вниз</button><p class="small">Зараз ${data.h} пікселів. Довгу сторінку зручно гортати й зумити.</p>`,[{t:'Готово',v:null,cls:'pri'}]);
  if(v==='grow'){snapshot();data.h+=700;renderAll();applyView();dirty();toast('Сторінку подовжено')}};
-$('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-pp],[data-pc]');if(!b||!page)return;if(b.dataset.pp)page.paper=b.dataset.pp;if(b.dataset.pc)page.pc=b.dataset.pc;paperCls(pg,page);b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));dirty()});
+$('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('button[data-pp],button[data-pc]');if(!b||!page)return;if(b.dataset.pp)page.paper=b.dataset.pp;if(b.dataset.pc)page.pc=b.dataset.pc;paperCls(pg,page);b.parentNode.querySelectorAll('button').forEach(c=>{c.classList.toggle('on',c===b);c.setAttribute('aria-pressed',String(c===b))});if(b.dataset.pc)$('#dlgBody').querySelectorAll('.ppk .paper').forEach(x=>x.dataset.pc=page.pc);dirty()});
 
 /* tools */
 const TOOLS=[['sel','Виділити',I.sel],['brush','Пензлі',I.pen],['ul','Підкреслити',I.ul],['shape','Фігури',I.shape],['text','Текст',I.text],['erase','Гумка',I.erase],['rec','Розпізнати',I.rec],['photo','Фото',I.photo],['sticker','Стікери',I.sticker],['chart','Діаграма',I.chart]];
@@ -1010,7 +1027,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v13'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v14'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
