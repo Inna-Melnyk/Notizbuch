@@ -1012,6 +1012,8 @@ function renum(){sortList(pagesOf(nb.id),'own').forEach((p,i)=>p.order=i)}
 const vp=$('#vp'),pg=$('#pg'),ink=$('#ink'),wash=$('#wash'),objs=$('#objs'),live=$('#live'),selEl=$('#sel');
 const byId=id=>data.items.find(i=>i.id===id);
 async function openPage(id){
+ /* coming in from the library or a notebook, the page opens with the arrow: nothing is armed until a tool is chosen */
+ if($('#ed').hidden&&P.tool!=='sel'){P.tool='sel';savePref()}
  flush();page=S.pages.find(p=>p.id===id);if(!page)return;nb=S.nbs.find(n=>n.id===page.nb)||nb;if(P.last!==id){P.last=id;savePref()}
  data=(await Store.get('p:'+id))||{items:[],h:H0};data.items=data.items||[];data.h=data.h||H0;
  hist=[];fut=[];selId=null;grp=[];editId=null;show('ed');$('#edTitle').value=page.title;paperCls(pg,page);renderAll();buildTools();syncLock();fit();navNum();setTimeout(rulPlace,0)}
@@ -1293,7 +1295,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v26'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v27'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
