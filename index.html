@@ -319,7 +319,7 @@ body.popopen #objs{pointer-events:none}
 #selbar .ib{flex-direction:column;gap:0;height:52px;font-size:11px;font-weight:700;color:var(--ink)}
 #selbar .ib.bad{color:#c62f45}
 .tb.rul{margin-left:6px;position:relative}.tb.rul::before{content:'';position:absolute;left:-5px;top:12px;bottom:12px;width:1px;background:var(--line)}
-#ruler{position:absolute;left:0;top:0;z-index:4;height:84px;border-radius:10px;transform-origin:50% 50%;touch-action:none;
+#ruler{position:absolute;left:0;top:0;z-index:4;height:84px;border-radius:0;transform-origin:50% 50%;touch-action:none;
  background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
  border:1px solid color-mix(in srgb,var(--chrome) 40%,transparent);box-shadow:0 10px 26px -12px rgba(40,10,25,.55),inset 0 1px 0 rgba(255,255,255,.6)}
 #ruler[hidden]{display:none}
@@ -1174,10 +1174,11 @@ function pt(e){const r=pg.getBoundingClientRect();return{x:(e.clientX-r.left)/vs
 const I_RUL='<path d="M2.5 15.5l13-13 6 6-13 13z"/><path d="M6.5 11.5l2 2M9.5 8.5l2 2M12.5 5.5l2 2"/>';
 const ruler=$('#ruler'),RH=84,RG=new Map();let rg=null,rulL=0;
 function rulPxMm(){const m=Math.min(screen.width,screen.height);return m<=760?6.42:5.2}
-function rulTicks(L){const mm=rulPxMm(),pad=10;let t='',n='';for(let i=0;pad+i*mm<=L-pad;i++){const x=(pad+i*mm).toFixed(1),h=i%10===0?18:i%5===0?12:7;
+/* the ruler is longer than the screen diagonal, so at any angle it runs from edge to edge; centimetres count from its middle both ways */
+function rulTicks(L){const mm=rulPxMm(),c=L/2;let t='',n='';for(let i=0;i*mm<=c-6;i++)for(const sg of i?[-1,1]:[1]){const x=(c+sg*i*mm).toFixed(1),h=i%10===0?18:i%5===0?12:7;
   t+=`M${x} 0v${h}M${x} ${RH}v-${Math.round(h*.7)}`;if(i%10===0&&i)n+=`<text x="${x}" y="31" text-anchor="middle">${i/10}</text>`}
  $('#rulTk').innerHTML=`<path d="${t}" stroke="currentColor" stroke-width="1" opacity=".55"/><g fill="currentColor" font-size="11" font-weight="700" opacity=".6">${n}</g>`}
-function rulGeo(){const r=vp.getBoundingClientRect();return{cx:P.rul.x*r.width,cy:P.rul.y*r.height,a:P.rul.a*Math.PI/180,L:r.width,h:RH,r}}
+function rulGeo(){const r=vp.getBoundingClientRect();return{cx:P.rul.x*r.width,cy:P.rul.y*r.height,a:P.rul.a*Math.PI/180,L:Math.ceil(2*Math.hypot(r.width,r.height)),h:RH,r}}
 function rulPlace(){const on=!!P.rul?.on&&!!page;ruler.hidden=!on;if(!on)return;const r=vp.getBoundingClientRect();if(!r.width)return;
  P.rul.x=Math.min(.95,Math.max(.05,P.rul.x));P.rul.y=Math.min(.95,Math.max(.05,P.rul.y));
  const g=rulGeo();if(Math.round(g.L)!==rulL){rulL=Math.round(g.L);rulTicks(g.L)}
