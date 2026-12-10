@@ -147,7 +147,7 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 .pgfoot span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 10px}
 /* editor */
-#ed .top{padding:6px 10px;gap:4px;flex-wrap:nowrap}
+#ed .top{padding:6px 10px;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#ed .top::-webkit-scrollbar{display:none}#ed .top>*{flex-shrink:0}#ed .top .ttl{flex:1 0 90px;min-width:90px}
 #ed .top .ttl{flex:1;height:44px;border:0;background:transparent;color:#fff;font-weight:800;font-size:18px;padding:0 6px;min-width:60px}
 #ed .top .ttl:focus{background:rgba(255,255,255,.12);border-radius:10px;outline:none}
 .zl{min-width:52px;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
@@ -371,7 +371,7 @@ body.popopen #objs{pointer-events:none}
 #sel .h-res[data-hd=n]{left:50%;top:0}#sel .h-res[data-hd=e]{left:100%;top:50%}#sel .h-res[data-hd=se]{left:100%;top:100%}#sel .h-res[data-hd=s]{left:50%;top:100%}#sel .h-res[data-hd=w]{left:0;top:50%}
 #selbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;box-shadow:0 10px 30px -10px rgba(40,10,25,.5);max-width:calc(100% - 20px);overflow-x:auto}
 #selbar[hidden]{display:none}
-#selbar .ib{flex-direction:column;gap:0;height:52px;font-size:11px;font-weight:700;color:var(--ink)}
+#selbar .ib{flex-direction:column;gap:0;height:52px;white-space:nowrap;font-size:11px;font-weight:700;color:var(--ink)}
 #selbar .ib.bad{color:#c62f45}
 .tb.rul{margin-left:6px;position:relative}.tb.rul::before{content:'';position:absolute;left:-5px;top:12px;bottom:12px;width:1px;background:var(--line)}
 #ruler{position:absolute;left:0;top:0;z-index:4;height:84px;border-radius:0;transform-origin:50% 50%;touch-action:none;
@@ -858,7 +858,7 @@ function shapeSVG(o,ww,hh){
   case 'arrow':{const hl=sw*2.6+10;b=`<line x1="0" y1="${h/2}" x2="${w-pd-1}" y2="${h/2}" ${st}/><path d="M${f1(w-pd-hl)} ${f1(h/2-hl*.75)}L${f1(w-pd)} ${h/2}L${f1(w-pd-hl)} ${f1(h/2+hl*.75)}" fill="none" ${st}/>`;break}
  }
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f1(w)} ${f1(h)}">${b}</svg>`}
-function parseRows(t){return String(t).split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const m=l.match(/^(.*?)[\s:=–—-]*(-?\d+(?:[.,]\d+)?)\s*%?$/);return m?[m[1].trim()||('#'+(i+1)),parseFloat(m[2].replace(',','.'))]:null}).filter(Boolean).slice(0,12)}
+function parseRows(t){return String(t).split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const m=l.match(/^(.*?)[\s:=–—]*(?:\s-\s)?\s*(-?\d+(?:[.,]\d+)?)\s*%?$/);return m?[m[1].trim()||('#'+(i+1)),parseFloat(m[2].replace(',','.'))]:null}).filter(Boolean).slice(0,12)}
 function chartSVG(o){
  const VW=Math.round(Math.max(240,Math.min(1000,o.w&&o.h?300*o.w/o.h:400)));
  const rows=o.rows||[],fn='font-family="Nunito,sans-serif"';let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} 300" ${fn}><rect width="${VW}" height="300" rx="16" fill="#fff" fill-opacity=".94" stroke="#ecdbe2"/>`;
@@ -1287,11 +1287,11 @@ function drawSel0(){const o=byId(selId);const sb=$('#selbar');
  if(grp.length){const items=gItems();if(!items.length){grp=[];selEl.hidden=true;sb.hidden=true;return}
   const b=gFrame||gBox();selEl.hidden=false;selEl.classList.remove('is-txt');selEl.style.left=b.x+'px';selEl.style.top=b.y+'px';selEl.style.width=b.w+'px';selEl.style.height=b.h+'px';selEl.style.transform=gXf;
   const key='g:'+grp.join(',');if(sb.hidden||sb.dataset.id!==key){sb.dataset.id=key;const hasInk=items.some(i=>i.t==='s'&&i.b!=='u');
-   sb.innerHTML=(hasInk?`<button class="ib" data-a="rec">${ic(I.rec)}Розпізнати</button>`:'')+`<button class="ib" data-a="col">${ic(I.pen)}Колір</button><button class="ib" data-a="dup">${ic(I.copy)}Копія</button><button class="ib" data-a="front">${ic(I.up)}Наверх</button><button class="ib" data-a="back">${ic(I.down)}Під низ</button><button class="ib bad" data-a="del">${ic(I.trash)}Видалити</button>`}
+   sb.innerHTML=(hasInk?`<button class="ib" data-a="rec">${ic(I.rec)}Розпізнати</button>`:'')+`<button class="ib" data-a="col">${ic(I.pen)}Колір</button><button class="ib" data-a="dup">${ic(I.copy)}Копія</button><button class="ib" data-a="front">${ic(I.up)}Нагору</button><button class="ib" data-a="back">${ic(I.down)}Під низ</button><button class="ib bad" data-a="del">${ic(I.trash)}Видалити</button>`}
   sb.hidden=false;return}
  if(!o||o.t==='s'){selEl.hidden=true;sb.hidden=true;return}
  selEl.hidden=false;selEl.classList.toggle('is-txt',o.t==='txt');selEl.style.left=o.x+'px';selEl.style.top=o.y+'px';selEl.style.width=o.w+'px';selEl.style.height=o.h+'px';selEl.style.transform=`rotate(${o.r||0}deg)`;
- if(sb.hidden||sb.dataset.id!==o.id){sb.dataset.id=o.id;sb.innerHTML=(o.t==='txt'||o.t==='ch'?`<button class="ib" data-a="edit">${ic(I.edit)}Змінити</button>`:'')+(o.t==='img'?`<button class="ib" data-a="flip">${ic(I.flip)}Віддзеркалити</button>`:'')+(o.t==='txt'||o.t==='sh'?`<button class="ib" data-a="col">${ic(I.pen)}Колір</button>`:'')+`<button class="ib" data-a="dup">${ic(I.copy)}Копія</button><button class="ib" data-a="front">${ic(I.up)}Наверх</button><button class="ib" data-a="back">${ic(I.down)}Під низ</button><button class="ib bad" data-a="del">${ic(I.trash)}Видалити</button>`}
+ if(sb.hidden||sb.dataset.id!==o.id){sb.dataset.id=o.id;sb.innerHTML=(o.t==='txt'||o.t==='ch'?`<button class="ib" data-a="edit">${ic(I.edit)}Змінити</button>`:'')+(o.t==='img'?`<button class="ib" data-a="flip">${ic(I.flip)}Віддзеркалити</button>`:'')+(o.t==='txt'||o.t==='sh'?`<button class="ib" data-a="col">${ic(I.pen)}Колір</button>`:'')+`<button class="ib" data-a="dup">${ic(I.copy)}Копія</button><button class="ib" data-a="front">${ic(I.up)}Нагору</button><button class="ib" data-a="back">${ic(I.down)}Під низ</button><button class="ib bad" data-a="del">${ic(I.trash)}Видалити</button>`}
  sb.hidden=o.t==='txt'}
 async function colorDlg(items){const v=await dlg(`<h2>Колір</h2><div class="swrow">${STD.concat(recentCol()?[recentCol()]:[]).map(c=>`<button class="sw" style="--c:${c};width:44px;height:44px" data-v="${c}" aria-label="Колір ${c}"></button>`).join('')}</div>`,[{t:'Скасувати',v:null}]);
  if(!v)return;snapshot();for(const o of items)if(o.t==='s'||o.t==='txt'||o.t==='sh')o.c=v;renderAll();dirty()}
@@ -1363,7 +1363,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v31'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v32'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -1733,7 +1733,7 @@ function stkPlace(){const r=vp.getBoundingClientRect();stkP.style.top=r.top+'px'
 function stkToggle(){if(stkP.hidden){if(!P.stkCat)P.stkCat=S.stickers.length?'mine':'marks';stkP.hidden=false;stkPlace();stkRender()}else stkP.hidden=true;vp.classList.toggle('stkon',!stkP.hidden);buildTools()}
 function stkTile(x,own){return`<button class="st" data-src-i="${x.i}" aria-label="${esc(x.n||'Мій стікер')}"><img alt="" src="${esc(x.src)}">${own?`<span class="more" role="button" data-sm="${x.id}" aria-label="Змінити стікер">⋯</span>`:''}</button>`}
 let stkList=[];
-function stkRender(){if(stkP.hidden)return;const cat=P.stkCat||'marks',own=stkOwnCats(),q=stkQ.trim().toLowerCase();
+function stkRender(){if(stkP.hidden)return;const own=stkOwnCats();if(P.stkCat&&P.stkCat!=='mine'&&!own.some(c=>c.id===P.stkCat)&&!STK_CATS.some(c=>c[0]===P.stkCat))P.stkCat='marks';const cat=P.stkCat||'marks',q=stkQ.trim().toLowerCase();
  const isOwn=cat==='mine'||own.some(c=>c.id===cat);stkList=[];let g='';
  const push=(src,n,id)=>{const i=stkList.length;stkList.push(src);return{i,src,n,id}};
  if(q){const hit=STKL.filter(x=>x.n.includes(q)||stkCatName(x.c).toLowerCase().includes(q));g=hit.map(x=>stkTile(push(stkSrc(x),x.n))).join('')||`<div class="emp">Нічого не знайдено за «${esc(stkQ)}»</div>`}
@@ -1780,13 +1780,13 @@ async function stickerDlg(){
  if(v.startsWith('x:')){const r=await dlg('<h2>Видалити цей стікер з набору?</h2><p class="small">На сторінках він залишиться.</p>',[{t:'Ні',v:null},{t:'Видалити',v:'ok',cls:'bad'}]);if(r==='ok'){S.stickers=S.stickers.filter(s=>s.id!==v.slice(2));Store.set('stickers',S.stickers)}return stickerDlg()}
  const src=v.startsWith('b:')?BUILTIN[+v.slice(2)]:S.stickers.find(s=>s.id===v.slice(2))?.src;if(src)placeImage(src)}
 function placeImage(src,opt={}){const im=new Image();im.onload=()=>{const ar=(im.naturalWidth||1)/(im.naturalHeight||1);const side=opt.photo?420:260;let w=ar>=1?side:side*ar,h=w/ar;if(w>W-16){w=W-16;h=w/ar}
- const r=vp.getBoundingClientRect();let cx=(r.width/2-vx)/vs,cy=(r.height/2-vy)/vs;if(opt.at){cx=opt.at.x;cy=opt.at.y}cx=Math.max(8+w/2,Math.min(W-8-w/2,cx));
+ const r=vp.getBoundingClientRect();let cx=(r.width/2-vx)/vs,cy=(r.height/2-vy)/vs;if(opt.at){cx=opt.at.x;cy=opt.at.y}else if(stkIsOpen()){const r=vp.getBoundingClientRect();cx=((Math.min(r.right,stkP.getBoundingClientRect().left)-r.left)/2-vx)/vs}cx=Math.max(8+w/2,Math.min(W-8-w/2,cx));
  snapshot();const o={t:'img',id:uid(),src,x:cx-w/2,y:Math.max(10,Math.min(data.h-h-10,cy-h/2)),w,h,r:opt.photo?0:-6+Math.random()*12};if(opt.photo)o.ph=1;data.items.push(o);P.tool='sel';buildTools();renderObjs();select(o.id);dirty()};im.src=src}
 
 /* photos: from the gallery, pasted from the clipboard, or dropped onto the page */
 function readPhoto(blob,max=1600){return new Promise((res,rej)=>{const own=typeof blob!=='string',url=own?URL.createObjectURL(blob):blob;const im=new Image();
  im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(own)URL.revokeObjectURL(url);let d;try{d=c.toDataURL('image/webp',.85)}catch(e){return rej()}d=c.toDataURL('image/webp',.85);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',.86);res(d)};
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(own)URL.revokeObjectURL(url);let d;try{d=c.toDataURL('image/webp',.85)}catch(e){return rej()}if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',.86);res(d)};
  im.onerror=()=>{if(own)URL.revokeObjectURL(url);rej()};im.src=url})}
 async function addPhoto(blob,at){try{placeImage(await readPhoto(blob),{photo:true,at});toast('Фото додано. Його можна тягнути, крутити й змінювати розмір')}catch(e){toast('Не вдалося відкрити це фото (спробуйте JPEG або PNG)')}}
 const imgOf=dt=>{for(const it of (dt?.items||[]))if(it.kind==='file'&&it.type.startsWith('image/'))return it.getAsFile();for(const f of (dt?.files||[]))if(f.type.startsWith('image/'))return f;return null};
@@ -1818,9 +1818,10 @@ function drawCut(){const cv=$('#cutCv'),st=$('#cutStage');const dpr=devicePixelR
  if(P2.length>2&&!cut.drawing){c.save();c.beginPath();c.rect(0,0,W2,H2);c.moveTo(P2[0][0],P2[0][1]);P2.forEach(q=>c.lineTo(q[0],q[1]));c.closePath();c.fillStyle='rgba(20,8,14,.72)';c.fill('evenodd');c.restore()}
  if(P2.length>1){c.beginPath();c.moveTo(P2[0][0],P2[0][1]);P2.forEach(q=>c.lineTo(q[0],q[1]));if(!cut.drawing)c.closePath();c.lineWidth=3;c.strokeStyle='#fff';c.setLineDash([]);c.stroke();c.strokeStyle='#f2b23a';c.setLineDash([8,6]);c.stroke();c.setLineDash([])}}
 const cs=$('#cutStage');
-cs.addEventListener('pointerdown',e=>{e.preventDefault();try{cs.setPointerCapture(e.pointerId)}catch(_){}cut.drawing=true;cut.poly=[];addCut(e)});
-cs.addEventListener('pointermove',e=>{if(!cut.drawing)return;for(const c of (e.getCoalescedEvents?.()||[e]))addCut(c);drawCut()});
-cs.addEventListener('pointerup',()=>{if(!cut.drawing)return;cut.drawing=false;if(cut.poly.length<6){cut.poly=[];toast('Обведіть предмет по контуру')}drawCut()});
+/* one pointer draws the outline: a resting hand or a second finger does not start it over */
+cs.addEventListener('pointerdown',e=>{e.preventDefault();if(cut.drawing&&!(e.pointerType==='pen'&&cut.pt!=='pen'))return;try{cs.setPointerCapture(e.pointerId)}catch(_){}cut.drawing=true;cut.pid=e.pointerId;cut.pt=e.pointerType;cut.poly=[];addCut(e)});
+cs.addEventListener('pointermove',e=>{if(!cut.drawing||e.pointerId!==cut.pid)return;for(const c of coal(e))addCut(c);drawCut()});
+for(const ty of ['pointerup','pointercancel'])cs.addEventListener(ty,e=>{if(!cut.drawing||e.pointerId!==cut.pid)return;cut.drawing=false;if(cut.poly.length<6){cut.poly=[];toast('Обведіть предмет по контуру')}drawCut()});
 function addCut(e){const r=cs.getBoundingClientRect();const x=(e.clientX-r.left-cut.ox)/cut.k,y=(e.clientY-r.top-cut.oy)/cut.k;const l=cut.poly[cut.poly.length-1];if(!l||Math.hypot(x-l[0],y-l[1])>2/cut.k)cut.poly.push([Math.max(0,Math.min(cut.img.width,x)),Math.max(0,Math.min(cut.img.height,y))])}
 window.addEventListener('resize',()=>{if(!$('#cut').hidden)drawCut()});
 $('#cutBack').onclick=()=>{$('#cut').hidden=true};
@@ -1845,7 +1846,7 @@ async function chartDlg(edit){
  if(v!=='ok')return;const rows=parseRows(val('#cD')||'');if(!rows.length)return toast('Додайте хоча б один рядок, напр. «Січень 12»');
  snapshot();
  if(edit){edit.k=val('#cK');edit.title=val('#cT');edit.rows=rows;reObj(edit)}
- else{const r=vp.getBoundingClientRect();const cx=(r.width/2-vx)/vs,cy=(r.height/2-vy)/vs;const c={t:'ch',id:uid(),k:val('#cK'),title:val('#cT'),rows,x:cx-210,y:Math.max(10,cy-157),w:420,h:315,r:0};data.items.push(c);P.tool='sel';buildTools();renderObjs();select(c.id)}
+ else{const r=vp.getBoundingClientRect();const cx=((stkIsOpen()?Math.min(r.right,stkP.getBoundingClientRect().left)-r.left:r.width)/2-vx)/vs,cy=(r.height/2-vy)/vs;const c={t:'ch',id:uid(),k:val('#cK'),title:val('#cT'),rows,x:cx-210,y:Math.max(10,cy-157),w:420,h:315,r:0};data.items.push(c);P.tool='sel';buildTools();renderObjs();select(c.id)}
  dirty()}
 
 /* ---------- seed & boot ---------- */
