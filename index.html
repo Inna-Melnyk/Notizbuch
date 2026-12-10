@@ -639,13 +639,18 @@ const I={
 };
 
 /* ---------- storage ---------- */
-const Store={db:null,mem:{},
- open(){return new Promise(res=>{try{const r=indexedDB.open('zapysnyky',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false);setTimeout(()=>res(!!this.db),3000)}catch(e){res(false)}})},
- get(k){if(!this.db)return Promise.resolve(this.mem[k]);return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(this.mem[k])}catch(e){res(this.mem[k])}})},
- set(k,v){this.mem[k]=v;if(!this.db)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=tx.onabort=()=>{this.fail();res()}}catch(e){this.fail();res()}})},
- /* a failed save must not pass unnoticed: the usual reason is that the device has run out of room */
- fail(){if(Date.now()-(this.ft||0)<15000)return;this.ft=Date.now();try{toast('Не вдалося зберегти зміни: на пристрої бракує місця')}catch(_){}},
- del(k){delete this.mem[k];if(!this.db)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=res;tx.onerror=res}catch(e){res()}})}
+/* notes are kept in the browser's database. Nothing is ever treated as "empty" because a read failed: a failed read is an error, a failed write is kept in memory and tried again */
+const Store={db:null,mem:{},bad:new Set(),noDb:false,ft:0,
+ open(){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};try{const r=indexedDB.open('zapysnyky',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+   r.onsuccess=()=>{if(done){try{r.result.close()}catch(_){}return}const d=r.result;this.db=d;d.onclose=()=>{if(this.db===d)this.db=null};d.onversionchange=()=>{try{d.close()}catch(_){}if(this.db===d)this.db=null};fin(true)};
+   r.onerror=()=>fin(false);setTimeout(()=>fin(false),12000)}catch(e){fin(false)}})},
+ _run(mode,fn){return new Promise((res,rej)=>{try{const tx=this.db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q.result);tx.onerror=tx.onabort=()=>rej(tx.error||q.error||new Error('tx'))}catch(e){rej(e)}})},
+ async _try(mode,fn){if(!this.db)await this.open();if(!this.db)throw new Error('nodb');try{return await this._run(mode,fn)}catch(e){if(e&&e.name==='QuotaExceededError')throw e;try{this.db&&this.db.close()}catch(_){}this.db=null;await this.open();if(!this.db)throw e;return this._run(mode,fn)}},
+ get(k){if(this.noDb||this.bad.has(k))return Promise.resolve(this.mem[k]);return this._try('readonly',st=>st.get(k))},
+ async set(k,v){if(this.noDb){this.mem[k]=v;return}try{await this._try('readwrite',st=>st.put(v,k));if(this.mem[k]===v||!this.bad.has(k)){this.bad.delete(k);delete this.mem[k]}}catch(e){this.mem[k]=v;this.bad.add(k);this.fail(e)}},
+ async del(k){delete this.mem[k];this.bad.delete(k);if(this.noDb)return;try{await this._try('readwrite',st=>st.delete(k))}catch(_){}},
+ retry(){for(const k of [...this.bad])this.set(k,this.mem[k])},
+ fail(e){clearTimeout(this.rt);this.rt=setTimeout(()=>this.retry(),5000);if(Date.now()-this.ft<15000)return;this.ft=Date.now();try{toast(e&&e.name==='QuotaExceededError'?'Не вдалося зберегти зміни: на пристрої бракує місця':'Не вдалося зберегти зміни. Не закривайте застосунок, спробую ще раз',5000)}catch(_){}}
 };
 
 const COVERS=['#8a2350','#2f6f8f','#e07a3f','#5b4a9e','#c9a227','#d95d7a','#3c7a5a','#2b2b2f','#7fa7c9','#b5654a'];
@@ -731,7 +736,7 @@ function outline(pts,z,mode,q){
  if(mode==='pen'||mode==='ball')d+=circ(pts[0][0],pts[0][1],W[0]/2)+circ(pts[n-1][0],pts[n-1][1],W[n-1]/2);
  return d}
 /* what the pen sends is evened out along the line (the same on both sides of every point, so nothing lags behind the pen) and laid out in even steps */
-function inkFit(R,sg0,step){const n=R.length,rd=q=>[f2(q[0]),f2(q[1]),f2(q[2])];if(n<3)return R.map(rd);
+function inkFit(R,sg0,step){const n=R.length,rd=q=>[f2(q[0]),f2(q[1]),isFinite(q[2])?f2(q[2]):.5];if(n<3)return R.map(rd);
  const cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));const S=cum[n-1];if(S<step)return[rd(R[0]),rd(R[n-1])];
  const A=R[0],B=R[n-1],sm=[],span=j=>(cum[Math.min(n-1,j+1)]-cum[Math.max(0,j-1)])/2+1e-4;
  for(let i=0;i<n;i++){const c=cum[i],sg=Math.max(sg0,.75*span(i)),sp=sg*2+step,w=sg*2.6,wp=sp*2.6,k1=-.5/(sg*sg),k2=-.5/(sp*sp);
@@ -768,7 +773,9 @@ function ulD(L,st,z){
  if(st==='double'){const g=z*1.1+2;return`M0 ${-g}H${f1(L)}M0 ${g}H${f1(L)}`}
  if(st==='wavy'||st==='zig'){const per=z*4+10,amp=z*.9+3;let d='M0 0';if(st==='wavy'){for(let x=2;x<=L;x+=2)d+=`L${f1(x)} ${f1(Math.sin(x/per*2*Math.PI)*amp)}`}else{let k=1;for(let x=per/2;x<=L;x+=per/2,k=-k)d+=`L${f1(x)} ${f1(amp*k)}`}return d}
  return`M0 0H${f1(L)}`}
-function strokeSVG(s,col){
+/* a damaged stroke is skipped or repaired, it never stops the page from being drawn */
+function strokeSVG(s,col){if(!s||!Array.isArray(s.p)||!s.p.length)return'';try{let r=strokeSVG0(s,col);if(r.includes('NaN')){const p=s.p.filter(q=>q&&isFinite(q[0])&&isFinite(q[1])).map(q=>[q[0],q[1],isFinite(q[2])?q[2]:.5]);r=p.length?strokeSVG0({...s,p},col):'';if(r.includes('NaN'))r=''}return r}catch(_){return''}}
+function strokeSVG0(s,col){
  const c=esc(col||s.c),z=s.z,p=s.p,op=s.o!=null&&s.o<1?` opacity="${s.o}"`:'';
  switch(s.b){
   case 'flow':return`<path d="${flowD(p,z,s)}" fill="${c}" stroke="${c}" stroke-width=".4" stroke-linejoin="round"${op}/>`;
@@ -910,7 +917,7 @@ function washHTML(items){return items.filter(i=>i.t==='s'&&i.b==='wc').map(s=>st
 function miniPage(m,d,w){
  const el=document.createElement('div');paperCls(el,m);const h=d?.h||H0;el.style.width=W+'px';el.style.height=h+'px';el.style.transform=`scale(${w/W})`;
  const ob=document.createElement('div');ob.className='lay objs';(d?.items||[]).filter(i=>i.t!=='s').forEach(o=>ob.appendChild(objEl(o)));
- {const wh=washHTML(d?.items||[]);if(wh)el.insertAdjacentHTML('beforeend',`<svg class="lay wash" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${wh}</svg>`)}el.appendChild(ob);el.insertAdjacentHTML('beforeend',`<svg class="lay ink" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${inkHTML(d?.items||[])}</svg>`);return el}
+ {const mk='m'+uid(),wh=washHTML(d?.items||[]).replace(/(id="|url\(#)(w[fg])/g,'$1'+mk+'$2');if(wh)el.insertAdjacentHTML('beforeend',`<svg class="lay wash" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${wh}</svg>`)}el.appendChild(ob);el.insertAdjacentHTML('beforeend',`<svg class="lay ink" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${inkHTML(d?.items||[])}</svg>`);return el}
 
 /* ---------- dialogs & toast ---------- */
 function fitDlg(){const d=$('#dlg'),v=window.visualViewport;if(!v||d.hidden)return;
@@ -934,8 +941,10 @@ const fdate=t=>new Date(t).toLocaleDateString('uk-UA',{day:'numeric',month:'shor
 let saveT;
 function savePref(){Store.set('pref',P)}
 function saveMeta(){Store.set('nbs',S.nbs);Store.set('pages',S.pages)}
-function dirty(){if(!page)return;page.updated=now();if(nb)nb.updated=page.updated;clearTimeout(saveT);saveT=setTimeout(flush,350)}
-function flush(){clearTimeout(saveT);if(page&&data)Store.set('p:'+page.id,data);saveMeta()}
+/* only what has really changed is written, and soon after the change: an untouched page or list is never written over */
+let pgDirty=false;
+function dirty(){if(!page)return;pgDirty=true;page.updated=now();if(nb)nb.updated=page.updated;clearTimeout(saveT);saveT=setTimeout(flush,120)}
+function flush(){clearTimeout(saveT);if(page&&data&&pgDirty){pgDirty=false;Store.set('p:'+page.id,data);saveMeta()}if(Store.bad.size)Store.retry()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 window.addEventListener('pagehide',flush);
 /* ask the browser to keep the notes for good and not clear them when space runs low */
@@ -968,7 +977,7 @@ const rel=t=>{const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDa
 function libCols(){const w=$('#lib').clientWidth||innerWidth,lp=Math.max(16,w*.05),g=Math.max(14,Math.min(26,w*.034));return Math.max(2,Math.min(8,Math.floor((w-2*lp-18+g)/(140+g))))}
 async function renderLib(){
  applyAccent();$('#nbSort').value=P.nbSort;
- const miss=S.nbs.filter(n=>n.look==='img'&&!(n.id in CV));if(miss.length)await Promise.all(miss.map(async n=>{CV[n.id]=(await Store.get('cv:'+n.id))||''}));
+ const miss=S.nbs.filter(n=>n.look==='img'&&!(n.id in CV));if(miss.length)await Promise.all(miss.map(async n=>{CV[n.id]=(await Store.get('cv:'+n.id).catch(()=>''))||''}));
  const q=S.q.trim().toLowerCase(),cats=Array.isArray(P.cats)?P.cats:(P.cats=['Навчання','Особисте','Робота']);let cat=S.cat||'all';if(cat.startsWith('c:')&&!cats.includes(cat.slice(2)))cat=S.cat='all';
  $('#libDate').textContent=new Date().toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});
  const lp=P.last&&S.pages.find(p=>p.id===P.last),ln=lp&&S.nbs.find(n=>n.id===lp.nb),c=$('#cont');c.hidden=!ln;
@@ -1043,11 +1052,12 @@ function addPage(n,open=true){const t=now();const prev=sortList(pagesOf(n.id),'o
  const p={id:uid(),nb:n.id,title:'Сторінка '+(pagesOf(n.id).length+1),paper:prev?.paper||n.paper||'lines',pc:prev?.pc||'white',created:t,updated:t,order:prev?prev.order+1:0};
  S.pages.push(p);Store.set('p:'+p.id,{items:[],h:H0});n.updated=t;saveMeta();if(open)openPage(p.id);return p}
 function openNb(id){nb=S.nbs.find(n=>n.id===id);if(!nb)return;show('nbv');renderNb()}
-async function renderNb(){
+let nbTok=0;
+async function renderNb(){const tok=++nbTok;
  $('#nbTitle').textContent=nb.name;$('#pgSort').value=P.pgSort;
  const list=sortList(pagesOf(nb.id).map(p=>({...p,name:p.title})),P.pgSort);
  const box=$('#pages');box.innerHTML=list.length?list.map(p=>`<div class="pg"><button class="thumb" data-open="${p.id}" aria-label="Відкрити ${esc(p.title)}"></button><div class="pgfoot"><span>${esc(p.title)}</span><button class="ib" data-menu="${p.id}" aria-label="Дії зі сторінкою">${ic(I.more)}</button></div></div>`).join(''):'<p class="empty">Тут ще немає сторінок. Натисніть «Сторінка».</p>';
- for(const p of list){const th=box.querySelector(`[data-open="${p.id}"]`);const d=await Store.get('p:'+p.id);if(th&&th.isConnected){th.innerHTML='';th.appendChild(miniPage(p,d,th.clientWidth||160))}}}
+ for(const p of list){const th=box.querySelector(`[data-open="${p.id}"]`);if(tok!==nbTok||$('#nbv').hidden)return;let d;try{d=await Store.get('p:'+p.id)}catch(_){continue}if(tok!==nbTok)return;if(th&&th.isConnected){th.innerHTML='';try{th.appendChild(miniPage(p,d,th.clientWidth||160))}catch(_){}}}}
 $('#nbBack').onclick=()=>{nb=null;show('lib');renderLib()};
 $('#pgSort').onchange=e=>{P.pgSort=e.target.value;savePref();renderNb()};
 $('#pgNew').onclick=()=>addPage(nb);
@@ -1056,7 +1066,7 @@ $('#pages').addEventListener('click',async e=>{
  const m=e.target.closest('[data-menu]');if(!m)return;const p=S.pages.find(x=>x.id===m.dataset.menu);
  const v=await dlg(`<h2>${esc(p.title)}</h2><div class="sheet"><button class="btn" data-v="ren">${ic(I.edit)}Перейменувати</button><button class="btn" data-v="dup">${ic(I.copy)}Дублювати</button><button class="btn" data-v="up">${ic(I.up)}Перемістити вище</button><button class="btn" data-v="down">${ic(I.down)}Перемістити нижче</button><button class="btn bad" data-v="del">${ic(I.trash)}Видалити сторінку</button></div>`,[{t:'Закрити',v:null}]);
  if(v==='ren'){const r=await dlg(`<h2>Назва сторінки</h2><input type="text" id="fN" value="${esc(p.title)}" aria-label="Назва">`,[{t:'Скасувати',v:null},{t:'Зберегти',v:'ok',cls:'pri'}]);if(r==='ok')p.title=(val('#fN')||'').trim()||p.title}
- if(v==='dup'){const d=await Store.get('p:'+p.id);const t=now();const c={...p,id:uid(),title:p.title+' (копія)',created:t,updated:t,order:p.order+.5};S.pages.push(c);await Store.set('p:'+c.id,JSON.parse(JSON.stringify(d||{items:[],h:H0})));renum()}
+ if(v==='dup'){let d;try{d=await Store.get('p:'+p.id)}catch(_){return toast('Не вдалося прочитати сторінку. Спробуйте ще раз')}const t=now();const c={...p,id:uid(),title:p.title+' (копія)',created:t,updated:t,order:p.order+.5};S.pages.push(c);await Store.set('p:'+c.id,JSON.parse(JSON.stringify(d||{items:[],h:H0})));renum()}
  if(v==='up'||v==='down'){const l=sortList(pagesOf(nb.id),'own');const i=l.indexOf(p),j=v==='up'?i-1:i+1;if(l[j]){const t=l[j].order;l[j].order=p.order;p.order=t}P.pgSort='own';savePref()}
  if(v==='del'){const r=await dlg(`<h2>Видалити «${esc(p.title)}»?</h2>`,[{t:'Залишити',v:null},{t:'Видалити',v:'ok',cls:'bad'}]);if(r==='ok'){S.pages=S.pages.filter(x=>x!==p);Store.del('p:'+p.id)}}
  saveMeta();renderNb()});
@@ -1070,7 +1080,7 @@ async function openPage(id){
  /* coming in from the library or a notebook, the page opens with the arrow: nothing is armed until a tool is chosen */
  if($('#ed').hidden&&P.tool!=='sel'){P.tool='sel';savePref()}
  /* the page and its content change together, after loading: a second tap while one page is still loading can never save one page's content under another page */
- flush();const np=S.pages.find(p=>p.id===id);if(!np)return;const tok=++openTok,nd=(await Store.get('p:'+id))||{items:[],h:H0};if(tok!==openTok)return;flush();
+ flush();const np=S.pages.find(p=>p.id===id);if(!np)return;const tok=++openTok;let nd;try{nd=(await Store.get('p:'+id))||{items:[],h:H0}}catch(_){if(tok===openTok)toast('Не вдалося відкрити сторінку. Спробуйте ще раз');return}if(tok!==openTok)return;flush();pgDirty=false;
  page=np;nb=S.nbs.find(n=>n.id===page.nb)||nb;if(P.last!==id){P.last=id;savePref()}
  data=nd;data.items=data.items||[];data.h=data.h||H0;
  hist=[];fut=[];selId=null;grp=[];editId=null;show('ed');$('#edTitle').value=page.title;paperCls(pg,page);renderAll();buildTools();syncLock();fit();navNum();setTimeout(rulPlace,0)}
@@ -1088,7 +1098,7 @@ function reObj(o){const el=elOf(o.id);if(el){const n=objEl(o);el.replaceWith(n);
 function placeO(o){const el=elOf(o.id);if(el)place(el,o);drawSel()}
 let noSnap=false;function snapshot(){if(noSnap)return;hist.push(JSON.stringify(data));if(hist.length>80)hist.shift();while(hist.length>2&&hist.reduce((a,x)=>a+x.length,0)>6e7)hist.shift();fut=[]}
 function restore(j){data=JSON.parse(j);selId=null;grp=[];editId=null;renderAll();dirty()}
-$('#undo').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(data));restore(hist.pop())};
+$('#undo').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(data));while(fut.length>2&&fut.reduce((a,x)=>a+x.length,0)>6e7)fut.shift();restore(hist.pop())};
 $('#redo').onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(data));restore(fut.pop())};
 
 /* view */
@@ -1352,7 +1362,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v30'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v31'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -1857,12 +1867,13 @@ function seed(){const t=now();
  Store.set('p:'+p2.id,{h:H0,items:[{t:'txt',id:uid(),x:80,y:70,w:600,h:60,r:0,text:'Тема: ',font:'Inter',fs:36,c:'#2f6f8f',bold:true}]});
  saveMeta()}
 (async()=>{
- await Store.open();
- const [nbs,pages,st,pref,sc]=await Promise.all([Store.get('nbs'),Store.get('pages'),Store.get('stickers'),Store.get('pref'),Store.get('stkcats')]);S.stkCats=Array.isArray(sc)?sc:[];
+ if(!await Store.open())Store.noDb=true;
+ let rd;try{rd=await Promise.all([Store.get('nbs'),Store.get('pages'),Store.get('stickers'),Store.get('pref'),Store.get('stkcats')])}catch(_){await dlg('<h3>Не вдалося прочитати записи</h3><p>Ваші записи на місці, але зараз їх не вдалося відкрити. Спробуйте ще раз.</p>',[{t:'Спробувати ще раз',v:1}]);location.reload();return}
+ const [nbs,pages,st,pref,sc]=rd;S.stkCats=Array.isArray(sc)?sc:[];
  if(pref)P={...P,...pref,tool:pref.tool==='sticker'||pref.tool==='chart'?'brush':(pref.tool||'brush')};if(!P.fg2){P.finger=true;P.fg2=1}
  S.stickers=Array.isArray(st)?st:[];
  if(Array.isArray(nbs)){S.nbs=nbs;S.pages=Array.isArray(pages)?pages:[]}else seed();
- if(!Store.db)toast('Цей браузер не дає зберігати дані: записи зникнуть після закриття',6000);
+ if(Store.noDb)toast('Цей браузер не дає зберігати дані: записи зникнуть після закриття',6000);
  applyAccent();renderLib()})();
 }
 </script>
