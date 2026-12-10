@@ -774,6 +774,15 @@ function isEditing(o){const a=document.activeElement;return !!(o&&editId===o.id&
 function syncHTML(o){const x=tEl(o);if(!x)return;o.html=clean(x.t.innerHTML);o.text=x.t.innerText.replace(/\n+$/,'');x.t.classList.toggle('ph',!o.text.trim())}
 function restyle(o){const x=tEl(o);if(!x)return;styleText(x.t,o);styleBox(x.el,o);o.h=x.el.offsetHeight;drawSel();dirty()}
 function hasSel(o){const g=getSelection();if(!isEditing(o)||!g.rangeCount||g.isCollapsed)return false;const x=tEl(o);return !!x&&x.t.contains(g.getRangeAt(0).commonAncestorContainer)}
+/* diagnostics: open the page with ?debug to see what the app receives and does */
+const DBG=/[?&]debug/.test(location.search);let dbgEl=null,dbgL=[],dbgT0=Date.now();
+function dbg(m){if(!DBG)return;if(!dbgEl){dbgEl=document.createElement('pre');dbgEl.style.cssText='position:fixed;right:4px;top:190px;z-index:99;margin:0;padding:4px 6px;background:rgba(0,0,0,.78);color:#7CFC9A;font:11px/1.25 ui-monospace,Menlo,monospace;pointer-events:none;border-radius:6px;max-width:46vw;white-space:pre-wrap';document.body.appendChild(dbgEl)}
+ dbgL.push(((Date.now()-dbgT0)/1000).toFixed(2)+' '+m);if(dbgL.length>16)dbgL.shift();dbgEl.textContent=dbgL.join('\n')}
+if(DBG){const kind=t=>!t||!t.closest?'?':t.type==='password'?'PW':t.closest('.t')?'text'+(t.closest('.t').isContentEditable?'(ed)':''):t.closest('#tbar')?'bar':t.closest('#vp')?'page':'ui';
+ for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
+ for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
+ addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v7'),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -781,9 +790,9 @@ let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<30000
    first called up through a hidden one and the text takes over as soon as it is on screen. */
 let kickEl=null,kickT=0;function kbKick(q){if(!kickEl){kickEl=document.createElement('input');kickEl.type='password';kickEl.autocomplete='off';kickEl.setAttribute('aria-hidden','true');kickEl.tabIndex=-1;
   kickEl.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;z-index:-1';document.body.appendChild(kickEl)}
- kickEl.value='';try{kickEl.focus({preventScroll:true})}catch(_){}const t0=kickT=Date.now();let done=false;
+ kickEl.value='';dbg('KICK start');try{kickEl.focus({preventScroll:true})}catch(_){}const t0=kickT=Date.now();let done=false;
  const go=()=>{if(done||kickT!==t0)return;done=true;const v=kickEl.value;kickEl.value='';if(byId(q.id)&&selId===q.id){editAt(q.id,q.x,q.y);if(v)try{document.execCommand('insertText',false,v)}catch(_){}}else kickEl.blur()};kickEl.oninput=go;
- const poll=()=>{if(done||kickT!==t0)return;if(kbOpen())return setTimeout(go,120);if(Date.now()-t0>3000)return go();setTimeout(poll,50)};poll()}
+ const poll=()=>{if(done||kickT!==t0)return;if(kbOpen()){dbg('KICK keyboard after '+(Date.now()-t0)+'ms');return setTimeout(go,120)}if(Date.now()-t0>3000){dbg('KICK timeout');return go()}setTimeout(poll,50)};poll()}
 /* writing into text with the Pencil makes iPadOS fold the keyboard away for a long time, so by default the Pencil leaves text fields alone */
 let penNoT=0;function penOff(e){return !!e&&e.pointerType==='pen'&&HASTOUCH&&!P.scrib}
 function penNo(){if(Date.now()-penNoT<8000)return;penNoT=Date.now();toast('Текст вводиться з клавіатури — торкніться пальцем. Писати Pencil у текст: олівець на панелі',4200)}
@@ -918,7 +927,7 @@ vp.addEventListener('pointerdown',e=>{
    if(penOff(e)){e.preventDefault();penNo();return}
    /* a finger goes into text whose keyboard is hidden (iPadOS folds it away after the Pencil and keeps it away for a running input):
       end this input completely and let the system start a new one from the finger tap, which is what brings the keyboard back */
-   if(e.pointerType==='touch'&&TOP&&HASTOUCH&&!kbOpen()&&Date.now()-focusT>500&&Date.now()-relaunchT>700){relaunchT=Date.now();refocusing=true;try{ed.blur()}catch(_){}refocusing=false;editVia='touch';editId=null;syncEditable();ed.contentEditable='false';setTimeout(placeTbar,0);e.preventDefault();const sx=e.clientX,sy=e.clientY;op={id:e.pointerId,move(){},up(ev){if(!ev||ev.type!=='pointercancel')editSoon(ev||e,oid,sx,sy)}};return}
+   if(e.pointerType==='touch'&&TOP&&HASTOUCH&&!kbOpen()&&Date.now()-focusT>500&&Date.now()-relaunchT>700){dbg('RELAUNCH');relaunchT=Date.now();refocusing=true;try{ed.blur()}catch(_){}refocusing=false;editVia='touch';editId=null;syncEditable();ed.contentEditable='false';setTimeout(placeTbar,0);e.preventDefault();const sx=e.clientX,sy=e.clientY;op={id:e.pointerId,move(){},up(ev){if(!ev||ev.type!=='pointercancel')editSoon(ev||e,oid,sx,sy)}};return}
    if(e.pointerType==='pen')penTextT=Date.now();
    if(e.pointerType!=='mouse'){const pv=editVia;editVia=e.pointerType;if(typed||pv!==editVia){typed=false;closePop();setTimeout(placeTbar,0)}}return}
   return armedDown(e,oid,ed)}}
@@ -933,7 +942,7 @@ vp.addEventListener('pointermove',e=>{
  if(op&&op.id===e.pointerId){op.last=e;op.move(e)}});
 function endPtr(e){touches.delete(e.pointerId);if(pinch){if(touches.size<2)pinch=null;return}if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}
 /* iPad Safari: stop the system from holding the next Pencil touch back while it waits for a double-tap, Scribble or text-selection gesture */
-const noTouch=e=>{if(!P.scrib&&e.changedTouches&&e.changedTouches[0]&&e.changedTouches[0].touchType==='stylus'){if(e.cancelable)e.preventDefault();return}if(e.type==='touchend'&&pendEdit){const q=pendEdit;pendEdit=null;if(e.cancelable)e.preventDefault();if(byId(q.id)){if(TOP&&HASTOUCH&&!kbOpen()&&penRecent())kbKick(q);else editAt(q.id,q.x,q.y)}return}if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
+const noTouch=e=>{if(!P.scrib&&e.changedTouches&&e.changedTouches[0]&&e.changedTouches[0].touchType==='stylus'){if(e.cancelable)e.preventDefault();return}if(e.type==='touchend'&&pendEdit){const q=pendEdit;pendEdit=null;if(e.cancelable)e.preventDefault();if(byId(q.id)){if(TOP&&HASTOUCH&&!kbOpen()&&penRecent())kbKick(q);else{dbg('edit direct in touchend');editAt(q.id,q.x,q.y)}}return}if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
 vp.addEventListener('touchstart',noTouch,{passive:false});vp.addEventListener('touchmove',noTouch,{passive:false});vp.addEventListener('touchend',noTouch,{passive:false});
 vp.addEventListener('dblclick',e=>e.preventDefault());
 for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault());
@@ -1037,7 +1046,7 @@ function startTool(e){
 }
 function newText(p,ev){snapshot();const tw=Math.max(120,Math.min(520,W-p.x-20));const o={t:'txt',id:uid(),x:Math.max(8,Math.min(p.x-4,W-8-tw)),y:p.y-P.fs*.75,w:tw,h:P.fs*1.4,r:0,text:'',html:'<div><br></div>',font:P.font,fs:P.fs,c:P.color};
  data.items.push(o);renderObjs();select(o.id);editSoon(ev,o.id)}
-function editSoon(ev,id,x,y){if(!ev||ev.pointerType!=='touch')return editAt(id,x,y);const pe=pendEdit={id,x,y};setTimeout(()=>{if(pendEdit===pe){pendEdit=null;editAt(id,x,y)}},90)}
+function editSoon(ev,id,x,y){if(!ev||ev.pointerType!=='touch')return editAt(id,x,y);const pe=pendEdit={id,x,y};setTimeout(()=>{if(pendEdit===pe){pendEdit=null;dbg('edit by TIMER (no touchend)');editAt(id,x,y)}},90)}
 
 /* ---------- handwriting recognition ---------- */
 let sampleP=null;try{sampleP=window.claude?.use?.('sample')??null}catch(_){sampleP=null}
