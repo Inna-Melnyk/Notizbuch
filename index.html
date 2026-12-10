@@ -1080,6 +1080,7 @@ async function openPage(id){
  /* coming in from the library or a notebook, the page opens with the arrow: nothing is armed until a tool is chosen */
  if($('#ed').hidden&&P.tool!=='sel'){P.tool='sel';savePref()}
  /* the page and its content change together, after loading: a second tap while one page is still loading can never save one page's content under another page */
+ if(data){try{cancelOp();if(editId)endEdit();document.activeElement?.blur?.()}catch(_){}}
  flush();const np=S.pages.find(p=>p.id===id);if(!np)return;const tok=++openTok;let nd;try{nd=(await Store.get('p:'+id))||{items:[],h:H0}}catch(_){if(tok===openTok)toast('Не вдалося відкрити сторінку. Спробуйте ще раз');return}if(tok!==openTok)return;flush();pgDirty=false;
  page=np;nb=S.nbs.find(n=>n.id===page.nb)||nb;if(P.last!==id){P.last=id;savePref()}
  data=nd;data.items=data.items||[];data.h=data.h||H0;
@@ -1087,7 +1088,7 @@ async function openPage(id){
 function navNum(){const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);$('#pNum').textContent=`${i+1} / ${l.length}`;$('#pPrev').disabled=i<=0;$('#pNext').dataset.last=i>=l.length-1?'1':''}
 $('#pPrev').onclick=()=>{const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);if(i>0)openPage(l[i-1].id)};
 $('#pNext').onclick=()=>{const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);if(i<l.length-1)openPage(l[i+1].id);else{addPage(nb);toast('Додано нову сторінку')}};
-$('#edBack').onclick=()=>{document.activeElement?.blur?.();flush();page=null;data=null;show('nbv');renderNb()};
+$('#edBack').onclick=()=>{try{cancelOp()}catch(_){}document.activeElement?.blur?.();flush();page=null;data=null;show('nbv');renderNb()};
 $('#edTitle').addEventListener('input',e=>{page.title=e.target.value||'Без назви';dirty()});
 function renderAll(){const h=data.h;pg.style.width=W+'px';pg.style.height=h+'px';for(const s of [wash,ink,live]){s.setAttribute('width',W);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${W} ${h}`)}renderInk();renderObjs()}
 function renderInk(){ink.innerHTML=inkHTML(data.items);wash.innerHTML=washHTML(data.items)}
@@ -1098,8 +1099,8 @@ function reObj(o){const el=elOf(o.id);if(el){const n=objEl(o);el.replaceWith(n);
 function placeO(o){const el=elOf(o.id);if(el)place(el,o);drawSel()}
 let noSnap=false;function snapshot(){if(noSnap)return;hist.push(JSON.stringify(data));if(hist.length>80)hist.shift();while(hist.length>2&&hist.reduce((a,x)=>a+x.length,0)>6e7)hist.shift();fut=[]}
 function restore(j){data=JSON.parse(j);selId=null;grp=[];editId=null;renderAll();dirty()}
-$('#undo').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(data));while(fut.length>2&&fut.reduce((a,x)=>a+x.length,0)>6e7)fut.shift();restore(hist.pop())};
-$('#redo').onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(data));restore(fut.pop())};
+$('#undo').onclick=()=>{if(editId)endEdit();if(!hist.length)return;fut.push(JSON.stringify(data));while(fut.length>2&&fut.reduce((a,x)=>a+x.length,0)>6e7)fut.shift();restore(hist.pop())};
+$('#redo').onclick=()=>{if(editId)endEdit();if(!fut.length)return;hist.push(JSON.stringify(data));restore(fut.pop())};
 
 /* view */
 /* a locked page keeps the zoom and position it had when the lock was set: no gesture, wheel or button moves it */
@@ -1324,7 +1325,7 @@ objs.addEventListener('input',e=>{const ob=e.target.closest('.obj');const o=ob&&
  if(t.firstChild&&t.firstChild.nodeType===3){t.innerHTML=clean(t.innerHTML);const r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}
  syncHTML(o);o.h=ob.offsetHeight;drawSel();dirty();ensureCaret()});
 objs.addEventListener('focusout',e=>{if(ccOpen)return;if(refocusing){const ob=e.target.closest('.obj'),o=ob&&byId(ob.dataset.id);if(o){syncHTML(o);if(editId===o.id)editId=null}closePop();return}closePop();const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;syncHTML(o);if(editId===o.id)editId=null;setTimeout(syncEditable,0);
- if(!o.text.trim()){data.items.splice(data.items.indexOf(o),1);if(selId===o.id)selId=null;grp=[];setTimeout(renderObjs)}else e.target.innerHTML=clean(o.html);
+ if(!o.text.trim()){data.items.splice(data.items.indexOf(o),1);if(selId===o.id)selId=null;grp=[];setTimeout(()=>{if(data)renderObjs()})}else e.target.innerHTML=clean(o.html);
  dirty();setTimeout(placeTbar,40)});
 document.addEventListener('keydown',e=>{if(!page||$('#ed').hidden)return;const inField=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable;
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!inField){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}
@@ -1458,10 +1459,10 @@ function tbClick0(e){const o=tTarget();const b=e.target.closest('button');if(!o|
 }
 /* custom colour: the system colour panel may take the focus away, so the selected words are remembered as text offsets */
 
-addEventListener('pointerdown',e=>{if(e.pointerType==='pen'){penDown++;penT=Date.now();for(const el of objs.querySelectorAll('.o-txt .t[contenteditable=true]'))if(el!==document.activeElement&&el.parentNode.dataset.id!==editId)el.contentEditable='false'}if(e.target.closest&&e.target.closest('#vp'))lastPT=e.pointerType},true);
+addEventListener('pointerdown',e=>{if(e.pointerType==='pen'){/* the pen always wins over a resting hand */pinch=null;touches.clear();penDown++;penT=Date.now();for(const el of objs.querySelectorAll('.o-txt .t[contenteditable=true]'))if(el!==document.activeElement&&el.parentNode.dataset.id!==editId)el.contentEditable='false'}if(e.target.closest&&e.target.closest('#vp'))lastPT=e.pointerType},true);
 for(const ty of ['pointerup','pointercancel'])addEventListener(ty,e=>{if(e.pointerType==='pen'){penDown=Math.max(0,penDown-1);penT=Date.now()}else if(e.pointerType==='touch'&&touches.has(e.pointerId)&&!(e.target.closest&&e.target.closest('#vp'))){touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}},true);
-addEventListener('pointermove',e=>{if(e.pointerType==='pen')penT=Date.now()},true);
-addEventListener('blur',()=>{touches.clear();pinch=null;penDown=0});document.addEventListener('visibilitychange',()=>{touches.clear();pinch=null;penDown=0});
+addEventListener('pointermove',e=>{if(e.pointerType==='pen'&&(penDown>0||e.pressure>0))penT=Date.now()},true);
+addEventListener('blur',()=>{touches.clear();pinch=null;penDown=0;try{RG.clear()}catch(_){}});document.addEventListener('visibilitychange',()=>{touches.clear();pinch=null;penDown=0});
 if(TOP)addEventListener('scroll',()=>{if((scrollX||scrollY)&&!kbOpen())scrollTo(0,0)},{passive:true});
 /* the bar itself must not drag the page around; only the open menu scrolls */
 tbar.addEventListener('touchmove',e=>{const sc=e.target.closest('#tbPop,.pgrid');if(!sc)e.preventDefault()},{passive:false});
@@ -1473,7 +1474,8 @@ tbar.addEventListener('change',e=>{if(!e.target.dataset.cc)return;if(ccKind==='c
 function ccFinish(o){if(!ccOpen)return;ccOpen=false;const x=tEl(o);if(x&&!isEditing(o)){editId=o.id;syncEditable();try{x.t.focus({preventScroll:true})}catch(_){}}if(!isEditing(o)){x&&(x.t.contentEditable='false');editId=null;syncHTML(o);dirty()}placeTbar();if(tbKind&&!tbar.hidden)openPop(tbKind,o,1);drawSel()}
 addEventListener('pointerdown',e=>{if(ccOpen&&!e.target.closest('#tbar')){const o=ccObj();if(o)ccFinish(o)}
  if(!tbPop.hidden&&!e.target.closest('#tbar')){closePop();const o=tTarget();if(o)syncTbar(o);e.preventDefault();e.stopPropagation();swallow=true}},true);
-let swallow=false;['pointerup','click'].forEach(t=>addEventListener(t,e=>{if(swallow){e.stopPropagation();e.preventDefault();if(t==='click'||e.type==='pointerup')setTimeout(()=>swallow=false,350)}},true));
+let swallow=false,swId=null,lastDown=null;addEventListener('pointerdown',e=>{lastDown=e.pointerId},true);
+['pointerup','click','pointercancel'].forEach(t=>addEventListener(t,e=>{if(!swallow)return;if(swId==null)swId=lastDown;if(t!=='click'&&e.pointerId!==swId)return;if(t==='pointercancel'){swallow=false;swId=null;return}e.stopPropagation();e.preventDefault();setTimeout(()=>{swallow=false;swId=null},350)},true));
 tbar.addEventListener('input',e=>{if(!e.target.dataset.cc)return;if(!ccId){const o=tTarget();ccId=o&&o.id;ccKind=e.target.dataset.cc}const o=ccObj();if(!o)return;if(ccKind==='col'&&ccSel)return;applyCC(o,e.target.value)});
 function applyCC(o,c){if(!ccSnap){if(!o.isDef)snapshot();ccSnap=true}
  if(ccKind==='col'){if(ccSel){const x=tEl(o);if(!isEditing(o)){editId=o.id;syncEditable();x.t.focus({preventScroll:true})}const r=rangeAt(x.t,ccSel);if(r){const g=getSelection();g.removeAllRanges();g.addRange(r);try{document.execCommand('styleWithCSS',false,false)}catch(_){}document.execCommand('foreColor',false,c);syncHTML(o);dirty()}}
@@ -1523,7 +1525,7 @@ function rulSnap(e,z){if(!P.rul?.on||ruler.hidden)return null;const g=rulGeo(),u
  return ev=>{const qx=ev.clientX-g.r.left-g.cx,qy=ev.clientY-g.r.top-g.cy,tt=qx*ux+qy*uy;return{clientX:g.r.left+g.cx+ux*tt+nx*off,clientY:g.r.top+g.cy+uy*tt+ny*off}}}
 function vpXY(x,y){const r=vp.getBoundingClientRect();return{x:x-r.left,y:y-r.top}}
 function startPan(e){const sx=e.clientX,sy=e.clientY,x0=vx,y0=vy;op={id:e.pointerId,move(e){if(lockNote(Math.hypot(e.clientX-sx,e.clientY-sy)))return;vx=x0+e.clientX-sx;vy=y0+e.clientY-sy;applyView()},up(){}}}
-function cancelOp(){if(op&&op.cancel)op.cancel();op=null;live.innerHTML=''}
+function cancelOp(){const had=op&&!op.cancel;if(op&&op.cancel)op.cancel();op=null;live.innerHTML='';if(gFrame||gXf){gFrame=null;gXf='';try{drawSel()}catch(_){}}if(had&&page&&data)dirty()}
 function startPinch(){if(P.vlock){lockNote(99);pinch=null;return}const [a,b]=[...touches.values()];const m=vpXY((a.x+b.x)/2,(a.y+b.y)/2);pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,m,vs:vs,vx:vx,vy:vy}}
 vp.addEventListener('pointerdown',e=>{
  if(e.target.closest('#selbar,.pgnav'))return;
@@ -1544,14 +1546,14 @@ vp.addEventListener('pointerdown',e=>{
   return armedDown(e,oid,ed)}}
  e.preventDefault();
  try{vp.setPointerCapture(e.pointerId)}catch(_){}
- if(e.pointerType==='touch'&&!P.finger&&!['sel','text','erase'].includes(P.tool))return startPan(e);
+ if(e.pointerType==='touch'&&!P.finger&&!['sel','text'].concat(penSeen?[]:['erase']).includes(P.tool))return startPan(e);
  startTool(e);if(op&&op.id===e.pointerId)op.pt=e.pointerType});
 vp.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'&&touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&touches.size>=2){const [a,b]=[...touches.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m=vpXY((a.x+b.x)/2,(a.y+b.y)/2);
+ if(pinch&&touches.size>=2&&e.pointerType==='touch'){const [a,b]=[...touches.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m=vpXY((a.x+b.x)/2,(a.y+b.y)/2);
   const ns=Math.max(.2,Math.min(6,pinch.vs*d/pinch.d));const px=(pinch.m.x-pinch.vx)/pinch.vs,py=(pinch.m.y-pinch.vy)/pinch.vs;vs=ns;vx=m.x-px*vs;vy=m.y-py*vs;applyView();return}
  if(op&&op.id===e.pointerId){op.last=e;op.move(e)}});
-function endPtr(e){touches.delete(e.pointerId);if(pinch){if(touches.size<2)pinch=null;return}if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}
+function endPtr(e){touches.delete(e.pointerId);if(pinch&&!(op&&op.id===e.pointerId)){if(touches.size<2)pinch=null;return}if(op&&op.id===e.pointerId){const o=op;op=null;o.up(e)}}
 /* iPad Safari: stop the system from holding the next Pencil touch back while it waits for a double-tap, Scribble or text-selection gesture */
 const noTouch=e=>{if(!P.scrib&&e.changedTouches&&e.changedTouches[0]&&e.changedTouches[0].touchType==='stylus'){if(e.cancelable)e.preventDefault();return}if(e.type==='touchend'&&pendEdit){const q=pendEdit;pendEdit=null;if(e.cancelable)e.preventDefault();if(byId(q.id)){dbg('edit direct in touchend');editAt(q.id,q.x,q.y)}return}if(e.target.closest('#selbar,.pgnav,.o-txt .t[contenteditable=true]'))return;if(e.cancelable)e.preventDefault()};
 vp.addEventListener('touchstart',noTouch,{passive:false});vp.addEventListener('touchmove',noTouch,{passive:false});vp.addEventListener('touchend',noTouch,{passive:false});
