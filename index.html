@@ -748,7 +748,7 @@ function editAt(id,cx,cy){editId=id;syncEditable();const t=elOf(id)?.querySelect
  if(!r||!t.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false)}
  const s=getSelection();s.removeAllRanges();s.addRange(r);placeTbar();ensureCaret();setTimeout(ensureCaret,450)}
 function endEdit(){const a=document.activeElement;if(a&&a.closest&&a.closest('#objs'))a.blur();editId=null;syncEditable()}
-objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;focusT=Date.now();if(lastPT==='pen'&&HASTOUCH)penTextT=Date.now();if(lastPT==='touch')kbHint();editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
+objs.addEventListener('focusin',e=>{const ob=e.target.closest('.obj');if(!ob)return;editVia=lastPT;typed=false;focusT=Date.now();if(lastPT==='pen'&&HASTOUCH)penTextT=Date.now();editId=ob.dataset.id;snapshot();const o=byId(editId);if(o){P.font=o.font;P.fs=o.fs;if(selId!==o.id)select(o.id)}setTimeout(placeTbar,40)});
 objs.addEventListener('beforeinput',e=>{if(!typed&&editVia!=='pen'&&/^(insert|delete)/.test(e.inputType||'')){typed=true;setTimeout(()=>{placeTbar();ensureCaret()},0)}});
 objs.addEventListener('input',e=>{const ob=e.target.closest('.obj');const o=ob&&byId(ob.dataset.id);if(!o)return;const t=e.target;
  if(t.firstChild&&t.firstChild.nodeType===3){t.innerHTML=clean(t.innerHTML);const r=document.createRange();r.selectNodeContents(t.lastElementChild||t);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}
@@ -782,8 +782,8 @@ let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<30000
 let kickEl=null,kickT=0;function kbKick(q){if(!kickEl){kickEl=document.createElement('input');kickEl.type='password';kickEl.autocomplete='off';kickEl.setAttribute('aria-hidden','true');kickEl.tabIndex=-1;
   kickEl.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;z-index:-1';document.body.appendChild(kickEl)}
  kickEl.value='';try{kickEl.focus({preventScroll:true})}catch(_){}const t0=kickT=Date.now();let done=false;
- const go=()=>{if(done||kickT!==t0)return;done=true;if(byId(q.id)&&selId===q.id)editAt(q.id,q.x,q.y);else kickEl.blur()};
- const poll=()=>{if(done||kickT!==t0)return;if(kbOpen())return setTimeout(go,60);if(Date.now()-t0>900)return go();setTimeout(poll,50)};poll()}
+ const go=()=>{if(done||kickT!==t0)return;done=true;const v=kickEl.value;kickEl.value='';if(byId(q.id)&&selId===q.id){editAt(q.id,q.x,q.y);if(v)try{document.execCommand('insertText',false,v)}catch(_){}}else kickEl.blur()};kickEl.oninput=go;
+ const poll=()=>{if(done||kickT!==t0)return;if(kbOpen())return setTimeout(go,120);if(Date.now()-t0>3000)return go();setTimeout(poll,50)};poll()}
 /* writing into text with the Pencil makes iPadOS fold the keyboard away for a long time, so by default the Pencil leaves text fields alone */
 let penNoT=0;function penOff(e){return !!e&&e.pointerType==='pen'&&HASTOUCH&&!P.scrib}
 function penNo(){if(Date.now()-penNoT<8000)return;penNoT=Date.now();toast('Текст вводиться з клавіатури — торкніться пальцем. Писати Pencil у текст: олівець на панелі',4200)}
@@ -918,9 +918,9 @@ vp.addEventListener('pointerdown',e=>{
    if(penOff(e)){e.preventDefault();penNo();return}
    /* a finger goes into text whose keyboard is hidden (iPadOS folds it away after the Pencil and keeps it away for a running input):
       end this input completely and let the system start a new one from the finger tap, which is what brings the keyboard back */
-   if(e.pointerType==='touch'&&TOP&&HASTOUCH&&!kbOpen()&&Date.now()-focusT>500&&Date.now()-relaunchT>1500){relaunchT=Date.now();refocusing=true;try{ed.blur()}catch(_){}refocusing=false;editVia='touch';editId=null;syncEditable();ed.contentEditable='false';setTimeout(placeTbar,0);e.preventDefault();const sx=e.clientX,sy=e.clientY;op={id:e.pointerId,move(){},up(ev){if(!ev||ev.type!=='pointercancel')editSoon(ev||e,oid,sx,sy)}};return}
+   if(e.pointerType==='touch'&&TOP&&HASTOUCH&&!kbOpen()&&Date.now()-focusT>500&&Date.now()-relaunchT>700){relaunchT=Date.now();refocusing=true;try{ed.blur()}catch(_){}refocusing=false;editVia='touch';editId=null;syncEditable();ed.contentEditable='false';setTimeout(placeTbar,0);e.preventDefault();const sx=e.clientX,sy=e.clientY;op={id:e.pointerId,move(){},up(ev){if(!ev||ev.type!=='pointercancel')editSoon(ev||e,oid,sx,sy)}};return}
    if(e.pointerType==='pen')penTextT=Date.now();
-   if(e.pointerType!=='mouse'){const pv=editVia;editVia=e.pointerType;if(editVia==='touch')kbHint();if(typed||pv!==editVia){typed=false;closePop();setTimeout(placeTbar,0)}}return}
+   if(e.pointerType!=='mouse'){const pv=editVia;editVia=e.pointerType;if(typed||pv!==editVia){typed=false;closePop();setTimeout(placeTbar,0)}}return}
   return armedDown(e,oid,ed)}}
  e.preventDefault();
  try{vp.setPointerCapture(e.pointerId)}catch(_){}
