@@ -408,6 +408,9 @@ body.popopen #objs{pointer-events:none}
 .ohint{flex:none;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;font-weight:700;white-space:nowrap;padding:0 6px}
 #oPop{position:fixed;z-index:45;width:min(300px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 22px 50px -16px rgba(40,10,25,.5)}
 #oPop[hidden],#oTip[hidden]{display:none}
+/* while a small window is open, a clear layer over the page takes every touch: scrolling or missing the window never reaches the text or the ink */
+#popShield{position:fixed;z-index:39;background:transparent;touch-action:none;-webkit-user-select:none;user-select:none}#popShield[hidden]{display:none}
+#tbPop .pbody,#oPop,#bPop{touch-action:pan-y;overscroll-behavior:contain}
 #oPop.narrow{padding:8px 10px}
 #oPop .bpal{gap:10px}#oPop .bpal .sw{width:30px;height:30px}
 .ofl{display:grid;gap:2px}
@@ -546,6 +549,7 @@ body:has(#tbar:not([hidden])) #opts{visibility:hidden}
 <input type="file" id="photoFile" accept="image/*" hidden>
 <div id="bPop" hidden></div>
 <div id="oPop" hidden></div>
+<div id="popShield" hidden></div>
 <div id="oTip" hidden></div>
 <div id="tbar" hidden>
   <div class="tbrow" role="toolbar" aria-label="Текст">
@@ -1085,6 +1089,12 @@ oPop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 oPop.addEventListener('input',e=>{const t=e.target;if(t.id==='oSz'){P.size=+t.value;$('#oZ').textContent=P.size;buildOpts()}if(t.id==='oCol'){P.color=t.value;styleTarget({c:t.value});buildOpts()}savePref()});
 oPop.addEventListener('change',e=>{const t=e.target;if(t.id==='oCol'){addPal(t.value);oPopShow(oKind)}});
 addEventListener('pointerdown',e=>{if(!oPop.hidden&&!e.target.closest('#oPop,#opts [data-opop]'))oPopClose()},true);
+/* the shield follows the three small windows: shown over the page while one of them is open */
+{const sh=$('#popShield'),pops=['#tbPop','#oPop','#bPop'].map(q=>$(q));
+ const sync=()=>{const any=pops.some(p=>p&&!p.hidden)&&!$('#ed').hidden;if(any){const r=vp.getBoundingClientRect();Object.assign(sh.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})}sh.hidden=!any};
+ const mo=new MutationObserver(sync);for(const p of pops)if(p)mo.observe(p,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',sync);
+ const shut=e=>{e.preventDefault();e.stopPropagation();if(e.type!=='pointerdown')return;if(!tbPop.hidden){closePop();const o=tTarget();if(o)syncTbar(o)}if(!oPop.hidden)oPopClose();if(!bPop.hidden)bPopClose();swallow=true};
+ for(const t of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','click'])sh.addEventListener(t,shut,{passive:false})}
 /* ---------- brush settings ---------- */
 const bPop=$('#bPop');
 function bPopClose(){if(bPop)bPop.hidden=true}
@@ -1225,7 +1235,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v22'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v23'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
