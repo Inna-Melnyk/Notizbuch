@@ -642,7 +642,9 @@ const I={
 const Store={db:null,mem:{},
  open(){return new Promise(res=>{try{const r=indexedDB.open('zapysnyky',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false);setTimeout(()=>res(!!this.db),3000)}catch(e){res(false)}})},
  get(k){if(!this.db)return Promise.resolve(this.mem[k]);return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(this.mem[k])}catch(e){res(this.mem[k])}})},
- set(k,v){this.mem[k]=v;if(!this.db)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=res}catch(e){res()}})},
+ set(k,v){this.mem[k]=v;if(!this.db)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=tx.onabort=()=>{this.fail();res()}}catch(e){this.fail();res()}})},
+ /* a failed save must not pass unnoticed: the usual reason is that the device has run out of room */
+ fail(){if(Date.now()-(this.ft||0)<15000)return;this.ft=Date.now();try{toast('Не вдалося зберегти зміни: на пристрої бракує місця')}catch(_){}},
  del(k){delete this.mem[k];if(!this.db)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=res;tx.onerror=res}catch(e){res()}})}
 };
 
@@ -714,18 +716,37 @@ const stkSrc=x=>x.src||(x.src=sv(x.b));
 const circ=(x,y,r)=>`M${f1(x-r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2*r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2*r)} 0`;
 function smooth(p){if(!p.length)return'';if(p.length===1)return`M${f1(p[0][0])} ${f1(p[0][1])}l.1 0`;let d=`M${f1(p[0][0])} ${f1(p[0][1])}`;for(let i=1;i<p.length-1;i++){d+=`Q${f1(p[i][0])} ${f1(p[i][1])} ${f1((p[i][0]+p[i+1][0])/2)} ${f1((p[i][1]+p[i+1][1])/2)}`}const l=p[p.length-1];return d+`L${f1(l[0])} ${f1(l[1])}`}
 function outline(pts,z,mode,q){
- q=q||{};const n=pts.length,an=(q.an??45)*Math.PI/180,ca=Math.cos(an),sa=Math.sin(an),ct=q.ct??1,pr=q.pr??1;let cum=null,T=0,tm=1;
- if(q.tp!=null&&n>1){cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));T=z*(.5+q.tp*5);tm=1-q.tp*.85}
+ q=q||{};const n=pts.length,an=(q.an??45)*Math.PI/180,ca=Math.cos(an),sa=Math.sin(an),ct=q.ct??1,pr=q.pr??1;
  if(n<2){const p=pts[0];return circ(p[0],p[1],z*(.3+.95*(p[2]??.5))/2)}
- const L=[],R=[];let w0=0,wn=0;
- for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
-  let w;if(mode==='cal'){const lo=1-ct*.82;w=z*(lo+(1+ct*.43-lo)*Math.abs(dx*ca+dy*sa))}else{w=z*((.3+.95*(pts[i][2]??.5))*pr+.775*(1-pr));if(cum){const dd=Math.min(cum[i],cum[n-1]-cum[i]);if(dd<T)w*=tm+(1-tm)*dd/T}else{const t=Math.min(i,n-1-i);if(t<4)w*=.55+.45*t/4}}
-  const nx=-dy*w/2,ny=dx*w/2;L.push([pts[i][0]+nx,pts[i][1]+ny]);R.push([pts[i][0]-nx,pts[i][1]-ny]);if(i===0)w0=w;if(i===n-1)wn=w}
- const ring=L.concat(R.reverse());let d=`M${f1(ring[0][0])} ${f1(ring[0][1])}`;
- for(let i=1;i<ring.length-1;i++)d+=`Q${f1(ring[i][0])} ${f1(ring[i][1])} ${f1((ring[i][0]+ring[i+1][0])/2)} ${f1((ring[i][1]+ring[i+1][1])/2)}`;
- const l=ring[ring.length-1];d+=`L${f1(l[0])} ${f1(l[1])}Z`;
- if(mode==='pen'||mode==='ball')d+=circ(pts[0][0],pts[0][1],w0/2)+circ(pts[n-1][0],pts[n-1][1],wn/2);
+ if(mode==='cal'){const L=[],R=[];for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const lo=1-ct*.82,w=z*(lo+(1+ct*.43-lo)*Math.abs(dx*ca+dy*sa)),nx=-dy*w/2,ny=dx*w/2;L.push([pts[i][0]+nx,pts[i][1]+ny]);R.push([pts[i][0]-nx,pts[i][1]-ny])}return ringD(L,R)}
+ /* the direction is taken over a short stretch of the line, the width is evened out along it, and sharp turns get a round joint: the edge stays smooth however the hand shakes */
+ const {cum,T}=tanAt(pts,Math.max(1,z*.35)),S=cum[n-1],W=[];
+ for(let i=0;i<n;i++)W.push(z*((.3+.95*(pts[i][2]??.5))*pr+.775*(1-pr)));
+ const lam=Math.max(1.2,z*.7);for(let i=1;i<n;i++)W[i]=W[i-1]+(W[i]-W[i-1])*(1-Math.exp(-(cum[i]-cum[i-1])/lam));for(let i=n-2;i>=0;i--)W[i]=W[i+1]+(W[i]-W[i+1])*(1-Math.exp(-(cum[i+1]-cum[i])/lam));
+ const Tt=q.tp!=null?z*(.5+q.tp*5):0,tm=q.tp!=null?1-q.tp*.85:1,L=[],R=[];let ex='';
+ for(let i=0;i<n;i++){let w=W[i];if(q.tp!=null){const dd=Math.min(cum[i],S-cum[i]);if(dd<Tt)w*=tm+(1-tm)*dd/Tt}else{const t=Math.min(i,n-1-i);if(t<4)w*=.55+.45*t/4}
+  W[i]=w;const nx=-T[i][1]*w/2,ny=T[i][0]*w/2;L.push([pts[i][0]+nx,pts[i][1]+ny]);R.push([pts[i][0]-nx,pts[i][1]-ny]);
+  if(i&&i<n-1&&T[i][0]*T[i-1][0]+T[i][1]*T[i-1][1]<.8)ex+=circ(pts[i][0],pts[i][1],w/2)}
+ let d=ringD(L,R)+ex;
+ if(mode==='pen'||mode==='ball')d+=circ(pts[0][0],pts[0][1],W[0]/2)+circ(pts[n-1][0],pts[n-1][1],W[n-1]/2);
  return d}
+/* what the pen sends is evened out along the line (the same on both sides of every point, so nothing lags behind the pen) and laid out in even steps */
+function inkFit(R,sg0,step){const n=R.length,rd=q=>[f2(q[0]),f2(q[1]),f2(q[2])];if(n<3)return R.map(rd);
+ const cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));const S=cum[n-1];if(S<step)return[rd(R[0]),rd(R[n-1])];
+ const A=R[0],B=R[n-1],sm=[],span=j=>(cum[Math.min(n-1,j+1)]-cum[Math.max(0,j-1)])/2+1e-4;
+ for(let i=0;i<n;i++){const c=cum[i],sg=Math.max(sg0,.75*span(i)),sp=sg*2+step,w=sg*2.6,wp=sp*2.6,k1=-.5/(sg*sg),k2=-.5/(sp*sp);
+  let x=0,y=0,sw=0,pp=0,pw=0;const acc=(d,px,py,pr,m)=>{if(d<=w){const g=Math.exp(k1*d*d)*m;x+=px*g;y+=py*g;sw+=g}const g=Math.exp(k2*d*d)*m;pp+=pr*g;pw+=g};
+  for(let j=i;j>=0&&c-cum[j]<=wp;j--)acc(c-cum[j],R[j][0],R[j][1],R[j][2],span(j));
+  for(let j=i+1;j<n&&cum[j]-c<=wp;j++)acc(cum[j]-c,R[j][0],R[j][1],R[j][2],span(j));
+  if(c<wp)for(let j=1;j<n&&cum[j]+c<=wp;j++)acc(cum[j]+c,2*A[0]-R[j][0],2*A[1]-R[j][1],R[j][2],span(j));
+  if(S-c<wp)for(let j=n-2;j>=0&&(S-cum[j])+(S-c)<=wp;j--)acc((S-cum[j])+(S-c),2*B[0]-R[j][0],2*B[1]-R[j][1],R[j][2],span(j));
+  sm.push([x/sw,y/sw,pp/pw])}
+ /* even steps along a smooth curve through the evened-out points */
+ const out=[rd(sm[0])],P=i=>sm[Math.max(0,Math.min(n-1,i))];let need=step;
+ for(let i=1;i<n;i++){const a=sm[i-1],b=sm[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<1e-9)continue;const p0=P(i-2),p3=P(i+1);let at=0;
+  while(d-at>=need){at+=need;const t=at/d,t2=t*t,t3=t2*t,cr=k=>.5*(2*a[k]+(b[k]-p0[k])*t+(2*p0[k]-5*a[k]+4*b[k]-p3[k])*t2+(3*a[k]-p0[k]-3*b[k]+p3[k])*t3);out.push(rd([cr(0),cr(1),a[2]+(b[2]-a[2])*t]));need=step}need-=d-at}
+ const l=out[out.length-1],e=rd(sm[n-1]);if(out.length>1&&Math.hypot(e[0]-l[0],e[1]-l[1])<step*.3)out[out.length-1]=e;else out.push(e);
+ return out}
 function ringD(L,R){const ring=L.concat(R.reverse());let d=`M${f1(ring[0][0])} ${f1(ring[0][1])}`;for(let i=1;i<ring.length-1;i++)d+=`Q${f1(ring[i][0])} ${f1(ring[i][1])} ${f1((ring[i][0]+ring[i+1][0])/2)} ${f1((ring[i][1]+ring[i+1][1])/2)}`;const l=ring[ring.length-1];return d+`L${f1(l[0])} ${f1(l[1])}Z`}
 function tanAt(pts,lk){const n=pts.length,cum=[0],T=[];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));let a=0,b=0;
  for(let i=0;i<n;i++){while(cum[i]-cum[a]>lk)a++;if(b<i)b=i;while(b<n-1&&cum[b]-cum[i]<lk)b++;let dx=pts[b][0]-pts[a][0],dy=pts[b][1]-pts[a][1];const d=Math.hypot(dx,dy);if(d>1e-6){dx/=d;dy/=d}else if(i){dx=T[i-1][0];dy=T[i-1][1]}else{dx=1;dy=0}T.push([dx,dy])}return{cum,T}}
@@ -917,6 +938,8 @@ function dirty(){if(!page)return;page.updated=now();if(nb)nb.updated=page.update
 function flush(){clearTimeout(saveT);if(page&&data)Store.set('p:'+page.id,data);saveMeta()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 window.addEventListener('pagehide',flush);
+/* ask the browser to keep the notes for good and not clear them when space runs low */
+try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch(_){}
 
 /* ---------- views ---------- */
 function show(id){for(const v of ['lib','nbv','ed'])$('#'+v).hidden=v!==id;if(id!=='ed'){const k=document.getElementById('stkP');if(k)k.hidden=true;document.getElementById('vp')?.classList.remove('stkon')}if(id!=='ed'){const t=document.getElementById('tbar');if(t){t.hidden=true;try{closePop()}catch(_){}}}}
@@ -1042,11 +1065,14 @@ function renum(){sortList(pagesOf(nb.id),'own').forEach((p,i)=>p.order=i)}
 /* ---------- editor ---------- */
 const vp=$('#vp'),pg=$('#pg'),ink=$('#ink'),wash=$('#wash'),objs=$('#objs'),live=$('#live'),selEl=$('#sel');
 const byId=id=>data.items.find(i=>i.id===id);
+let openTok=0;
 async function openPage(id){
  /* coming in from the library or a notebook, the page opens with the arrow: nothing is armed until a tool is chosen */
  if($('#ed').hidden&&P.tool!=='sel'){P.tool='sel';savePref()}
- flush();page=S.pages.find(p=>p.id===id);if(!page)return;nb=S.nbs.find(n=>n.id===page.nb)||nb;if(P.last!==id){P.last=id;savePref()}
- data=(await Store.get('p:'+id))||{items:[],h:H0};data.items=data.items||[];data.h=data.h||H0;
+ /* the page and its content change together, after loading: a second tap while one page is still loading can never save one page's content under another page */
+ flush();const np=S.pages.find(p=>p.id===id);if(!np)return;const tok=++openTok,nd=(await Store.get('p:'+id))||{items:[],h:H0};if(tok!==openTok)return;flush();
+ page=np;nb=S.nbs.find(n=>n.id===page.nb)||nb;if(P.last!==id){P.last=id;savePref()}
+ data=nd;data.items=data.items||[];data.h=data.h||H0;
  hist=[];fut=[];selId=null;grp=[];editId=null;show('ed');$('#edTitle').value=page.title;paperCls(pg,page);renderAll();buildTools();syncLock();fit();navNum();setTimeout(rulPlace,0)}
 function navNum(){const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);$('#pNum').textContent=`${i+1} / ${l.length}`;$('#pPrev').disabled=i<=0;$('#pNext').dataset.last=i>=l.length-1?'1':''}
 $('#pPrev').onclick=()=>{const l=sortList(pagesOf(page.nb),'own');const i=l.findIndex(p=>p.id===page.id);if(i>0)openPage(l[i-1].id)};
@@ -1060,7 +1086,7 @@ function measure(){for(const el of objs.querySelectorAll('.o-txt')){const o=byId
 function elOf(id){return objs.querySelector(`[data-id="${id}"]`)}
 function reObj(o){const el=elOf(o.id);if(el){const n=objEl(o);el.replaceWith(n);syncEditable();measure()}drawSel()}
 function placeO(o){const el=elOf(o.id);if(el)place(el,o);drawSel()}
-let noSnap=false;function snapshot(){if(noSnap)return;hist.push(JSON.stringify(data));if(hist.length>80)hist.shift();fut=[]}
+let noSnap=false;function snapshot(){if(noSnap)return;hist.push(JSON.stringify(data));if(hist.length>80)hist.shift();while(hist.length>2&&hist.reduce((a,x)=>a+x.length,0)>6e7)hist.shift();fut=[]}
 function restore(j){data=JSON.parse(j);selId=null;grp=[];editId=null;renderAll();dirty()}
 $('#undo').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(data));restore(hist.pop())};
 $('#redo').onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(data));restore(fut.pop())};
@@ -1326,7 +1352,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v29'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v30'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -1603,11 +1629,14 @@ function startTool(e){
   const B=curB(),s={t:'s',id:uid(),b:P.brush,c:B.c,z:B.z,...bAttr(P.brush,B),p:[]};if(s.b==='wc')s.lv=1;const k=1-Math.min(8,B.st||0)*.1,canHold=P.brush==='liner';let line=(P.brush==='hl'||P.brush==='liner')&&!!B.ln,fx=null,fy=0,raw=null,hold=0,hx=-1e9,hy=0;
   const straight=()=>{if(line||!raw||s.p.length<3)return;const a=s.p[0];if(Math.hypot(raw[0]-a[0],raw[1]-a[1])<24/vs)return;line=true;let ex=raw[0],ey=raw[1];const ang=Math.abs(Math.atan2(ey-a[1],ex-a[0])*180/Math.PI);if(ang<6||ang>174)ey=a[1];else if(Math.abs(ang-90)<6)ex=a[0];s.p=[[a[0],a[1],.5],[f1(ex),f1(ey),.5]];draw()};
   const snp=rulSnap(e,B.z);
-  const add=ev=>{const q=pt(snp?snp(ev):ev),pr=ev.pointerType==='pen'?(ev.pressure||.5):.5;raw=[q.x,q.y,pr];if(canHold&&!line&&Math.hypot(q.x-hx,q.y-hy)>5/vs){hx=q.x;hy=q.y;clearTimeout(hold);hold=setTimeout(straight,600)}if(fx==null){fx=q.x;fy=q.y}else{fx+=(q.x-fx)*k;fy+=(q.y-fy)*k}
+  const fit=P.brush!=='spray',Rw=[],stv=Math.min(8,B.st||0),sg=(.55+.38*stv)/vs,stp=1.1/vs,tau=stv>3?(stv-3)*7:0;let lt=0;
+  const add=ev=>{const q=pt(snp?snp(ev):ev),pr=ev.pointerType==='pen'?(ev.pressure||.5):.5;raw=[q.x,q.y,pr];if(canHold&&!line&&Math.hypot(q.x-hx,q.y-hy)>5/vs){hx=q.x;hy=q.y;clearTimeout(hold);hold=setTimeout(straight,600)}
+   const ts=ev.timeStamp||0,dt=lt&&ts>lt?Math.min(40,ts-lt):4.2;lt=ts||lt;const kk=tau?1-Math.exp(-dt/tau):1;if(fx==null){fx=q.x;fy=q.y}else{fx+=(q.x-fx)*kk;fy+=(q.y-fy)*kk}
    if(line){if(!s.p.length)s.p.push([f1(q.x),f1(q.y),.5]);else{const a=s.p[0];let ex=q.x,ey=q.y;const ang=Math.abs(Math.atan2(ey-a[1],ex-a[0])*180/Math.PI);if(ang<6||ang>174)ey=a[1];else if(Math.abs(ang-90)<6)ex=a[0];s.p[1]=[f1(ex),f1(ey),.5]}return}
-   const l=s.p[s.p.length-1];if(!l||Math.hypot(fx-l[0],fy-l[1])>.8/vs)s.p.push([f1(fx),f1(fy),Math.round(pr*100)/100])};
-  const fin=()=>{if(line||!raw||k>=1)return;const l=s.p[s.p.length-1];if(l&&Math.hypot(raw[0]-l[0],raw[1]-l[1])>.8/vs){s.p.push([f1((raw[0]+l[0])/2),f1((raw[1]+l[1])/2),l[2]]);s.p.push([f1(raw[0]),f1(raw[1]),l[2]])}};
-  add(e);const draw=()=>{raf=0;live.innerHTML=strokeSVG(s)};draw();
+   if(!fit){const l=s.p[s.p.length-1];if(!l||Math.hypot(fx-l[0],fy-l[1])>.8/vs)s.p.push([f1(fx),f1(fy),Math.round(pr*100)/100]);return}
+   const l=Rw[Rw.length-1];if(!l||Math.hypot(fx-l[0],fy-l[1])>.25/vs){Rw.push([fx,fy,pr]);if(!s.p.length)s.p=[[f2(fx),f2(fy),f2(pr)]]}};
+  const fin=()=>{if(line||!raw||!fit)return;const l=Rw[Rw.length-1];if(l&&tau&&Math.hypot(raw[0]-l[0],raw[1]-l[1])>.25/vs)Rw.push([raw[0],raw[1],l[2]]);s.p=inkFit(Rw,sg,stp)};
+  add(e);const draw=()=>{raf=0;if(fit&&!line&&Rw.length)s.p=inkFit(Rw,sg,stp);live.innerHTML=strokeSVG(s)};draw();
   op={id,move(ev){const list=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];for(const c of (list.length?list:[ev]))add(c);if(!raf)raf=requestAnimationFrame(draw)},
    up(){clearTimeout(hold);cancelAnimationFrame(raf);raf=0;live.innerHTML='';fin();snapshot();delete s.lv;data.items.push(s);(s.b==='wc'?wash:ink).insertAdjacentHTML('beforeend',strokeSVG(s));dirty()},cancel(){clearTimeout(hold);cancelAnimationFrame(raf);raf=0}};return}
  if(t==='ul'){const s={t:'s',id:uid(),b:'u',st:P.ul,c:P.color,z:Math.min(P.size,12),p:[[f1(p.x),f1(p.y)],[f1(p.x),f1(p.y)]]};
