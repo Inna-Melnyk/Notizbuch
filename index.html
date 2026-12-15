@@ -258,51 +258,6 @@ box-shadow:0 1px 2px rgba(20,10,5,.28),0 22px 30px -16px rgba(20,10,5,.55);font-
 .kitem{border:0;border-radius:14px;background:light-dark(#fff,#2a1d23);box-shadow:0 0 0 1px var(--line);padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:120px;justify-content:center}
 .kd{font:700 12px Nunito,sans-serif;color:var(--mute)}.kempty{color:var(--mute);text-align:center;max-width:420px}
 
-#hand{position:fixed;inset:0;z-index:62;background:#1b1317;color:#f3e7ec;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#hand .ctop{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:#241920;border-bottom:1px solid #3a2a33}
-#hand .ctop b{flex:1;text-align:center;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hand .chip{background:#2a1f25;color:#f3e7ec;border:1px solid #4a3640;border-radius:20px;padding:0 14px;font:800 17px Nunito,sans-serif}
-#hand .chip.on{background:#f2b23a;color:#2a1a10;border-color:#f2b23a}
-#hand .cx{height:40px;padding:0 6px;border:0;background:none;color:#e9d9e0;font:700 16px Nunito,sans-serif}
-#hand .cdone{height:40px;padding:0 18px;border:0;border-radius:20px;background:#f2b23a;color:#2a1a10;font:800 15px Nunito,sans-serif}
-#hand .cdone:disabled{opacity:.6}
-.hbody{flex:1;overflow:auto;padding:12px max(14px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-width:980px;width:100%;margin:0 auto;box-sizing:border-box}
-.htabs{display:flex;flex-direction:column;gap:10px}
-.hjoin{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #4a3640;background:#2a1f25;color:#f3e7ec;border-radius:14px;padding:10px 14px;font:inherit}
-.hjoin i{flex:none;width:46px;height:28px;border-radius:14px;background:#4a3640;position:relative;transition:background .2s}
-.hjoin i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
-.hjoin.on i{background:#f2b23a}.hjoin.on i::after{transform:translateX(18px)}
-.hjoin span{display:flex;flex-direction:column}.hjoin b{font-size:15px}.hjoin small{font-size:13px;color:#cdb9c3}
-@media(prefers-reduced-motion:reduce){.hjoin i,.hjoin i::after{transition:none}}
-.hsc{display:flex;background:#2a1f25;border:1px solid #4a3640;border-radius:14px;padding:4px;gap:4px}
-.hsc button{flex:1;min-width:0;border:0;border-radius:10px;background:none;color:#e9d9e0;font:800 15px Nunito,sans-serif;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.hsc button small{font:700 11px Nunito,sans-serif;opacity:.75}
-.hsc button.on{background:#f2b23a;color:#2a1a10}
-.hcase{display:flex;gap:8px}
-.htabs .chip{min-width:64px;height:40px;font-size:15px}.htabs .chip span{opacity:.7;margin-left:4px}
-.hhint{font-size:14px;color:#cdb9c3;line-height:1.4}
-.hpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;touch-action:none}
-.hslot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#bba5af}
-.hslot svg{width:100%;aspect-ratio:1;background:#fffdf9;border-radius:14px;touch-action:none;display:block}
-.hslot .g1{stroke:#e8a0b8;stroke-width:.006}.hslot .g2{stroke:#cdd9ec;stroke-width:.004;stroke-dasharray:.02 .015}
-.hslot .hc{font:400 .1px Nunito,sans-serif;fill:#c9b3bd}
-.hslot .hs,.hgrid svg path{fill:none;stroke:#2a1a21;stroke-width:.03;stroke-linecap:round;stroke-linejoin:round}
-.hnav{display:flex;align-items:center;justify-content:center;gap:10px}
-.hnav button{min-width:48px;height:44px;border-radius:22px;border:1px solid #4a3640;background:#2a1f25;color:#f3e7ec;font:800 22px Nunito,sans-serif;padding:0 14px}
-.hnav #hClr{font-size:15px;margin-left:12px}
-.hnav b{font-size:34px;min-width:56px;text-align:center}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
-.hgrid button{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid #3d2c35;background:#2a1f25;color:#8f7a84;font:700 18px Nunito,sans-serif;padding:0;overflow:hidden}
-.hgrid button.has{background:#fffdf9;color:transparent}
-.hgrid button.on{outline:3px solid #f2b23a;outline-offset:1px}
-.hgrid button>span{position:absolute;left:5px;top:2px;font-size:11px;color:#8f7a84}
-.hgrid button.has>span{color:#c9b3bd}
-.hgrid button svg{position:absolute;inset:0;width:100%;height:100%}
-.hgrid button i{position:absolute;right:4px;bottom:2px;font:800 10px Nunito,sans-serif;font-style:normal;color:#8a2350}
-.hprev label{font-size:13px;font-weight:800;color:#cdb9c3}
-#hSample{margin-top:6px;background:#fffdf9;color:#2a1a21;border-radius:14px;padding:12px 16px;font-size:34px;line-height:1.3;min-height:60px;outline:none;-webkit-user-select:text;user-select:text}
-.pf.hedit{font:800 14px Nunito,sans-serif!important;color:var(--acc)}
-@media(max-width:560px){.hpad{gap:6px}.hnav b{font-size:28px}}
 
 .tpl text{font-family:Nunito,system-ui,sans-serif}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 10px;margin:4px 0 8px}
@@ -791,10 +746,10 @@ const STD=['#1d1a1c','#8a2350','#d63a3a','#f2b23a','#3c9a5a','#3b5bdb'];
 function addPal(v){v=String(v||'').toLowerCase();if(!/^#[0-9a-f]{6}$/.test(v))return;P.pal=(P.pal||[]).filter(c=>c!==v);if(!STD.includes(v))P.pal.push(v);if(P.pal.length>14)P.pal.shift();savePref()}
 function recentCol(cur){const c=String(cur||'').toLowerCase();if(/^#[0-9a-f]{6}$/.test(c)&&!STD.includes(c))return c;const p=P.pal||[];for(let i=p.length-1;i>=0;i--)if(!STD.includes(p[i]))return p[i];return null}
 function palRow(cur,attr,pick){const c=String(cur||'').toLowerCase(),r=recentCol(c);return STD.concat(r?[r]:[]).map(x=>`<button class="sw${c===x?' on':''}" style="--c:${x}" ${attr}="${x}" aria-label="${x===r?'Останній свій колір':'Колір '+x}"></button>`).join('')+`<label class="sw cc" aria-label="Свій колір">${pick}</label>`}
-const FONTS=[['ZHand','Мій почерк'],['Inter','Друковані'],['Caveat','Caveat'],['Marck Script','Marck Script'],['Bad Script','Bad Script'],['Neucha','Neucha'],['Amatic SC','Amatic SC'],['Comfortaa','Comfortaa'],['Lora','Lora'],['Kurale','Kurale'],['Pacifico','Pacifico'],['Lobster','Lobster'],['Great Vibes','Great Vibes'],['Comforter Brush','Comforter Brush'],['Pattaya','Pattaya'],['Underdog','Underdog'],['Marmelad','Marmelad'],['Pangolin','Pangolin'],['Shantell Sans','Shantell Sans'],['Gabriela','Gabriela'],['Yeseva One','Yeseva One'],['Playfair Display','Playfair Display'],['Poiret One','Poiret One'],['Philosopher','Philosopher'],['Montserrat','Montserrat'],['Merriweather','Merriweather'],['Oswald','Oswald'],['Rubik Doodle Shadow','Rubik Doodle'],['Press Start 2P','Піксельний'],['Ruslan Display','Ruslan Display']];
+const FONTS=[['Inter','Друковані'],['Caveat','Caveat'],['Marck Script','Marck Script'],['Bad Script','Bad Script'],['Neucha','Neucha'],['Amatic SC','Amatic SC'],['Comfortaa','Comfortaa'],['Lora','Lora'],['Kurale','Kurale'],['Pacifico','Pacifico'],['Lobster','Lobster'],['Great Vibes','Great Vibes'],['Comforter Brush','Comforter Brush'],['Pattaya','Pattaya'],['Underdog','Underdog'],['Marmelad','Marmelad'],['Pangolin','Pangolin'],['Shantell Sans','Shantell Sans'],['Gabriela','Gabriela'],['Yeseva One','Yeseva One'],['Playfair Display','Playfair Display'],['Poiret One','Poiret One'],['Philosopher','Philosopher'],['Montserrat','Montserrat'],['Merriweather','Merriweather'],['Oswald','Oswald'],['Rubik Doodle Shadow','Rubik Doodle'],['Press Start 2P','Піксельний'],['Ruslan Display','Ruslan Display']];
 /* the font lists are grouped so that a longer list stays easy to look through */
-const FGRP=[['Мій почерк',['ZHand']],['Рукописні',['Caveat','Marck Script','Bad Script','Neucha','Great Vibes','Comforter Brush','Pattaya','Underdog','Marmelad','Pangolin','Shantell Sans']],['Декоративні',['Amatic SC','Pacifico','Lobster','Yeseva One','Playfair Display','Poiret One','Rubik Doodle Shadow','Press Start 2P','Ruslan Display','Oswald']],['Звичайні',['Inter','Comfortaa','Lora','Kurale','Gabriela','Philosopher','Montserrat','Merriweather']]];
-function fontList(mk,skip){return FGRP.map(g=>{const L=g[1].filter(f=>f!==skip);return L.length?`<div class="fgh">${g[0]}</div>`+L.map(f=>mk(f,(FONTS.find(x=>x[0]===f)||[0,f])[1])).join('')+(g[1][0]==='ZHand'?`<button class="pf hedit" data-handed="1">${handReady?'✎ Змінити мій почерк':'✎ Написати свої букви'}</button>`:''):''}).join('')}
+const FGRP=[['Рукописні',['Caveat','Marck Script','Bad Script','Neucha','Great Vibes','Comforter Brush','Pattaya','Underdog','Marmelad','Pangolin','Shantell Sans']],['Декоративні',['Amatic SC','Pacifico','Lobster','Yeseva One','Playfair Display','Poiret One','Rubik Doodle Shadow','Press Start 2P','Ruslan Display','Oswald']],['Звичайні',['Inter','Comfortaa','Lora','Kurale','Gabriela','Philosopher','Montserrat','Merriweather']]];
+function fontList(mk,skip){return FGRP.map(g=>{const L=g[1].filter(f=>f!==skip);return L.length?`<div class="fgh">${g[0]}</div>`+L.map(f=>mk(f,(FONTS.find(x=>x[0]===f)||[0,f])[1])).join(''):''}).join('')}
 const FONTSET=new Set(FONTS.map(f=>f[0]));
 const BRUSHES=[['flow','Плавна ручка'],['cal','Перо'],['pen','Авторучка'],['ball','Кулькова'],['liner','Лінер'],['pencil','Олівець'],['hl','Виділювач'],['wc','Акварель'],['neon','Неон'],['spray','Спрей']];
 const PEN_I={"flow":"<rect x=\"-6\" y=\"7\" width=\"54\" height=\"16\" rx=\"3\" fill=\"#35303a\"/><rect x=\"-6\" y=\"9.500\" width=\"50\" height=\"2.500\" rx=\"1.200\" fill=\"#fff\" opacity=\".2\"/><rect x=\"38\" y=\"7\" width=\"5\" height=\"16\" fill=\"{c}\"/><path d=\"M48 7h5l7 3.500v9L53 23h-5z\" fill=\"#b9b3b8\"/><path d=\"M60 10.500c9 0 20 2 27.500 4.500C80 17.500 69 19.500 60 19.500z\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\".6\"/><path d=\"M61 11.500c8 .2 16 1.300 23 3-8-.8-15-1-23-.6z\" fill=\"#fff\" opacity=\".3\"/>","cal":"<path d=\"M-6 11.500h26c10 0 16-3.500 28-3.500v14c-12 0-18-3.500-28-3.500H-6z\" fill=\"#b9783f\"/><path d=\"M-6 13h26c10 0 16-3 27-3.200\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.500\" opacity=\".28\"/><rect x=\"47\" y=\"7.500\" width=\"6\" height=\"15\" rx=\"1.500\" fill=\"#8f8a8d\"/><path d=\"M53 10.500l22-6v21l-22-6z\" fill=\"#dedadc\" stroke=\"#8f8a8d\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M59 15h16\" stroke=\"#8f8a8d\" stroke-width=\"1\"/><circle cx=\"59\" cy=\"15\" r=\"1.300\" fill=\"#8f8a8d\"/><rect x=\"75\" y=\"4\" width=\"4.500\" height=\"22\" rx=\"1\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\".6\"/>","pen":"<rect x=\"-6\" y=\"7\" width=\"52\" height=\"16\" rx=\"3\" fill=\"#1f2a44\"/><rect x=\"-6\" y=\"9.500\" width=\"34\" height=\"2.500\" rx=\"1.200\" fill=\"#fff\" opacity=\".22\"/><rect x=\"30\" y=\"7\" width=\"2.500\" height=\"16\" fill=\"#e2c064\"/><rect x=\"32.500\" y=\"7\" width=\"8\" height=\"16\" fill=\"{c}\"/><rect x=\"40.500\" y=\"7\" width=\"2.500\" height=\"16\" fill=\"#e2c064\"/><path d=\"M46 8.500h7l3 1.500v10l-3 1.500h-7z\" fill=\"#2c2730\"/><path d=\"M56 9.500c10 .6 22 3 30.500 5.500C78 17.500 66 19.900 56 20.500c1.600-3.600 1.600-7.400 0-11z\" fill=\"#e2c064\" stroke=\"#a8863a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><circle cx=\"65\" cy=\"15\" r=\"1.600\" fill=\"#5a4416\"/><path d=\"M66 15h19.500\" stroke=\"#5a4416\" stroke-width=\"1\"/>","ball":"<rect x=\"-6\" y=\"9\" width=\"50\" height=\"12\" rx=\"2.500\" fill=\"#f4f1f3\" stroke=\"#cfc6cb\"/><rect x=\"-6\" y=\"4.500\" width=\"36\" height=\"3.600\" rx=\"1.800\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".2\" stroke-width=\".6\"/><rect x=\"41\" y=\"8.500\" width=\"15\" height=\"13\" rx=\"2.500\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".2\" stroke-width=\".6\"/><path d=\"M45 10v10M48.500 10v10M52 10v10\" stroke=\"#fff\" stroke-width=\"1\" opacity=\".35\"/><path d=\"M56 10l17 3.400v3.200L56 20z\" fill=\"#b9b3b8\"/><path d=\"M73 13.600h4.500v2.800H73z\" fill=\"#8f8a8d\"/><circle cx=\"78.500\" cy=\"15\" r=\"1.900\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\".5\"/>","liner":"<rect x=\"-6\" y=\"8\" width=\"48\" height=\"14\" rx=\"2.500\" fill=\"#efeaed\" stroke=\"#cfc6cb\"/><rect x=\"8\" y=\"8\" width=\"18\" height=\"14\" fill=\"{c}\"/><path d=\"M12 15h10\" stroke=\"#fff\" stroke-width=\"1.400\" opacity=\".6\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"7.500\" width=\"9\" height=\"15\" rx=\"1.500\" fill=\"#3a3438\"/><path d=\"M49 9.500h8v11h-8z\" fill=\"#b9b3b8\"/><path d=\"M57 12h6v6h-6z\" fill=\"#a39da1\"/><path d=\"M63 13.800h13v2.400H63z\" fill=\"#8f8a8d\"/><path d=\"M76 14.300h7v1.400h-7z\" fill=\"{c}\"/>","pencil":"<path d=\"M-6 8h54v14H-6z\" fill=\"#f2c14e\"/><path d=\"M-6 12.600h54M-6 17.400h54\" stroke=\"#d39a22\" stroke-width=\"1\"/><path d=\"M48 8c2 1 2 3.600 0 4.600 2 1 2 3.800 0 4.800 2 1 2 3.600 0 4.600l23-5.200v-3.600z\" fill=\"#ecc9a0\"/><path d=\"M69 12.700L82 15l-13 2.300z\" fill=\"{c}\"/>","hl":"<rect x=\"-6\" y=\"4\" width=\"52\" height=\"22\" rx=\"4\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".18\" stroke-width=\".6\"/><rect x=\"-6\" y=\"6.500\" width=\"48\" height=\"3.500\" rx=\"1.700\" fill=\"#fff\" opacity=\".4\"/><rect x=\"10\" y=\"12\" width=\"22\" height=\"8\" rx=\"2\" fill=\"#fff\" opacity=\".55\"/><path d=\"M46 6h9l4 3v12l-4 3h-9z\" fill=\"#3a3438\"/><path d=\"M59 9.500h9l11 8v4H59z\" fill=\"{c}\" stroke=\"#000\" stroke-opacity=\".22\" stroke-width=\".6\" stroke-linejoin=\"round\"/>","neon":"<rect x=\"-6\" y=\"6\" width=\"52\" height=\"18\" rx=\"4\" fill=\"#2a2a2e\"/><path d=\"M4 15h8l3-5 5 10 4-8 2 3h10\" fill=\"none\" stroke=\"{c}\" stroke-width=\"1.800\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M46 8h8l3 2.500v9L54 22h-8z\" fill=\"#55505a\"/><path d=\"M57 10.500h12a4.500 4.500 0 010 9H57z\" fill=\"{c}\"/><path d=\"M77 9l3-2M79 15h4M77 21l3 2\" stroke=\"{c}\" stroke-width=\"1.600\" stroke-linecap=\"round\"/>","spray":"<rect x=\"-6\" y=\"4\" width=\"50\" height=\"22\" rx=\"4\" fill=\"#d9d4d7\" stroke=\"#b9b3b8\"/><rect x=\"8\" y=\"4\" width=\"22\" height=\"22\" fill=\"{c}\"/><path d=\"M44 7h7v16h-7z\" fill=\"#8f8a8d\"/><path d=\"M51 11h8v8h-8z\" fill=\"#3a3438\"/><g fill=\"{c}\"><circle cx=\"65\" cy=\"15\" r=\"1.500\"/><circle cx=\"70\" cy=\"10.500\" r=\"1.300\"/><circle cx=\"70\" cy=\"19.500\" r=\"1.300\"/><circle cx=\"75\" cy=\"15\" r=\"1.300\"/><circle cx=\"77\" cy=\"7.500\" r=\"1.100\"/><circle cx=\"77\" cy=\"22.500\" r=\"1.100\"/><circle cx=\"82\" cy=\"12\" r=\"1\"/><circle cx=\"82\" cy=\"18.500\" r=\"1\"/></g>"};
@@ -1016,7 +971,7 @@ function chartSVG(o){
 
 /* ---------- page painting ---------- */
 function paperCls(el,m){el.className=(el.id==='pg'?'':'mini ')+'paper'+(m.paper&&m.paper!=='blank'?' pp-'+m.paper:'');el.dataset.pc=m.pc||'white'}
-function objEl(o){
+function objEl(o){if(o.font==='ZHand')o.font='Caveat';
  const el=document.createElement('div');el.className='obj o-'+o.t+(o.ph?' ph':'');el.dataset.id=o.id;place(el,o);
  if(o.t==='img'){const im=document.createElement('img');if(/^data:image\//.test(o.src))im.src=o.src;im.alt='';im.draggable=false;if(o.fx)im.style.transform='scaleX(-1)';el.appendChild(im)}
  else if(o.t==='txt'){const t=document.createElement('div');t.innerHTML=clean(o.html!=null?o.html:textHTML(o.text||''));styleText(t,o);styleBox(el,o);el.appendChild(t)}
@@ -1074,133 +1029,6 @@ function miniPage(m,d,w){
  const ob=document.createElement('div');ob.className='lay objs';(d?.items||[]).filter(i=>i.t!=='s').forEach(o=>ob.appendChild(objEl(o)));
  {const mk='m'+uid(),wh=washHTML(d?.items||[]).replace(/(id="|url\(#)(w[fg])/g,'$1'+mk+'$2');if(wh)el.insertAdjacentHTML('beforeend',`<svg class="lay wash" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${wh}</svg>`)}el.appendChild(ob);el.insertAdjacentHTML('beforeend',`<svg class="lay ink" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${inkHTML(d?.items||[])}</svg>`);return el}
 
-/* ---------- my handwriting as a font ----------
-   The person writes each letter (up to three variants) on a writing sheet. The strokes become a real font file, built in the page
-   with opentype.js, so the text tool can type in their handwriting while editing as usual. Variants are switched by the font itself
-   (contextual alternates, chosen by the letter before), so the same letter does not look the same twice in a row. */
-const HG=[['abc','abcdefghijklmnopqrstuvwxyzäöüß'],['ABC','ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'],['абв','абвгґдеєжзиіїйклмнопрстуфхцчшщьюя'],['АБВ','АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ'],['123','0123456789.,!?:;-–()«»"\'/&@+=%€']];
-const HL={cap:.18,x:.42,base:.68,desc:.88},HK=1500;
-let hand={g:{}},handFF=null,handReady=false;
-const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
-const unb64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
-async function handUse(buf){try{const ff=new FontFace('ZHand',buf);await ff.load();if(handFF)document.fonts.delete(handFF);document.fonts.add(ff);handFF=ff;handReady=true;return true}catch(e){return false}}
-async function handInit(){try{hand=(await Store.get('hand'))||{g:{}};if(!hand.g)hand.g={};const f=await Store.get('handfont');if(f)await handUse(unb64(f))}catch(_){}}
-setTimeout(handInit,0);
-let otP=null;
-function loadOT(){if(window.opentype)return Promise.resolve();if(otP)return otP;
- const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window.opentype?ok():no();s.onerror=no;document.head.appendChild(s)});
- otP=add('opentype.min.js').catch(()=>add('https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js')).catch(e=>{otP=null;throw e});return otP}
-/* one written variant → glyph outlines in font units. With joining on, a lowercase letter gets a lead-in from a fixed join point on its
-   left edge and a tail to a fixed join point on its right edge, so neighbouring letters meet exactly. There are two join heights, as in
-   school cursive: low (near the baseline) and high (near the x-height, after o, v, w, b…); each letter has a form for each, and the font
-   picks the right one from the letter before it. */
-const HJB=-85,HJH=-345,HZ=72;
-function handPts(strokes){const S=[];for(const st of strokes){if(!st.length)continue;let p=st.map(q=>[q[0]*HK,(q[1]-HL.base)*HK,q[2]??.5]);
- if(p.length>2)try{const f=inkFit(p.map(q=>[q[0],q[1],q[2]]),7,9);if(f&&f.length>1)p=f}catch(_){}S.push(p)}return S}
-const plen=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l};
-function curvePts(a,c,b,n=14){const o=[];for(let i=1;i<=n;i++){const t=i/n,u=1-t;o.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1],(a[2]??.5)*u+(b[2]??.5)*t])}return o}
-function handOut(T,dx,join){const path=new opentype.Path();
- for(const p of T){if(p.length<2||Math.hypot(p[p.length-1][0]-p[0][0],p[p.length-1][1]-p[0][1])<HZ*.4&&p.length<6&&plen(p)<HZ){const c=p[0],r=HZ*.6,k=r*.5523;
-   path.moveTo(c[0]+dx+r,-c[1]);path.curveTo(c[0]+dx+r,-c[1]+k,c[0]+dx+k,-c[1]+r,c[0]+dx,-c[1]+r);path.curveTo(c[0]+dx-k,-c[1]+r,c[0]+dx-r,-c[1]+k,c[0]+dx-r,-c[1]);
-   path.curveTo(c[0]+dx-r,-c[1]-k,c[0]+dx-k,-c[1]-r,c[0]+dx,-c[1]-r);path.curveTo(c[0]+dx+k,-c[1]-r,c[0]+dx+r,-c[1]-k,c[0]+dx+r,-c[1]);path.close();continue}
-  const d=outline(p,HZ,'pen',{pr:.55,tp:join?0:.25});const T2=String(d).match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g)||[];let i=0,cx=0,cy=0,c='M';const n=()=>+T2[i++];
-  while(i<T2.length){if(/[A-Za-z]/.test(T2[i]))c=T2[i++];
-   if(c==='M'){cx=n();cy=n();path.moveTo(cx+dx,-cy);c='L'}else if(c==='L'){cx=n();cy=n();path.lineTo(cx+dx,-cy)}
-   else if(c==='Q'){const a=n(),b=n();cx=n();cy=n();path.quadTo(a+dx,-b,cx+dx,-cy)}
-   else if(c==='a'||c==='A'){const rx=n();n();n();n();const sw=n();let ex=n(),ey=n();if(c==='a'){ex+=cx;ey+=cy}
-    const mx=(cx+ex)/2,my=(cy+ey)/2,rr=Math.max(rx,Math.hypot(ex-cx,ey-cy)/2),a0=Math.atan2(cy-my,cx-mx);for(let k=1;k<=10;k++){const a=a0+(sw?1:-1)*Math.PI*k/10;path.lineTo(mx+rr*Math.cos(a)+dx,-(my+rr*Math.sin(a)))}cx=ex;cy=ey}
-   else if(c==='Z'||c==='z'){path.close();if(i<T2.length&&!/[A-Za-z]/.test(T2[i]))i++}
-   else i++}}
- return path}
-/* kind: 'low' (lowercase: lead-in and tail), 'cap' (capital: tail only), 'other' (no joins). entryY: join height for the lead-in. */
-function handGlyph(strokes,kind='other',entryY=HJB){const S=handPts(strokes);if(!S.length)return null;const B=22;
- let x0=1e9,x1=-1e9;for(const p of S)for(const q of p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0])}
- if(kind==='other'){const dx=B+HZ/2-x0;return{path:handOut(S,dx,false),adv:Math.round(x1-x0+HZ+2*B),hi:false}}
- const T=S.map(p=>p.map(q=>q.slice())),w=Math.max(1,x1-x0);let m=0,ml=-1;T.forEach((p,i)=>{const l=plen(p);if(l>ml){ml=l;m=i}});
- const all=T.flat(),near=(fx,y)=>all.reduce((b,q)=>{const s=fx(q[0])+.6*Math.abs(q[1]-y);return s<b[0]?[s,q]:b},[1e9,null])[1];
- /* tail: from the end of the main stroke if it ends on the right, else from the rightmost point */
- const E=T[m][T[m].length-1];let src=E,cont=true;if(E[0]<x1-.42*w){src=near(x=>x1-x,E[1]);cont=false}
- const Y=src[1]<(HJB+HJH)/2?HJH:HJB,run=Math.max(70,Math.min(170,Math.abs(Y-src[1])*.55+70)),X=[src[0]+run,Y,.5];
- const tail=curvePts(src,[src[0]+run*.55,Y],X);if(cont)T[m]=T[m].concat(tail);else T.push([src.slice()].concat(tail));
- let J=null;
- if(kind==='low'){const Sp=T[m][0];let tg=Sp,pre=true;if(Sp[0]>x0+.42*w){tg=near(x=>x-x0,entryY);pre=false}
-  const lead=Math.max(70,Math.min(170,Math.abs(entryY-tg[1])*.55+70));J=[tg[0]-lead,entryY,.5];
-  const c=curvePts(J,[tg[0]-lead*.45,entryY],tg);if(pre)T[m]=[J].concat(c.slice(0,-1),T[m]);else T.push([J].concat(c))}
- const left=J?J[0]:x0-B-HZ/2,dx=-left;return{path:handOut(T,dx,true),adv:Math.round(X[0]-left),hi:Y===HJH}}
-async function handBuild(){await loadOT();const O=opentype,join=P.handJoin!==false;
- const G=[new O.Glyph({name:'.notdef',unicode:0,advanceWidth:500,path:new O.Path()})];let lw=[];const alt1=[],alt2=[],toHi=[],hiExit=[];
- const add=(g,name,u)=>{const i=G.length;G.push(new O.Glyph({name,unicode:u,advanceWidth:g.adv,path:g.path}));if(g.hi)hiExit.push(i);return i};
- const chars=Object.keys(hand.g).filter(c=>hand.g[c]&&hand.g[c][0]&&hand.g[c][0].length).sort();
- for(const c of chars){const kind=!join?'other':/[a-zäöüßа-яґєії]/.test(c)?'low':/[A-ZÄÖÜА-ЯҐЄІЇ]/.test(c)?'cap':'other';
-  const vs=hand.g[c].filter(s=>s&&s.length);if(!vs.length)continue;const u=c.codePointAt(0),nm='u'+u.toString(16);
-  const ids=vs.map((s,k)=>{const g=handGlyph(s,kind,HJB);if(!g)return null;const id=add(g,nm+(k?'.a'+k:''),k?undefined:u);
-   if(kind==='low'){const h=handGlyph(s,kind,HJH);toHi.push([id,add(h,nm+(k?'.a'+k:'')+'.h')])}return id});
-  if(ids[0]==null)continue;if(/[a-zа-яäöüßґєії]/.test(c))lw.push(G[ids[0]].advanceWidth);
-  if(ids[1]!=null){alt1.push([ids[0],ids[1]]);alt2.push([ids[0],ids[2]!=null?ids[2]:ids[1]])}}
- const sp=Math.round((lw.length?lw.reduce((a,b)=>a+b,0)/lw.length:500)*.55);
- G.push(new O.Glyph({name:'space',unicode:32,advanceWidth:sp,path:new O.Path()}));G.push(new O.Glyph({name:'nbsp',unicode:160,advanceWidth:sp,path:new O.Path()}));
- const f=new O.Font({familyName:'ZHand',styleName:'Regular',unitsPerEm:1000,ascender:1050,descender:-320,glyphs:G});
- const one=a=>{a=a.slice().sort((x,y)=>x[0]-y[0]);return{substFormat:2,coverage:{format:1,glyphs:a.map(x=>x[0])},substitute:a.map(x=>x[1])}};
- const cov=g=>({format:1,glyphs:[...new Set(g)].sort((a,b)=>a-b)}),all=G.map((_,i)=>i).filter(i=>i>0),L=[],use=[];
- if(alt1.length){const inp=cov(alt1.map(x=>x[0]));L.push({lookupType:1,lookupFlag:0,subtables:[one(alt1)]},{lookupType:1,lookupFlag:0,subtables:[one(alt2)]});
-  L.push({lookupType:6,lookupFlag:0,subtables:[{substFormat:3,backtrackCoverage:[cov(all.filter(i=>i%3===1))],inputCoverage:[inp],lookaheadCoverage:[],lookupRecords:[{sequenceIndex:0,lookupListIndex:0}]}]});
-  L.push({lookupType:6,lookupFlag:0,subtables:[{substFormat:3,backtrackCoverage:[cov(all.filter(i=>i%3===2))],inputCoverage:[inp],lookaheadCoverage:[],lookupRecords:[{sequenceIndex:0,lookupListIndex:1}]}]});use.push(2,3)}
- if(toHi.length&&hiExit.length){const s=L.length;L.push({lookupType:1,lookupFlag:0,subtables:[one(toHi)]});
-  L.push({lookupType:6,lookupFlag:0,subtables:[{substFormat:3,backtrackCoverage:[cov(hiExit)],inputCoverage:[cov(toHi.map(x=>x[0]))],lookaheadCoverage:[],lookupRecords:[{sequenceIndex:0,lookupListIndex:s}]}]});use.push(s+1)}
- if(use.length){const ls={reserved:0,reqFeatureIndex:0xFFFF,featureIndexes:[0]};
-  f.tables.gsub={version:1,scripts:['DFLT','cyrl','latn'].map(tag=>({tag,script:{defaultLangSys:ls,langSysRecords:[]}})),features:[{tag:'calt',feature:{featureParams:0,lookupListIndexes:use}}],lookups:L}}
- const buf=f.toArrayBuffer();if(!await handUse(buf.slice(0)))throw new Error('font');await Store.set('handfont',b64(buf));return chars.length}
-/* the writing sheet */
-let hs=null;
-function handOpen(){if(hs)return;hs={grp:P.handGrp||(LANG==='uk'?'абв':'abc'),i:0,dirty:false};
- const el=document.createElement('div');el.id='hand';el.innerHTML=`<div class="ctop"><button class="cx" id="hBack">Закрити</button><b>Мій почерк</b><button class="cdone" id="hDone">Створити шрифт</button></div>
- <div class="hbody"><div class="htabs" id="hTabs"></div><div class="hhint">Напишіть букву так, як пишете зазвичай: вона має стояти на основній лінії. Другий і третій варіант — за бажанням, тоді текст виглядає живіше.</div>
- <button class="hjoin" id="hJoin" role="switch"></button><div class="hpad" id="hPad"></div><div class="hnav"><button id="hPrev" aria-label="Попередня буква">‹</button><b class="notr" id="hCur"></b><button id="hNext" aria-label="Наступна буква">›</button><button id="hClr">Стерти</button></div>
- <div class="hgrid notr" id="hGrid"></div><div class="hprev"><label>Так виглядатиме текст</label><div id="hSample" contenteditable="true" spellcheck="false" class="notr"></div></div></div>`;
- document.body.appendChild(el);const L=()=>HG.find(g=>g[0]===hs.grp)[1].split('');
- const pathOf=st=>st.length===1?`M${st[0][0]} ${st[0][1]}l0 .001`:'M'+st.map(q=>q[0]+' '+q[1]).join('L');
- const guides=`<line x1="0" x2="1" y1="${HL.cap}" y2="${HL.cap}" class="g2"/><line x1="0" x2="1" y1="${HL.x}" y2="${HL.x}" class="g2"/><line x1="0" x2="1" y1="${HL.base}" y2="${HL.base}" class="g1"/><line x1="0" x2="1" y1="${HL.desc}" y2="${HL.desc}" class="g2"/>`;
- const glyphSVG=(st,cls='')=>`<svg viewBox="0 0 1 1" class="${cls}">${(st||[]).map(s=>`<path d="${pathOf(s)}"/>`).join('')}</svg>`;
- const SC=[['lat','Латиниця',['abc','ABC']],['cyr','Кирилиця',['абв','АБВ']],['num','Цифри і знаки',['123']]],scOf=g=>SC.find(x=>x[2].includes(g));
- const done=g=>HG.find(x=>x[0]===g)[1].split('').filter(c=>hand.g[c]&&hand.g[c][0]&&hand.g[c][0].length).length,tot=g=>HG.find(x=>x[0]===g)[1].length;
- const tabs=()=>{const sc=scOf(hs.grp);$('#hTabs').innerHTML=`<div class="hsc">${SC.map(x=>`<button class="${x===sc?'on':''}" data-hsc="${x[0]}">${tr(x[1])}<small class="notr">${x[2].reduce((a,g)=>a+done(g),0)}/${x[2].reduce((a,g)=>a+tot(g),0)}</small></button>`).join('')}</div>`+(sc[2].length>1?`<div class="hcase">${sc[2].map((g,i)=>`<button class="chip ${g===hs.grp?'on':''}" data-hg="${g}">${tr(i?'Великі':'Малі')} <span class="notr">${g}</span></button>`).join('')}</div>`:'')};
- const grid=()=>{$('#hGrid').innerHTML=L().map((c,i)=>{const v=hand.g[c];const n=v?v.filter(s=>s&&s.length).length:0;return`<button class="${i===hs.i?'on':''} ${n?'has':''}" data-hi="${i}" aria-label="${esc(c)}"><span>${esc(c)}</span>${n?glyphSVG(v[0]):''}${n>1?`<i>${n}</i>`:''}</button>`}).join('')};
- const pad=()=>{const c=L()[hs.i],v=hand.g[c]||[];$('#hCur').textContent=c;
-  $('#hPad').innerHTML=[0,1,2].map(k=>`<div class="hslot"><svg viewBox="0 0 1 1" data-k="${k}">${guides}<text x=".04" y=".14" class="hc">${esc(c)}</text>${(v[k]||[]).map(s=>`<path class="hs" d="${pathOf(s)}"/>`).join('')}</svg><span>${k?k+1+' · '+tr('за бажанням'):'1'}</span></div>`).join('')};
- const jn=()=>{const on=P.handJoin!==false,b=$('#hJoin');b.setAttribute('aria-checked',on);b.classList.toggle('on',on);b.innerHTML=`<i></i><span><b>${tr('З\'єднувати букви')}</b><small>${tr(on?'Букви в слові з\'єднуються, як у прописі':'Кожна буква стоїть окремо')}</small></span>`};
- const all=()=>{tabs();pad();grid();jn()};all();
- const save=()=>{hs.dirty=true;clearTimeout(hs.t);hs.t=setTimeout(()=>Store.set('hand',hand),300)};
- const sample=$('#hSample');sample.textContent=LANG==='uk'?'Привіт! Це мій почерк.':LANG==='de'?'Hallo! Das ist meine Handschrift.':'Hello! This is my handwriting.';sample.style.fontFamily=`'ZHand',Nunito,sans-serif`;
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.hsc){const x=SC.find(y=>y[0]===b.dataset.hsc);hs.grp=x[2][0];P.handGrp=hs.grp;savePref();hs.i=0;all()}
-  else if(b.dataset.hg){hs.grp=b.dataset.hg;P.handGrp=hs.grp;savePref();hs.i=0;all()}
-  else if(b.dataset.hi!=null){hs.i=+b.dataset.hi;pad();grid()}
-  else if(b.id==='hPrev'){hs.i=(hs.i+L().length-1)%L().length;pad();grid()}
-  else if(b.id==='hNext'){hs.i=(hs.i+1)%L().length;pad();grid()}
-  else if(b.id==='hClr'){delete hand.g[L()[hs.i]];save();pad();grid()}
-  else if(b.id==='hJoin'){P.handJoin=P.handJoin===false;savePref();jn();hs.dirty=true;if(handReady)toast(tr('Натисніть «Створити шрифт», щоб змінити шрифт'))}
-  else if(b.id==='hBack')close();
-  else if(b.id==='hDone')build()});
- /* writing: one pointer at a time, the pen wins over a resting hand */
- let cur=null;
- $('#hPad').addEventListener('pointerdown',e=>{const sv=e.target.closest('svg[data-k]');if(!sv)return;if(cur&&!(e.pointerType==='pen'&&cur.pt!=='pen'))return;e.preventDefault();
-  if(cur&&cur.el)cur.el.remove();const r=sv.getBoundingClientRect(),k=+sv.dataset.k,pp=document.createElementNS('http://www.w3.org/2000/svg','path');pp.setAttribute('class','hs');sv.appendChild(pp);
-  const pt=ev=>[Math.round((ev.clientX-r.left)/r.width*1000)/1000,Math.round((ev.clientY-r.top)/r.height*1000)/1000,Math.round((ev.pressure||.5)*100)/100];
-  cur={id:e.pointerId,pt:e.pointerType,k,el:pp,s:[pt(e)],pf:pt};try{sv.setPointerCapture(e.pointerId)}catch(_){}pp.setAttribute('d',pathOf(cur.s))});
- $('#hPad').addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs.length?evs:[e]){const q=cur.pf(ev),l=cur.s[cur.s.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>.004)cur.s.push(q)}cur.el.setAttribute('d',pathOf(cur.s))});
- const up=e=>{if(!cur||e.pointerId!==cur.id)return;const c=L()[hs.i],v=hand.g[c]||(hand.g[c]=[]);while(v.length<=cur.k)v.push([]);v[cur.k]=v[cur.k]||[];
-  if(e.type!=='pointercancel'||cur.s.length>2)v[cur.k].push(cur.s);cur=null;save();grid();tabs()};
- $('#hPad').addEventListener('pointerup',up);$('#hPad').addEventListener('pointercancel',up);
- $('#hPad').addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
- async function build(){const n=Object.values(hand.g).filter(v=>v&&v[0]&&v[0].length).length;if(!n)return toast(tr('Спочатку напишіть хоча б кілька букв'));
-  const b=$('#hDone');b.disabled=true;b.textContent=tr('Створюю…');await Store.set('hand',hand);
-  try{const k=await handBuild();hs.dirty=false;P.font='ZHand';savePref();try{if(selId&&byId(selId)?.t==='txt')styleTarget({font:'ZHand'})}catch(_){}try{buildOpts()}catch(_){}toast(tr('Шрифт готовий')+': '+k+' '+tr('знаків')+'. '+tr('Оберіть «Мій почерк» у шрифтах тексту'),4200);sample.style.fontFamily=`'ZHand',Nunito,sans-serif`}
-  catch(e){toast(tr('Не вдалося створити шрифт. Перевірте інтернет і спробуйте ще раз'),4200)}b.disabled=false;b.textContent=tr('Створити шрифт')}
- async function close(){if(hs.dirty&&Object.keys(hand.g).length){const v=await dlg(`<h2>${tr('Створити шрифт зараз?')}</h2><p>${tr('Букви збережено. Щоб текст писався новими буквами, шрифт треба створити.')}</p>`,[{t:'Пізніше',v:'no'},{t:'Створити шрифт',v:'yes',cls:'pri'}]);if(v==='yes')await build()}
-  clearTimeout(hs.t);await Store.set('hand',hand);el.remove();hs=null}}
-/* the font lists: "my handwriting" comes first; choosing it before it exists opens the writing sheet */
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-handed],[data-font="ZHand"],[data-of="ZHand"]');if(!b)return;
- if(b.dataset.handed||!handReady){e.preventDefault();e.stopPropagation();handOpen()}},true);
 
 /* ---------- flashcards from my own handwriting ----------
    A selected piece of a page becomes the front of a card, exactly as written. The back is written by hand (or typed).
@@ -1361,7 +1189,6 @@ async function bakLoad(file){let j;try{j=JSON.parse(await file.text())}catch(_){
  if(Array.isArray(kv.stickers)){const have=new Set(S.stickers.map(x=>x.src));for(const x of kv.stickers)if(x&&x.src&&!have.has(x.src))S.stickers.push(x);await Store.set('stickers',S.stickers)}
  if(Array.isArray(kv.tpls)&&kv.tpls.length){let own=[];try{own=(await Store.get('tpls'))||[]}catch(_){}for(const t of kv.tpls)if(t&&!own.some(x=>x.id===t.id))own.push(t);await Store.set('tpls',own)}
  if(Array.isArray(kv.cards)&&kv.cards.length){let cs=[];try{cs=(await Store.get('cards'))||[]}catch(_){}for(const c of kv.cards){const i=cs.findIndex(x=>x.id===c.id);if(i<0)cs.push(c);else if((c.upd||0)>(cs[i].upd||0))cs[i]=c}await Store.set('cards',cs)}
- if(kv.hand&&kv.hand.g){const mine=Object.keys(hand.g||{}).length;if(!mine){hand=kv.hand;await Store.set('hand',hand);if(kv.handfont){await Store.set('handfont',kv.handfont);await handUse(unb64(kv.handfont))}}else{let add=0;for(const c in kv.hand.g)if(!hand.g[c]){hand.g[c]=kv.hand.g[c];add++}if(add)await Store.set('hand',hand)}}
  await Promise.all([Store.set('nbs',S.nbs),Store.set('pages',S.pages)]);if(Store.bad.size)return toast('Частину копії не вдалося зберегти: бракує місця',5000);
  toast(n?`Відновлено сторінок: ${n}`:'У копії немає нічого новішого');renderLib()}
 $('#libBak').onclick=async()=>{const v=await dlg('<h3>Копія записів</h3><p>Копія — це один файл з усіма записниками. Збережіть його у «Файли» чи iCloud, щоб записи були в безпеці, або відкрийте на іншому пристрої, щоб перенести їх туди.</p>',[{t:'Відновити з копії',v:'in'},{t:'Зберегти копію',v:'out'}]);
@@ -1783,7 +1610,7 @@ if(DBG){const kind=t=>!t||!t.closest?'?':t.closest('.t')?'text'+(t.closest('.t')
  for(const ty of ['pointerdown','pointerup','pointercancel'])addEventListener(ty,e=>dbg(ty.slice(7)+' '+e.pointerType+' '+kind(e.target)),true);
  for(const ty of ['touchstart','touchend'])addEventListener(ty,e=>dbg(ty+' '+((e.changedTouches[0]||{}).touchType||'')+' '+kind(e.target)+(e.defaultPrevented?' prevented':'')),true);
  addEventListener('click',e=>dbg('click '+kind(e.target)),true);addEventListener('focusin',e=>dbg('FOCUS '+kind(e.target)+' kb='+kbH()),true);addEventListener('focusout',e=>dbg('blur '+kind(e.target)),true);
- let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v48'+(NAT?' app':'')+''),0)}
+ let lk=-1;setInterval(()=>{const k=kbH();if(k!==lk){lk=k;dbg('kb height '+k)}},100);setTimeout(()=>dbg('debug on, v49'+(NAT?' app':'')+''),0)}
 const KBMIN=150;/* the Pencil shortcut bar alone is far lower than a real keyboard */
 function kbOpen(){return kbH()>KBMIN}
 let penTextT=0;function penRecent(){return !!penTextT&&Date.now()-penTextT<300000}
@@ -2311,6 +2138,7 @@ function seed(){const t=now();
  const [nbs,pages,st,pref,sc]=rd;S.stkCats=Array.isArray(sc)?sc:[];
  if(pref)P={...P,...pref,tool:pref.tool==='sticker'||pref.tool==='chart'?'brush':(pref.tool||'brush')};if(!P.fg2){P.finger=true;P.fg2=1}
  S.stickers=Array.isArray(st)?st:[];
+ if(P.font==='ZHand')P.font='Caveat';if(P.recFont==='ZHand')P.recFont='auto';if('handJoin' in P||'handGrp' in P){delete P.handJoin;delete P.handGrp;Store.del('hand');Store.del('handfont')}
  if(Array.isArray(nbs)){S.nbs=nbs;S.pages=Array.isArray(pages)?pages:[]}else seed();
  if(Store.noDb)toast('Цей браузер не дає зберігати дані: записи зникнуть після закриття',6000);
  applyAccent();renderLib()})();
